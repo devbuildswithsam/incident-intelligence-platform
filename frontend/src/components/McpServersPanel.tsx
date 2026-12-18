@@ -4,7 +4,7 @@ import { fetchMcpServers } from '../services/api'
 import type { McpAccess, McpServer } from '../types/mcp'
 
 // External MCP servers (OPS-70): which ones are configured, whether they
-// answer, their tools and what OpsPilot allows for each. Tool descriptions
+// answer, their tools and what Incident Intelligence allows for each. Tool descriptions
 // come from the server: shown as plain text, never as HTML.
 
 type State =
@@ -16,7 +16,7 @@ const ACCESS: Record<McpAccess, { label: string; className: string; help: string
   read: {
     label: 'read',
     className: 'badge--ok',
-    help: 'OpsPilot may call it (investigations, test calls)',
+    help: 'Incident Intelligence may call it (investigations, test calls)',
   },
   write: {
     label: 'write (approval)',
@@ -84,7 +84,7 @@ export function McpServersPanel() {
                 <thead>
                   <tr>
                     <th scope="col">Tool</th>
-                    <th scope="col">OpsPilot allows</th>
+                    <th scope="col">Incident Intelligence allows</th>
                     <th scope="col">Description (from the server)</th>
                   </tr>
                 </thead>

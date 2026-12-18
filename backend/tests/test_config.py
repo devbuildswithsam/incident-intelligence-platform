@@ -39,7 +39,7 @@ def make_settings() -> Settings:
 def test_settings_defaults() -> None:
     settings = make_settings()
 
-    assert settings.app_name == "OpsPilot AI"
+    assert settings.app_name == "Incident Intelligence"
     assert settings.app_env == "development"
 
 

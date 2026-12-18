@@ -1,6 +1,6 @@
-# Continuous Integration: runs lint and tests on every pull request and on
-# every push to main. Branch protection requires the "backend" job to pass
-# before a PR can merge (and auto-merge waits for it).
+# Continuous Integration: lint, tests, security scans and an end-to-end Docker
+# check on every pull request and on every push to main. Branch protection
+# requires every job below to pass before a PR can merge (auto-merge waits).
 name: CI
 
 on:
@@ -111,6 +111,96 @@ jobs:
       - name: Type check + build
         run: npm run build
 
+  # Supply-chain and code security (IIAPP-1, PROJECT_BRIEF.md 7.2). Each step
+  # fails the job on a finding: high-severity code issues, known-vulnerable
+  # dependencies (high or worse for npm), or a secret in the git history.
+  # Scanner versions are pinned; third-party actions are pinned by commit SHA.
+  security:
+    name: security
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read # gitleaks lists the PR's commits to scan them
+    steps:
+      - name: Check out code (full history, for gitleaks)
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.1
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      # Static analysis of our Python code. Only HIGH severity fails the build;
+      # lower findings are printed by a local `uvx bandit -r app` run.
+      - name: Python code (bandit)
+        working-directory: backend
+        run: uvx bandit==1.9.4 -r app mock_servers --severity-level high --confidence-level medium
+
+      # Known vulnerabilities in the exact locked versions (uv.lock, with hashes).
+      - name: Python dependencies (pip-audit)
+        working-directory: backend
+        run: |
+          uv export --frozen --no-emit-project --format requirements-txt -o "$RUNNER_TEMP/requirements.txt"
+          uvx pip-audit==2.10.1 -r "$RUNNER_TEMP/requirements.txt" --require-hashes --disable-pip --progress-spinner off
+
+      # Reads package-lock.json only; no install needed.
+      - name: Frontend dependencies (npm audit)
+        working-directory: frontend
+        run: npm audit --audit-level=high
+
+      # Secrets in the commits. .gitleaks.toml allowlists only the synthetic
+      # data and redaction tests that contain fake secrets on purpose.
+      # No license needed for a personal account's repository.
+      - name: Secrets in the git history (gitleaks)
+        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_VERSION: 8.30.1
+          GITLEAKS_ENABLE_COMMENTS: "false"
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: "false"
+
+  # Known vulnerabilities in the Docker images (OS packages and libraries).
+  # trivy-action is pinned by commit SHA and the Trivy version is fixed: in
+  # March 2026 the action's tags and some Trivy releases were hijacked
+  # (GHSA-69fq-xp46-6x23); never use a mutable tag or "latest" here.
+  image-scan:
+    name: image-scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+
+      - name: Build the backend and frontend images
+        run: |
+          docker build --tag incident-intelligence-backend:ci backend
+          docker build --tag incident-intelligence-frontend:ci frontend
+
+      # Fails on HIGH/CRITICAL issues that have a fix available (unfixed ones
+      # can't be acted on and would block every PR).
+      - name: Scan the backend image (trivy)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: incident-intelligence-backend:ci
+          version: v0.77.0
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+
+      - name: Scan the frontend image (trivy)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: incident-intelligence-frontend:ci
+          version: v0.77.0
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+          skip-setup-trivy: true # installed by the step above
+
   # End-to-end smoke test of the self-hosting promise: a clean checkout,
   # .env copied from .env.example, then `docker compose up --build`.
   compose:
@@ -134,13 +224,18 @@ jobs:
       - name: Build and start all services (wait until healthy)
         run: docker compose up --build --detach --wait --wait-timeout 300
 
+      - name: Qdrant runs, healthy and local only (IIAPP-1)
+        run: |
+          curl --fail --silent http://127.0.0.1:6333/readyz
+          curl --fail --silent http://127.0.0.1:6333/ | grep -q '"title":"qdrant'
+
       - name: Status page and API work through the frontend
         run: |
           curl --fail --silent --show-error http://127.0.0.1:8080/api/health | tee health.json
           echo
           grep -q '"status":"ok"' health.json
           grep -q '"database":"ok"' health.json
-          curl --fail --silent http://127.0.0.1:8080/ | grep -q '<title>OpsPilot AI</title>'
+          curl --fail --silent http://127.0.0.1:8080/ | grep -q '<title>Incident Intelligence</title>'
 
       - name: Security headers on the page, an asset and the API (OPS-89)
         run: |

@@ -52,7 +52,7 @@ import type {
  * writes without it: other websites can't add custom headers to requests they
  * make a browser send, so a forged form can't use the user's session cookie.
  */
-export const CSRF_HEADERS = { 'X-Requested-With': 'OpsPilot' } as const
+export const CSRF_HEADERS = { 'X-Requested-With': 'Incident Intelligence' } as const
 
 /** Mirrors HealthResponse in backend/app/api/health.py. */
 export interface HealthResponse {
@@ -141,7 +141,7 @@ export function fetchHealth(signal?: AbortSignal): Promise<HealthResponse> {
   return getJson<HealthResponse>('/api/health', signal)
 }
 
-/** The external MCP servers in MCP_SERVERS, their tools and what OpsPilot allows (OPS-70). */
+/** The external MCP servers in MCP_SERVERS, their tools and what Incident Intelligence allows (OPS-70). */
 export function fetchMcpServers(signal?: AbortSignal): Promise<McpServer[]> {
   return getJson<McpServer[]>('/api/mcp/servers', signal)
 }

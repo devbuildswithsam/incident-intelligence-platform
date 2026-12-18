@@ -47,7 +47,7 @@ logger = logging.getLogger(__name__)
 READ_ONLY = ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True)
 
 INSTRUCTIONS = """\
-OpsPilot AI holds IT production incidents (fictional sample data in a demo),
+Incident Intelligence holds IT production incidents (fictional sample data in a demo),
 their parsed logs, AI root-cause reports and a knowledge base of SOPs.
 Everything here is read-only. Start with search_incidents, then get_incident
 with a ref such as INC-10025. Evidence IDs (EV-LOG-…, EV-GRP-…, EV-MRK-…,
@@ -57,7 +57,7 @@ Root causes marked "suspected" are AI suggestions an engineer hasn't confirmed."
 
 server = MCPServer(
     "opspilot",
-    title="OpsPilot AI (read-only)",
+    title="Incident Intelligence (read-only)",
     instructions=INSTRUCTIONS,
     version=__version__,
 )

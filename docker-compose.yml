@@ -1,4 +1,4 @@
-# OpsPilot AI – the whole app with one command.
+# Incident Intelligence – the whole app with one command.
 #
 #   Copy-Item .env.example .env        (Git Bash: cp .env.example .env)
 #   docker compose up --build          then open http://localhost:8080
@@ -15,8 +15,12 @@
 # ports are bound to 127.0.0.1, so they're only reachable from this machine.
 # If one is taken, choose another in .env (OPS-94): OPSPILOT_WEB_PORT (8080),
 # OPSPILOT_API_PORT (8000), OPSPILOT_MCP_PORT (8001), OPSPILOT_MONITORING_PORT
-# (8002), POSTGRES_PORT (5432) and GRAFANA_PORT (3000). Only the port on your
+# (8002), POSTGRES_PORT (5432), QDRANT_PORT (6333) and GRAFANA_PORT (3000). Only the port on your
 # machine changes; inside the Docker network the services keep their ports.
+
+# The Compose project name: container, network and volume names start with it
+# (incident-intelligence_pgdata, ...), whatever the folder is called.
+name: incident-intelligence
 
 services:
   db:
@@ -37,6 +41,35 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  # Qdrant vector database (IIAPP-1, ADR 0020): vectors + payload only; Postgres
+  # stays the source of truth. Used for knowledge and similar-incident search
+  # from IIAPP-3. REST API and dashboard on http://localhost:6333 (dashboard at
+  # /dashboard), bound to 127.0.0.1. No API key: it is only reachable from this
+  # machine and the Compose network.
+  qdrant:
+    image: qdrant/qdrant:v1.20.4
+    restart: unless-stopped
+    environment:
+      # Self-hosted and offline: no anonymous usage reports.
+      QDRANT__TELEMETRY_DISABLED: "true"
+    ports:
+      - "127.0.0.1:${QDRANT_PORT:-6333}:6333"
+    volumes:
+      # Named volume: vectors survive restarts (deleted by `down -v`; they can
+      # always be rebuilt from Postgres with the re-index script, IIAPP-3).
+      - qdrant-data:/qdrant/storage
+    healthcheck:
+      # The image has no curl or wget: ask /readyz over bash's /dev/tcp.
+      test:
+        - CMD-SHELL
+        - >-
+          bash -c 'exec 3<>/dev/tcp/127.0.0.1/6333 &&
+          printf "GET /readyz HTTP/1.0\r\n\r\n" >&3 && grep -q "200 OK" <&3'
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
 
   backend:
     build: ./backend
@@ -60,6 +93,9 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-opspilot}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-opspilot}
       POSTGRES_DB: ${POSTGRES_DB:-opspilot}
+      # The qdrant service by its name (IIAPP-3, ADR 0020). Like DATABASE_URL, a
+      # value in .env usually points to 127.0.0.1, which means "this container".
+      QDRANT_URL: http://qdrant:6333
       # Paths inside the container (see the volumes below).
       SAMPLE_DATA_DIR: /sample_data
       UPLOAD_DIR: /data/uploads
@@ -314,3 +350,4 @@ volumes:
   pgdata:
   uploads:
   grafana-data:
+  qdrant-data:

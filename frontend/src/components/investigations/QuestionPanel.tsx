@@ -6,7 +6,7 @@ import { formatTime } from '../../utils/format'
 /**
  * "Waiting for you" (OPS-64): the investigation stopped to ask the engineer
  * something, for example whether to wait for missing logs. Nothing runs until
- * an answer is chosen; at the deadline OpsPilot picks the default itself.
+ * an answer is chosen; at the deadline Incident Intelligence picks the default itself.
  */
 export function QuestionPanel(props: { investigation: Investigation; question: Question }) {
   const { investigation, question } = props
@@ -36,8 +36,8 @@ export function QuestionPanel(props: { investigation: Investigation; question: Q
       </Can>
       <p className="muted">
         Nothing is analysed until you answer. If nobody answers by {formatTime(question.deadline)},
-        OpsPilot chooses “{fallback?.label ?? question.default}”. Your answer is recorded in the
-        History.
+        Incident Intelligence chooses “{fallback?.label ?? question.default}”. Your answer is
+        recorded in the History.
       </p>
       {answer.isPending && <p role="status">Continuing…</p>}
       {answer.isError && (

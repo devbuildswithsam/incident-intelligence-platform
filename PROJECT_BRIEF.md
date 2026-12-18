@@ -35,7 +35,7 @@ v1 must stay untouched.
 | Jira site | `samarth-projects.atlassian.net` |
 | Jira space (new project) | **Incident Intelligence AI-Powered Platform**, key **`IIAPP`** |
 | Jira project of v1 (read only, for reference) | `OPS` on the same site. Don't change it. |
-| Story keys | `IIAPP-1` … `IIAPP-10` (you create them, section 11) |
+| Story keys | `IIAPP-1` … `IIAPP-10` (you create them, section 11), plus `IIAPP-11` (final clean-up, added 2026-12-19) |
 | Owner | Samarth (learning AI full-stack engineering, so explain things simply) |
 | Dev machine | Windows, PowerShell 5.1, Docker Desktop installed |
 
@@ -329,6 +329,18 @@ them, and the stories named below deliver them.
 - **Done when:** a new user can follow the README to run it, and the demo works end to
   end for each role.
 
+**IIAPP-11: Final clean-up** (added 2026-12-19, after IIAPP-10)
+- Find unused code and dependencies (`vulture`, `deptry`, `knip`) and remove what's truly unused.
+- Remove leftover "OpsPilot" naming, except where the README explains the project's origin.
+- Remove v1-only files (v1 release notes, learning log, screenshots); new screenshots if time.
+- Squash the Alembic migrations into one baseline for the new schema, with an ADR.
+- Keep ADRs that still apply; mark replaced ones "Superseded by NNNN".
+- ruff, formatter, oxlint, Prettier and type checks pass with no warnings; clear names;
+  a one-line docstring on every module. README and `docs/architecture.md` describe only
+  the current code.
+- **Before deleting anything, post the list of what will be removed and why, and wait
+  for Samarth's OK.**
+
 **If time runs short, trim in this order:** UI polish in IIAPP-10 (keep role-aware
 screens), parent-child chunking, merging the tools agent into the log analyst, Ragas on
 the investigation flow (keep it on knowledge answers), operations metrics.
@@ -356,9 +368,11 @@ Based on v1's `CLAUDE.md`, changed for the 2-day deadline:
   Never bypass checks or merge a red PR. Never force-push shared branches.
 - **Jira** (space `IIAPP`): move a story to **In Progress** when starting and to
   **Done** after merge, with this comment:
-  **What we did** (bullets: files, endpoints, tables, commands) ·
-  **Why** (simple reasons) · **Steps summary** (numbered, including problems and fixes) ·
-  **Follow-up** (optional) · **Done when:** restate the condition with ✅ or what's missing.
+  **What we did** (bullets: files, endpoints, tables, settings, commands) ·
+  **Why** (simple reason for each important decision) · **How** (how it works and how it
+  was built: approach, key code, libraries) · **Steps summary** (numbered, including
+  problems and fixes) · **How to verify** (commands or clicks) · **Follow-up** (or "None") ·
+  **Done when:** restate the condition with ✅ or what's missing · a link to the merged PR.
   Use the statuses the `IIAPP` space actually has; if they differ, map them sensibly and
   tell Samarth. New work found mid-story becomes a new `IIAPP` story (ask first).
 - Explain important code and decisions simply. Give Samarth the commands to run and
@@ -378,6 +392,9 @@ Based on v1's `CLAUDE.md`, changed for the 2-day deadline:
 - [ ] Evaluation smoke run is not worse than the baseline (from IIAPP-2 on).
 - [ ] Settings in `config.py` and `.env.example`; no hard-coded keys, URLs or providers.
 - [ ] README/docs updated; ADR added if a new library or service came in.
+- [ ] **No leftover v1 code:** whatever this story replaces from v1 is deleted in the same
+      PR (old code, settings, tests and docs that only served it). No dead code,
+      commented-out blocks or unused imports. Replaced ADRs are marked "Superseded by NNNN".
 - [ ] PR merged with green CI; Jira moved to Done with the comment.
 
 ---

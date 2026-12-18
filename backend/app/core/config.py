@@ -124,7 +124,7 @@ class Settings(BaseSettings):
     )
 
     # --- App ---------------------------------------------------------------
-    app_name: str = "OpsPilot AI"
+    app_name: str = "Incident Intelligence"
     app_env: Literal["development", "test", "production"] = "development"
 
     # --- Database ----------------------------------------------------------
@@ -505,6 +505,42 @@ class Settings(BaseSettings):
             and self.langfuse_public_key
             and self.langfuse_secret_key
         )
+
+    # --- Incident Intelligence: new layers (IIAPP-1, ADRs 0019-0022) -----------
+    # Declared in IIAPP-1 so .env.example lists them; each is wired up by the
+    # story named next to it. Nothing here changes v1 behaviour yet.
+    #
+    # Hosted model providers for LangChain (IIAPP-2). LangChain's own variable
+    # names, so the same .env works for its integrations. Empty: not used.
+    groq_api_key: SecretStr | None = None
+    google_api_key: SecretStr | None = None
+    # LangSmith tracing (IIAPP-2, ADR 0021). Off by default; when on, only a
+    # sample of runs is traced (multi-agent runs make many traces and the free
+    # plan has a monthly limit). Only redacted text ever reaches a trace.
+    langsmith_tracing: bool = False
+    langsmith_api_key: SecretStr | None = None
+    langsmith_project: str = Field(default="incident-intelligence", min_length=1, max_length=100)
+    # Only for an EU workspace or self-hosted LangSmith; empty = the SDK default.
+    langsmith_endpoint: str | None = None
+    langsmith_tracing_sampling_rate: float = Field(default=1.0, ge=0, le=1)
+    # Qdrant vector database (IIAPP-3, ADR 0020). Holds vectors + payload only;
+    # Postgres stays the source of truth. API key: empty for the local container.
+    qdrant_url: str = "http://127.0.0.1:6333"
+    qdrant_api_key: SecretStr | None = None
+    qdrant_collection_prefix: str = Field(
+        default="incident_intelligence", pattern=r"^[a-z][a-z0-9_]{0,40}$"
+    )
+    qdrant_timeout_seconds: float = Field(default=10, gt=0, le=120)
+    # Investigation agents (IIAPP-5, IIAPP-7, ADR 0019). "single": one LangGraph
+    # graph like v1's pipeline; "multi": supervisor + specialist agents.
+    # AGENT_RECURSION_LIMIT caps graph steps (LangGraph's own default is far too
+    # high to stop a loop early).
+    agent_mode: Literal["single", "multi"] = "single"
+    agent_recursion_limit: int = Field(default=40, ge=5, le=500)
+    # Evaluation judge for Ragas and the RCA judge (IIAPP-9, ADR 0022).
+    # "mock" (free, offline) by default; "ollama" for a local model.
+    eval_judge_provider: Literal["mock", "ollama", "groq", "gemini"] = "mock"
+    eval_judge_model: str | None = None
 
     @model_validator(mode="after")
     def _unique_mcp_server_names(self) -> Self:

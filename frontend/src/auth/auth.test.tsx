@@ -60,7 +60,9 @@ describe('signing in', () => {
     })
     renderWithProviders(<App />, { route: '/incidents/1', me: null })
 
-    expect(await screen.findByRole('heading', { name: 'Sign in to OpsPilot AI' })).toBeVisible()
+    expect(
+      await screen.findByRole('heading', { name: 'Sign in to Incident Intelligence' }),
+    ).toBeVisible()
     expect(location()).toBe('/login?next=%2Fincidents%2F1')
 
     await userEvent.type(screen.getByLabelText('Email'), ' engineer@example.test ')
@@ -74,7 +76,7 @@ describe('signing in', () => {
     ])
     // The CSRF guard: every write carries X-Requested-With.
     const login = fetchMock.mock.calls.find(([input]) => String(input) === '/api/auth/login')
-    expect(headerOf(login?.[1], 'X-Requested-With')).toBe('OpsPilot')
+    expect(headerOf(login?.[1], 'X-Requested-With')).toBe('Incident Intelligence')
     expect(screen.getByRole('link', { name: 'Test engineer' })).toBeVisible()
   })
 
@@ -132,9 +134,11 @@ describe('signing in', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: 'Sign out' }))
 
-    expect(await screen.findByRole('heading', { name: 'Sign in to OpsPilot AI' })).toBeVisible()
+    expect(
+      await screen.findByRole('heading', { name: 'Sign in to Incident Intelligence' }),
+    ).toBeVisible()
     const logout = fetchMock.mock.calls.find(([input]) => String(input) === '/api/auth/logout')
-    expect(headerOf(logout?.[1], 'X-Requested-With')).toBe('OpsPilot')
+    expect(headerOf(logout?.[1], 'X-Requested-With')).toBe('Incident Intelligence')
   })
 })
 
@@ -264,7 +268,9 @@ describe('AccountPage', () => {
     }
     await userEvent.click(screen.getByRole('button', { name: 'Change password' }))
 
-    expect(await screen.findByRole('heading', { name: 'Sign in to OpsPilot AI' })).toBeVisible()
+    expect(
+      await screen.findByRole('heading', { name: 'Sign in to Incident Intelligence' }),
+    ).toBeVisible()
     expect(sentBodies(fetchMock, 'POST')).toEqual([
       { current_password: 'the old fictional one', new_password: 'a brand new fictional pass' },
     ])

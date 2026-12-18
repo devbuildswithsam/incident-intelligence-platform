@@ -53,7 +53,7 @@ export function LoginPage() {
   return (
     <main className="page">
       <section className="narrow login">
-        <h1>Sign in to OpsPilot AI</h1>
+        <h1>Sign in to Incident Intelligence</h1>
         {me.data?.needs_first_admin && (
           <div className="callout" role="note">
             <p>

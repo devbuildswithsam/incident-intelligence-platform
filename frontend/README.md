@@ -1,4 +1,4 @@
-# OpsPilot AI – frontend
+# Incident Intelligence – frontend
 
 React + TypeScript + Vite, with React Router and TanStack Query
 ([ADR 0005](../docs/decisions/0005-react-router-and-tanstack-query.md)), and

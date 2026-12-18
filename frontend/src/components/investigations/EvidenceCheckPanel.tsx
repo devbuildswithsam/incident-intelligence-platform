@@ -24,7 +24,8 @@ export function EvidenceCheckPanel({ check }: { check: EvidenceCheck }) {
         <span className={`badge badge--evidence-${check.level}`}>{LEVEL_LABELS[check.level]}</span>
       </h3>
       <p className="muted">
-        Found by OpsPilot's rules from the uploads, not by the AI. {counts.join(' · ')}.
+        Found by Incident Intelligence's rules from the uploads, not by the AI. {counts.join(' · ')}
+        .
       </p>
       {check.gaps.length === 0 ? (
         <p className="muted">No gaps found.</p>

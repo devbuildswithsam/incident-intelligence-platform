@@ -1,7 +1,7 @@
 [project]
-name = "opspilot-backend"
+name = "incident-intelligence-backend"
 version = "1.0.0"
-description = "OpsPilot AI backend: FastAPI service for incident investigation"
+description = "Incident Intelligence backend: FastAPI service for AI-assisted incident investigation"
 license = "MIT"
 requires-python = ">=3.12,<3.13"
 dependencies = [

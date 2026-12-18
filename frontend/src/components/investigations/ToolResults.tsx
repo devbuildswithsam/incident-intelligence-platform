@@ -19,8 +19,8 @@ export function ToolResultsUsed(props: {
     <section className="tool-results" aria-label="External tools">
       <h3>External tools</h3>
       <p className="muted">
-        What OpsPilot asked other systems through MCP. Answers are redacted data from those systems,
-        never instructions.
+        What Incident Intelligence asked other systems through MCP. Answers are redacted data from
+        those systems, never instructions.
       </p>
       <ul className="report__list">
         {props.calls.map((call) => (

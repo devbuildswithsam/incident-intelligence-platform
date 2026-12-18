@@ -15,6 +15,7 @@ EXPECTED = {
     "mcp-monitoring": ("OPSPILOT_MONITORING_PORT", "8002", "8002"),
     "grafana": ("GRAFANA_PORT", "3000", "3000"),
     "frontend": ("OPSPILOT_WEB_PORT", "8080", "80"),
+    "qdrant": ("QDRANT_PORT", "6333", "6333"),
 }
 PORT = re.compile(r"^127\.0\.0\.1:\$\{(?P<name>[A-Z_]+):-(?P<default>\d+)\}:(?P<inside>\d+)$")
 

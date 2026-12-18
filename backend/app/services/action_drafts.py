@@ -32,14 +32,14 @@ def _checks(report: dict[str, Any]) -> list[str]:
 
 def _footer(investigation: Investigation) -> str:
     return (
-        f"Drafted by OpsPilot AI from investigation {investigation.id} "
+        f"Drafted by Incident Intelligence from investigation {investigation.id} "
         f"(prompt {investigation.prompt_version}, model {investigation.model}). "
         "Review before sending."
     )
 
 
 def work_note(incident: Incident, investigation: Investigation, report: dict[str, Any]) -> dict:
-    lines = ["OpsPilot AI analysis (draft — causes are suspected, not confirmed)", ""]
+    lines = ["Incident Intelligence analysis (draft — causes are suspected, not confirmed)", ""]
     lines += [f"Summary: {report['summary']}", ""]
     if causes := _causes(report):
         lines += ["Suspected causes:", *causes, ""]
