@@ -2,7 +2,7 @@
 # Build context: frontend/   (docker compose builds it for you)
 
 # --- Stage 1: build the static site with Node ------------------------------
-FROM node:22-alpine AS build
+FROM node:25-alpine AS build
 WORKDIR /app
 
 # Dependencies first (cached until package.json / package-lock.json change).
