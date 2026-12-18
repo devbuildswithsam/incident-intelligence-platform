@@ -180,7 +180,7 @@ function makeAction(overrides: Partial<PendingAction> = {}): PendingAction {
     investigation_id: 1,
     type: 'work_note',
     target_system: 'itsm',
-    payload: { text: 'OpsPilot AI analysis (draft)' },
+    payload: { text: 'Incident Intelligence analysis (draft)' },
     status: 'draft',
     created_by: 'opspilot-ai',
     created_at: '2026-11-28T10:31:00Z',
@@ -712,7 +712,9 @@ describe('Investigations tab', () => {
 
     const panel = await screen.findByRole('region', { name: 'Waiting for you' })
     expect(within(panel).getByText(/No logs from order-api/)).toBeInTheDocument()
-    expect(within(panel).getByText(/OpsPilot chooses “Continue without it”/)).toBeInTheDocument()
+    expect(
+      within(panel).getByText(/Incident Intelligence chooses “Continue without it”/),
+    ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Waiting for your answer…' })).toBeDisabled()
     const list = screen.getByRole('list', { name: 'Investigation steps' })
     expect(within(list).getByText('Ask you about gaps in the evidence')).toBeInTheDocument()

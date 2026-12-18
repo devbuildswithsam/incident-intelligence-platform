@@ -1,35 +1,37 @@
-# OpsPilot AI
+# Incident Intelligence AI-Powered Platform
 
-[![CI](https://github.com/devbuildswithsam/opspilot-ai/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/devbuildswithsam/opspilot-ai/actions/workflows/ci.yml)
+[![CI](https://github.com/devbuildswithsam/incident-intelligence-platform/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/devbuildswithsam/incident-intelligence-platform/actions/workflows/ci.yml)
 
-**AI-powered IT production support and incident investigation copilot.**
+**AI copilot for production incident investigation, with evidence-backed root cause analysis.**
 Open-source · Self-hostable · Human-supervised
 
-OpsPilot AI helps support and operations engineers investigate production
-incidents. It brings incidents, logs, documents and past resolutions into one
-place, prepares and **redacts** the evidence, and drafts root cause analysis
-(RCA) reports in which every finding links back to the evidence behind it.
+Incident Intelligence helps support and operations engineers investigate
+production incidents. It brings incidents, logs, documents and past resolutions
+into one place, prepares and **redacts** the evidence, and drafts root cause
+analysis (RCA) reports in which every finding links back to the evidence behind it.
 
 Engineers stay in control. The AI can only *suggest* root causes (status
 **Suspected**). Only an engineer can confirm or reject one, and nothing is
 written to an external system without an **approved** action.
 
-> **Status: v1.0.0.** All ten phases (P0 to P9) are done. What it does:
-> - **Incidents and logs:** incidents with an audit log; log analysis with redaction, error groups and a timeline.
-> - **AI investigations:** cited RCA reports from an investigation that adapts to its evidence, asks the engineer about gaps, and gives a weak report one second pass.
-> - **Knowledge:** a knowledge base (RAG) and similar past incidents.
-> - **MCP both ways:** AI clients query OpsPilot; investigations cite external tools.
-> - **Integrations:** Jira, Grafana and a CRM (each off, mock or real).
-> - **Hardening:** sign-in with roles and API tokens, a security test suite, 24 evaluation scenarios with prompt-injection checks, metrics and optional LLM tracing, and a performance benchmark.
-> - **For new users:** a quick start you can follow alone, examples and a contribution guide.
+> **Status: in development.** Incident Intelligence starts from
+> [OpsPilot AI v1.0.0](https://github.com/devbuildswithsam/opspilot-ai) and is being
+> rebuilt around five pillars (see [`PROJECT_BRIEF.md`](PROJECT_BRIEF.md)):
+> - **Agentic AI:** LangChain + LangGraph, single-agent and multi-agent (supervisor + specialists).
+> - **Advanced RAG:** Qdrant, hybrid search, query rewriting and re-ranking.
+> - **Evaluation:** LangSmith, Ragas and a CI quality gate, measured against the
+>   [v1 baseline](evaluation/baseline-v1/).
+> - **Security:** guardrails against prompt injection, supply-chain scanning in CI, audit.
+> - **Authentication and authorization:** JWT, RBAC with a permission matrix, agents that act
+>   only with the user's permissions.
 >
-> It runs fully locally with mock providers and synthetic data. It is a
-> learning and portfolio project, not hardened production software: see
-> [Limitations](#limitations) and [Beyond v1.0](#beyond-v10).
+> Until those land, everything below describes the inherited v1 features, which all work.
+> It runs fully locally with mock providers and synthetic data. It is a learning and
+> portfolio project, not hardened production software: see [Limitations](#limitations).
 
 **Contents:** [Features](#features) · [How it works](#how-it-works) ·
 [Quick start](#quick-start) · [Troubleshooting](#troubleshooting) · [Use a real LLM](#use-a-real-llm-optional) ·
-[MCP](#use-opspilot-from-an-ai-client-mcp) ·
+[MCP](#use-incident-intelligence-from-an-ai-client-mcp) ·
 [Configuration](#configuration) · [Sample data and scripts](#sample-data-and-scripts) ·
 [Evaluation](#evaluation) · [Limitations](#limitations) · [Roadmap](#roadmap) ·
 [Documentation](#documentation) · [Contributing](#contributing)
@@ -40,7 +42,7 @@ written to an external system without an **approved** action.
 |---|---|---|
 | [![Logs with error groups](docs/screenshots/03-logs-error-groups.png)](docs/screenshots/03-logs-error-groups.png) | [![Cited knowledge answer](docs/screenshots/12-knowledge-answer.png)](docs/screenshots/12-knowledge-answer.png) | [![Waiting for you: upload more or continue without it](docs/screenshots/16-waiting-for-you.png)](docs/screenshots/16-waiting-for-you.png) |
 
-**[Watch the demo video](https://github.com/devbuildswithsam/opspilot-ai/releases/download/v1.0.0/opspilot-ai-v1.0.0-demo.webm)**
+**[Watch the OpsPilot v1 demo video](https://github.com/devbuildswithsam/opspilot-ai/releases/download/v1.0.0/opspilot-ai-v1.0.0-demo.webm)**
 (v1.0.0, about 2 min, captions) · all 29 screenshots: [`docs/screenshots/`](docs/screenshots/).
 To try it yourself in ten minutes, follow the [demo script](docs/demo-script.md).
 
@@ -88,9 +90,9 @@ To try it yourself in ten minutes, follow the [demo script](docs/demo-script.md)
   answer key (two of them prompt-injection attacks), and a runner, also in
   Docker, that scores investigations, retrieval and injection resistance.
 - **MCP server (read-only):** AI clients such as Claude Code can search
-  OpsPilot's incidents, reports and knowledge base through MCP; results are
-  redacted and every call is audited (see [MCP](#use-opspilot-from-an-ai-client-mcp)).
-- **External tools through MCP:** OpsPilot calls tools on configured MCP
+  Incident Intelligence's incidents, reports and knowledge base through MCP; results are
+  redacted and every call is audited (see [MCP](#use-incident-intelligence-from-an-ai-client-mcp)).
+- **External tools through MCP:** Incident Intelligence calls tools on configured MCP
   servers (a mock monitoring server in Docker) under its own rules: only
   listed tools; read tools feed investigations as cited evidence
   (`EV-TOOL-…`, for example "release 3.8.0 deployed five minutes before the
@@ -159,8 +161,8 @@ you should see; if you see something else, check
 ### 2. Get the code and the settings
 
 ```bash
-git clone https://github.com/devbuildswithsam/opspilot-ai.git
-cd opspilot-ai
+git clone https://github.com/devbuildswithsam/incident-intelligence-platform.git
+cd incident-intelligence-platform
 cp .env.example .env              # PowerShell: Copy-Item .env.example .env
 ```
 
@@ -242,7 +244,7 @@ Other useful pages:
 
 | What | URL |
 |---|---|
-| **OpsPilot AI** | <http://localhost:8080> |
+| **Incident Intelligence** | <http://localhost:8080> |
 | Knowledge base | <http://localhost:8080/knowledge> |
 | System status | <http://localhost:8080/status> |
 | API docs (Swagger, try every endpoint; sign in on :8080 first, or use a token) | <http://localhost:8000/docs> |
@@ -261,14 +263,14 @@ git pull; docker compose up --build -d --wait   # update to the latest version
 Notes:
 
 - **All ports are bound to `127.0.0.1` only.** They are reachable from your machine, not from your network.
-- **Volume names start with the folder name** (`opspilot-ai_pgdata`). A second clone in a folder with a different name gets its own data; with other ports in its `.env`, it can run next to the first.
+- **Volume names start with the folder name** (`incident-intelligence_pgdata`). A second clone in a folder with a different name gets its own data; with other ports in its `.env`, it can run next to the first.
 - **Without Docker** (for development): see [docs/development.md](docs/development.md).
 
 ### Troubleshooting
 
 | Problem | What to do |
 |---|---|
-| `Bind for 127.0.0.1:8080 failed: port is already allocated`, or `ports are not available` | Something else uses that port: another program, a PostgreSQL of your own on 5432, or a second copy of OpsPilot. Stop it, or choose another port in `.env` (step 2). Then run `docker compose up -d --wait` again. |
+| `Bind for 127.0.0.1:8080 failed: port is already allocated`, or `ports are not available` | Something else uses that port: another program, a PostgreSQL of your own on 5432, or a second copy of Incident Intelligence. Stop it, or choose another port in `.env` (step 2). Then run `docker compose up -d --wait` again. |
 | `failed to resolve source metadata`, `TLS handshake timeout` or another download error during the build | Usually a short network or Docker DNS problem. Run `docker compose pull db` and then the same `up` command again. Behind a company proxy, set the proxy in Docker Desktop (Settings → Resources → Proxies). |
 | The build stops, or a container exits with code 137 | Docker ran out of memory. Give it at least 4 GB (Docker Desktop: Settings → Resources; with WSL 2, the `memory=` line in `%UserProfile%\.wslconfig`) and close other heavy programs. |
 | `exec ./docker-entrypoint.sh: no such file or directory` in the backend logs (Windows) | The files were checked out with Windows line endings, so the script can't run in Linux. Clone again with `git clone --config core.autocrlf=false …`. The repository's `.gitattributes` normally prevents this. |
@@ -284,7 +286,7 @@ Notes:
 
 - **A real LLM:** [Use a real LLM](#use-a-real-llm-optional). Groq or Gemini (free tiers), or Ollama locally.
 - **Integrations:** Jira, Grafana and a CRM are on `mock` in Docker. To connect your own test accounts, see the set-up guides in [docs/development.md](docs/development.md).
-- **AI clients through MCP:** [Use OpsPilot from an AI client](#use-opspilot-from-an-ai-client-mcp).
+- **AI clients through MCP:** [Use Incident Intelligence from an AI client](#use-incident-intelligence-from-an-ai-client-mcp).
 - **Measure it:** run the [evaluation](#evaluation) with `docker compose run --rm evaluation`.
 - **Script it:** [examples/](examples/) has API scripts, provider snippets, MCP client configs, a Prometheus config and redaction rules.
 - **Understand it:** [architecture](docs/architecture.md), [security](docs/security.md), [features and API](docs/features-and-api.md).
@@ -293,7 +295,7 @@ Notes:
 
 With the default `LLM_PROVIDER=mock`, everything works offline, but the
 report is a clearly labelled placeholder: the mock cites the first evidence it
-sees and doesn't analyse anything. For a real analysis, point OpsPilot at any
+sees and doesn't analyse anything. For a real analysis, point Incident Intelligence at any
 **OpenAI-compatible** API in `.env`:
 
 ```dotenv
@@ -330,9 +332,9 @@ docker compose exec backend python -m app.scripts.try_llm   # one call, recorded
 `EMBEDDING_BASE_URL=http://host.docker.internal:11434/v1`, then a rebuild of
 the index (`docker compose exec backend python -m app.scripts.reembed --start`).
 
-## Use OpsPilot from an AI client (MCP)
+## Use Incident Intelligence from an AI client (MCP)
 
-OpsPilot runs its own **MCP server** (Model Context Protocol), so AI clients
+Incident Intelligence runs its own **MCP server** (Model Context Protocol), so AI clients
 such as Claude Code, Claude Desktop or the MCP Inspector can read its
 incidents. It is **read-only**:
 
@@ -351,7 +353,7 @@ then:
 
 ```bash
 # Claude Code
-claude mcp add --transport http opspilot http://localhost:8001/mcp --header "Authorization: Bearer opk_..."
+claude mcp add --transport http incident-intelligence http://localhost:8001/mcp --header "Authorization: Bearer opk_..."
 # Quick check from the backend container
 docker compose exec -e OPSPILOT_TOKEN=opk_... backend python -m app.scripts.mcp_check --url http://mcp:8001/mcp --call search_incidents '{"limit": 3}'
 ```
@@ -376,12 +378,12 @@ uv run python -m app.scripts.mcp_check --url http://127.0.0.1:8002/mcp --call op
 uv run python -m mock_servers.monitoring.server --http   # without Docker (port 8002)
 ```
 
-**OpsPilot as an MCP client.** OpsPilot itself calls tools on the servers in
+**Incident Intelligence as an MCP client.** Incident Intelligence itself calls tools on the servers in
 `MCP_SERVERS` (Docker Compose configures the mock monitoring server). Only
 tools listed there can be called: read tools freely, write tools only for an
 approved action (draft one in the incident's **Actions** panel: *Draft an
 external tool action*, then Approve and Send). **System status** shows each server, its tools and what
-OpsPilot allows. **Investigations** call the servers' `investigation_calls`
+Incident Intelligence allows. **Investigations** call the servers' `investigation_calls`
 (in Docker: the deployments, alerts and metrics of the affected system around
 the incident's start); the redacted answers become evidence the report cites
 as `EV-TOOL-…`, and you can open them from the report. Every call (refused ones too) is recorded and audited; try
@@ -405,7 +407,7 @@ empty value uses the default. Nothing needs to be set for the quick start.
 | Knowledge search | `RAG_TOP_K`, `RAG_MIN_SCORE`, `RAG_MIN_KEYWORD_COVERAGE` | Relevance check before a knowledge answer |
 | Similar incidents | `SIMILAR_INCIDENTS_TOP_K`, `SIMILAR_INCIDENTS_MIN_SCORE`, `SIMILAR_INCIDENTS_RESOLUTION_BOOST`, `SIMILAR_INCIDENTS_AUTO_EMBED` | Ranking and automatic re-embedding of incidents |
 | Investigations | `RCA_PROMPT_VERSION`, `INVESTIGATION_RETRIEVAL_SHARE`, `INVESTIGATION_RAG_TOP_K`, `INVESTIGATION_SIMILAR_TOP_K`, `INVESTIGATION_RAG_MIN_SCORE`, `INVESTIGATION_SIMILAR_MIN_SCORE` | Prompt version and how much retrieved material goes into the evidence pack |
-| MCP | `MCP_SERVERS`, `MCP_SERVER_*`, `MCP_TIMEOUT_SECONDS`, `MCP_RESULT_MAX_CHARS`, `INVESTIGATION_EXTERNAL_TOOLS`, `INVESTIGATION_TOOLS_SHARE` | External MCP servers and their tools, OpsPilot's own MCP server |
+| MCP | `MCP_SERVERS`, `MCP_SERVER_*`, `MCP_TIMEOUT_SECONDS`, `MCP_RESULT_MAX_CHARS`, `INVESTIGATION_EXTERNAL_TOOLS`, `INVESTIGATION_TOOLS_SHARE` | External MCP servers and their tools, Incident Intelligence's own MCP server |
 | Integrations (P7) | `JIRA_ADAPTER`, `GRAFANA_ADAPTER`, `CRM_ADAPTER` (`off` / `mock` / `real`), `INTEGRATION_TIMEOUT_SECONDS`, `JIRA_*`, `GRAFANA_*` (incl. `GRAFANA_WEBHOOK_SECRET`, `GRAFANA_POLL_SECONDS`), `CRM_*`, `HUBSPOT_*` | Jira, Grafana and CRM connections. Off by default; Docker Compose sets `mock`. Set-up guides in [docs/development.md](docs/development.md) |
 | Observability (OPS-91) | `LOG_FORMAT` (`text` / `json`), `LOG_LEVEL`, `METRICS_TOKEN`, `LANGFUSE_ENABLED`, `LANGFUSE_HOST`, `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_TIMEOUT_SECONDS` | Log format, who may read `/api/metrics`, optional LLM tracing. See [Observability](docs/features-and-api.md#observability-ops-91-adr-0018) |
 
@@ -521,7 +523,7 @@ Details, the rubric and every comparison: [docs/evaluation.md](docs/evaluation.m
 
 Honest notes for v1.0.0:
 
-- **Sign-in is local only:** email and password users in OpsPilot's own
+- **Sign-in is local only:** email and password users in Incident Intelligence's own
   database, with roles (viewer, engineer, admin; ADR 0017). No single
   sign-on or two-factor authentication yet. With `AUTH_ENABLED=false`
   anyone who can reach the ports can use the app, so keep the ports on
@@ -585,7 +587,7 @@ Honest notes for v1.0.0:
 | P3 – AI investigation | Provider interface, prompts, RCA schema, citation check, jobs, root cause statuses, approved actions, feedback, evaluation | Done |
 | P4 – RAG | Documents, chunking, embeddings, pgvector search, cited answers, similar incidents, re-embedding, retrieval evaluation | Done (**Milestone 1, v0.1.0**) |
 | P5 – Agent workflows | Adaptive investigations on our own job runner (ADR 0014, no LangGraph): evidence check and skip rules, one bounded second pass, pause for the engineer and resume | Done (**v0.2.0**) |
-| P6 – MCP | OpsPilot's read-only MCP server; MCP client with tool permissions (ADR 0015); a mock monitoring server; external tool results as cited evidence; write tools only via approved actions | Done (**v0.3.0**) |
+| P6 – MCP | Incident Intelligence's read-only MCP server; MCP client with tool permissions (ADR 0015); a mock monitoring server; external tool results as cited evidence; write tools only via approved actions | Done (**v0.3.0**) |
 | P7 – Real integrations | Jira, Grafana and CRM (mock + HubSpot free) adapters behind one interface (ADR 0016): read first, writes only via approved actions, Grafana alert webhook | Done (**v0.4.0**) |
 | P8 – Hardening | Sign-in, roles and API tokens (ADR 0017), security tests, 24 scenarios with injection resistance, request IDs, metrics and optional Langfuse (ADR 0018), performance benchmark | Done (**v0.5.0**) |
 | P9 – Public release | Quick start from a clean clone, troubleshooting, configurable ports, contribution guide, examples, demo video | Done (**v1.0.0**) |
@@ -635,7 +637,7 @@ parsers, integration adapters. Start with [CONTRIBUTING.md](CONTRIBUTING.md):
 - step-by-step guides for the most common additions.
 
 Please follow the [Code of Conduct](CODE_OF_CONDUCT.md). Open a
-[bug report or feature request](https://github.com/devbuildswithsam/opspilot-ai/issues/new/choose),
+[bug report or feature request](https://github.com/devbuildswithsam/incident-intelligence-platform/issues/new/choose),
 and report security problems privately ([SECURITY.md](SECURITY.md)).
 
 ## Data notice

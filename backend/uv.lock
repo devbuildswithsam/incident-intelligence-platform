@@ -373,7 +373,7 @@ wheels = [
 ]
 
 [[package]]
-name = "opspilot-backend"
+name = "incident-intelligence-backend"
 version = "1.0.0"
 source = { virtual = "." }
 dependencies = [

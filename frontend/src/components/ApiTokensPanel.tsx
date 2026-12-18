@@ -25,7 +25,7 @@ export function ApiTokensPanel() {
     <section className="account-section" aria-labelledby="tokens-heading">
       <h2 id="tokens-heading">My API tokens</h2>
       <p className="muted">
-        For scripts, CI and AI clients (OpsPilot&apos;s MCP server): send it as{' '}
+        For scripts, CI and AI clients (Incident Intelligence&apos;s MCP server): send it as{' '}
         <code>Authorization: Bearer opk_…</code>. A token can do what you can. Revoke it when you no
         longer need it.
       </p>

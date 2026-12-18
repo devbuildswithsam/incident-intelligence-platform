@@ -12,7 +12,7 @@ function unsupported(attempt: Attempt): string {
 }
 
 /**
- * The second pass (OPS-63): the first report was weak, so OpsPilot fetched
+ * The second pass (OPS-63): the first report was weak, so Incident Intelligence fetched
  * more log lines and asked the model once more (never more than once). Both
  * attempts are listed; the one that wasn't kept can still be read.
  */
@@ -27,8 +27,9 @@ export function SecondPassPanel({ attempts }: { attempts: Attempt[] }) {
     <section className="second-pass" aria-label="Second pass">
       <h3>Second pass</h3>
       <p>
-        The first report was weak ({score(first)}, {unsupported(first)}), so OpsPilot added {lines}{' '}
-        more log line{lines === 1 ? '' : 's'} to the evidence and asked the AI once more.
+        The first report was weak ({score(first)}, {unsupported(first)}), so Incident Intelligence
+        added {lines} more log line{lines === 1 ? '' : 's'} to the evidence and asked the AI once
+        more.
       </p>
       <ul className="report__list">
         <li>

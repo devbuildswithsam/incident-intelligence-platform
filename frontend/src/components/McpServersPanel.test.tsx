@@ -54,7 +54,7 @@ const MONITORING: McpServer = {
 }
 
 describe('McpServersPanel', () => {
-  it('shows each server, its tools and what OpsPilot allows', async () => {
+  it('shows each server, its tools and what Incident Intelligence allows', async () => {
     const fetchMock = mockServers([
       MONITORING,
       {
@@ -82,7 +82,7 @@ describe('McpServersPanel', () => {
     expect(screen.getByText('down: connection refused')).toBeInTheDocument()
   })
 
-  it('shows a warning when OpsPilot is stricter than the settings', async () => {
+  it('shows a warning when Incident Intelligence is stricter than the settings', async () => {
     mockServers([
       {
         ...MONITORING,

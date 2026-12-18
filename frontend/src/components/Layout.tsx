@@ -19,7 +19,7 @@ export function Layout() {
     <>
       <header className="topbar">
         <NavLink to="/incidents" className="topbar__brand">
-          OpsPilot AI
+          Incident Intelligence
         </NavLink>
         <nav aria-label="Main">
           <NavLink to="/incidents">Incidents</NavLink>

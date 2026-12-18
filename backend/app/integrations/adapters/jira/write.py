@@ -69,7 +69,7 @@ class JiraDefectExecutor:
         if payload.get("priority"):
             text = f"Priority (OpsPilot): {payload['priority']}\n{text}"
         text += (
-            f"\nCreated by OpsPilot AI from pending action #{action.action_id} "
+            f"\nCreated by Incident Intelligence from pending action #{action.action_id} "
             f"(incident {action.incident_id}), approved by {action.approved_by}."
         )
         answer = self.reader._call(

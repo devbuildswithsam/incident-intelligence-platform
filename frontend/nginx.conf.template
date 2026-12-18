@@ -1,4 +1,4 @@
-# nginx site config for the OpsPilot AI frontend container.
+# nginx site config for the Incident Intelligence frontend container.
 # ${BACKEND_URL} is filled in from the environment at container start.
 # Other $variables (like $host) are nginx's own and are left untouched.
 

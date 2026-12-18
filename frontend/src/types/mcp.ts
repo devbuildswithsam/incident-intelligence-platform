@@ -1,4 +1,4 @@
-// External MCP servers OpsPilot may call (OPS-70). Mirrors backend/app/schemas/mcp.py.
+// External MCP servers Incident Intelligence may call (OPS-70). Mirrors backend/app/schemas/mcp.py.
 
 export type McpAccess = 'read' | 'write' | 'not_allowed'
 
@@ -13,7 +13,7 @@ export interface McpTool {
   offered: boolean
 }
 
-/** One call OpsPilot made (or refused) to an external tool (OPS-70). Evidence EV-TOOL-<id>. */
+/** One call Incident Intelligence made (or refused) to an external tool (OPS-70). Evidence EV-TOOL-<id>. */
 export interface McpToolCall {
   id: number
   evidence_id: string
