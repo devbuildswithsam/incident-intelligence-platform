@@ -1,7 +1,14 @@
-# OpsPilot AI backend image.
+# Incident Intelligence backend image.
 # Build context: backend/   (docker compose builds it for you)
 
 FROM python:3.12-slim
+
+# Debian security updates (IIAPP-1). The official image is rebuilt only every
+# few weeks, so fixed OS packages (openssl, libc, ...) can lag behind; the CI
+# image scan (trivy) fails on HIGH/CRITICAL issues that already have a fix.
+RUN apt-get update \
+    && apt-get upgrade --yes --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
 
 # uv, copied from its official image (pinned to the version used in development).
 COPY --from=ghcr.io/astral-sh/uv:0.13.12 /uv /uvx /bin/

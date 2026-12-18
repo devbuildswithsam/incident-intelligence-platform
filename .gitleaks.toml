@@ -1,0 +1,38 @@
+# gitleaks configuration (IIAPP-1): secret scanning in CI (.github/workflows/ci.yml, job "security").
+#
+# The default rules apply everywhere. The allowlists below only cover files whose job is
+# to contain FAKE secrets: the synthetic logs and documents plant fake JWTs, card
+# numbers and API keys so the redactor (app/preprocessing/redaction.py) has something
+# to remove, and the redaction tests feed it fake keys. Everything there is fictional.
+# A real secret anywhere else still fails the build.
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Synthetic sample data and evaluation scenarios (planted fake secrets)"
+paths = [
+  '''(^|/)sample_data/logs/''',
+  '''(^|/)sample_data/documents/''',
+  '''(^|/)evaluation/scenarios/[^/]+/logs/''',
+  '''(^|/)evaluation/scenarios/[^/]+/documents/''',
+]
+
+[[allowlists]]
+description = "Tests that feed fake secrets to the redactor"
+paths = [
+  '''(^|/)backend/tests/test_redaction\.py$''',
+  '''(^|/)backend/tests/test_clip_after_redaction\.py$''',
+  '''(^|/)backend/tests/test_knowledge_search\.py$''',
+  '''(^|/)backend/tests/security/''',
+]
+
+[[allowlists]]
+description = "Lines that only look like secrets"
+regexTarget = "line"
+regexes = [
+  # CI reads a token generated during the run from a file.
+  '''Authorization: Bearer \$\(cat "\$HOME/[a-z_.-]+\.token"\)''',
+  # Prose in docs/security.md listing kinds of credentials.
+  '''LLM keys, Jira/Grafana/HubSpot tokens''',
+]

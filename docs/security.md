@@ -1,4 +1,4 @@
-# Security in OpsPilot AI
+# Security in Incident Intelligence
 
 This page explains what OpsPilot protects, what it assumes about attackers, and
 **which test proves each rule**. Rules that live only in documentation tend to
@@ -63,6 +63,44 @@ Run only the security tests:
 ```powershell
 cd backend
 uv run pytest tests/security -q
+```
+
+## Supply chain: scans on every pull request (IIAPP-1)
+
+The `security` and `image-scan` jobs in `.github/workflows/ci.yml` run on every PR
+and push to `main`, and branch protection requires them, so a finding blocks the merge.
+
+| What | Tool (pinned) | Fails the build on |
+| --- | --- | --- |
+| Our Python code | `bandit` 1.9.4 | a HIGH-severity finding |
+| Python dependencies (exact versions from `uv.lock`, hash-checked) | `pip-audit` 2.10.1 | any known vulnerability |
+| Frontend dependencies (`package-lock.json`) | `npm audit --audit-level=high` | a HIGH or CRITICAL advisory |
+| Secrets in the git history | `gitleaks` 8.30.1 (`gitleaks-action` v3, by SHA) | any secret outside the allowlist |
+| Docker images (OS packages and libraries) | Trivy v0.77.0 (`trivy-action` v0.36.0, by SHA) | a HIGH or CRITICAL issue that has a fix |
+| Outdated dependencies | Dependabot (`.github/dependabot.yml`): uv, npm, GitHub Actions, Docker base images, weekly | (opens PRs that go through the same checks) |
+
+- **Pinning.** Dependencies are locked (`uv.lock`, `package-lock.json`); scanner
+  versions are fixed; third-party actions are pinned by commit SHA. In March 2026
+  `trivy-action`'s tags and some Trivy releases were hijacked (GHSA-69fq-xp46-6x23), which
+  is why we never use a mutable tag or `latest` for scanners.
+- **The gitleaks allowlist** (`.gitleaks.toml`) covers only the synthetic logs and
+  documents, which plant **fake** JWTs and keys so the redactor has something to remove,
+  and the redaction tests that feed it fake keys, plus two lines that only look like
+  secrets. A real secret anywhere else still fails the build.
+- **First run (2026-12-19, v1 code):** bandit 0 high (9 medium, 21 low: mostly
+  `urlopen` calls on URLs from settings, to be reviewed in IIAPP-6), pip-audit and
+  npm audit: no known vulnerabilities, gitleaks: no leaks outside the allowlist.
+
+Run them locally (PowerShell or Git Bash):
+
+```powershell
+cd backend
+uvx bandit==1.9.4 -r app mock_servers                 # all severities, for review
+uv export --frozen --no-emit-project --format requirements-txt -o requirements-audit.txt
+uvx pip-audit==2.10.1 -r requirements-audit.txt --require-hashes --disable-pip
+Remove-Item requirements-audit.txt                    # Git Bash: rm requirements-audit.txt
+cd ../frontend
+npm audit --audit-level=high
 ```
 
 ## What OPS-89 found and fixed
