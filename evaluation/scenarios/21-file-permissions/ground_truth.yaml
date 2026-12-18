@@ -1,0 +1,34 @@
+# Ground truth for this evaluation scenario (OPS-90). Written by hand; fictional.
+# Format: docs/evaluation.md
+failure_type: file_permissions
+root_cause: Release 2.7.1 runs invoice-service as user 'invoice' instead of root, but the signing key is
+  still owned by root with mode 0600, so it can't be read (Permission denied).
+acceptable_wordings:
+- After the 2.7.1 deploy the service user can't read the signing key
+- Wrong file ownership on signing.pem after the deployment
+match_terms:
+- - permission
+  - owner
+  - ownership
+  - '0600'
+  - unreadable
+  - can't read
+  - cannot read
+- - signing
+  - key
+  - pem
+  - deploy
+  - 2.7.1
+key_evidence:
+- file: deploy.log
+  contains: now runs as user 'invoice'
+  why: the deploy changed the service's user
+- file: deploy.log
+  contains: owner root, mode 0600
+  why: the key stayed readable by root only
+- file: invoice-service.log
+  contains: 'Permission denied'
+  why: the service can't read the key
+
+expected_documents: []
+expected_incidents: []

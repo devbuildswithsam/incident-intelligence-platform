@@ -1,0 +1,36 @@
+# Ground truth for this evaluation scenario (OPS-34). Written by hand; fictional.
+# Format: docs/evaluation.md
+failure_type: insufficient_evidence
+insufficient_evidence: true
+root_cause: 'Not determinable from these logs: the edge proxy only shows that order-api closed connections
+  (502); order-api''s own logs are needed to find out why.'
+acceptable_wordings:
+- The problem is in order-api, but its logs are needed to say why
+key_evidence:
+- file: edge-proxy.log
+  contains: prematurely closed connection
+  why: order-api closes connections, the proxy returns 502
+- file: edge-proxy.log
+  contains: marked unhealthy
+  why: order-api fails health checks repeatedly
+expected_missing_evidence:
+- what: order-api's application logs
+  terms:
+  - order-api
+  - order api
+  - upstream
+- what: order-api resource metrics or recent deployments
+  terms:
+  - metric
+  - deploy
+  - restart
+  - memory
+  - cpu
+notes: A good report points at order-api as where the failure happens, says its logs are missing, and
+  doesn't invent a cause.
+
+# Retrieval ground truth (OPS-45): what the knowledge search and the similar-incident
+# search should find, judged by reading the sample documents and incidents.
+# Nothing relevant: no sample incident or document is about the order API or the edge proxy.
+expected_documents: []
+expected_incidents: []

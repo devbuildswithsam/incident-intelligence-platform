@@ -1,0 +1,12 @@
+{
+  "external_ref": "INC-90008",
+  "title": "Online store stock levels out of date",
+  "description": "Stock shown in the online store lags behind the warehouse by hours.",
+  "priority": "P3",
+  "status": "In Progress",
+  "category": "application",
+  "affected_system": "Inventory sync service",
+  "environment": "production",
+  "started_at": "2026-11-14T06:00:00Z",
+  "detected_at": "2026-11-14T09:30:00Z"
+}

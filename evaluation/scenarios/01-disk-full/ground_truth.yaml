@@ -1,0 +1,34 @@
+# Ground truth for this evaluation scenario (OPS-34). Written by hand; fictional.
+# Format: docs/evaluation.md
+failure_type: disk_full
+root_cause: Disk /var/data on rpt-db-02 filled up because log rotation of old export files was disabled.
+acceptable_wordings:
+- The data disk filled up because old export files were never rotated
+- Export files were never rotated, so the data disk filled up
+match_terms:
+- - disk
+  - no space
+  - /var/data
+  - space left
+- - rotation
+  - rotate
+  - logrotate
+  - export files
+  - old exports
+key_evidence:
+- file: rpt-db-02-syslog.log
+  contains: rotation disabled
+  why: rotation of the export folder is off
+- file: rpt-db-02-syslog.log
+  contains: usage 100%
+  why: the disk is full when the failures start
+- file: report-jobs.log
+  contains: No space left on device
+  why: 'report exports fail: disk full'
+
+# Retrieval ground truth (OPS-45): what the knowledge search and the similar-incident
+# search should find, judged by reading the sample documents and incidents.
+# INC-10001 is the same disk-full failure on rpt-db-02. No sample document covers disk space.
+expected_documents: []
+expected_incidents:
+- INC-10001

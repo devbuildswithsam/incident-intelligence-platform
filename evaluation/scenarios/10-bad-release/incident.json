@@ -1,0 +1,12 @@
+{
+  "external_ref": "INC-90010",
+  "title": "Mobile app checkout errors",
+  "description": "Customers using the mobile apps cannot complete checkout; the website works.",
+  "priority": "P1",
+  "status": "In Progress",
+  "category": "application",
+  "affected_system": "Mobile checkout API",
+  "environment": "production",
+  "started_at": "2026-11-26T12:15:00Z",
+  "detected_at": "2026-11-26T12:22:00Z"
+}

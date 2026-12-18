@@ -1,0 +1,205 @@
+2026-10-11T05:57:46.127640+00:00 wan-hub-west-01 sshd[8433]: Accepted publickey for ops from 198.51.100.93 port 36942 ssh2: ED25519 SHA256:kq-cAhOqbHbq9QvogwZ4fSHpqDFir_M5KMTTEx2hyGw
+2026-10-11T05:57:47.168313+00:00 wan-hub-west-01 systemd[17356]: Started Session 6682 of User deploy.
+2026-10-11T05:59:18.877122+00:00 wan-hub-west-01 sshd[8433]: Accepted publickey for ops from 198.51.100.141 port 54370 ssh2: ED25519 SHA256:HO7O_oZdUY3fyj5iSgE__meBVDXEZv4-pxUBGe7PKy4
+2026-10-11T06:02:48.014423+00:00 wan-hub-west-01 systemd[17356]: Started Session 5125 of User deploy.
+2026-10-11T06:02:55.922937+00:00 wan-hub-west-01 sshd[8433]: Accepted publickey for ops from 203.0.113.49 port 64714 ssh2: ED25519 SHA256:_WSOme6mGBLtWwVBnWQtSmgA474LaFaypF7A8-8OuGE
+2026-10-11T06:03:29.642512+00:00 wan-hub-west-01 sudo[8321]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-10-11T06:04:18.022030+00:00 wan-hub-west-01 CRON[6440]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-10-11T06:05:26.108129+00:00 wan-hub-west-01 alert-relay[20973]: Page sent to on-call fatima.patel@abc-tech.example via SMS +1-555-0137
+2026-10-11T06:07:35.207196+00:00 wan-hub-west-01 alert-relay[20973]: Page sent to on-call meera.rao@abc-tech.example via SMS +1-555-0193
+2026-10-11T06:08:23.477079+00:00 wan-hub-west-01 chronyd[5544]: Selected source 10.2.69.109
+2026-10-11T06:08:46.140244+00:00 wan-hub-west-01 CRON[6440]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-10-11T06:08:57.826024+00:00 wan-hub-west-01 sshd[8433]: Accepted publickey for ops from 198.51.100.171 port 46872 ssh2: ED25519 SHA256:PyfVeSBoheQJAXCdxvhHa1aa6iz16ZuTFXxbIsqXkBs
+2026-10-11T06:09:17.741102+00:00 wan-hub-west-01 CRON[6440]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_ebe92fcd5acc3ca1f4c9be1b)
+2026-10-11T06:09:37.912034+00:00 wan-hub-west-01 systemd[17356]: Started Session 3871 of User deploy.
+2026-10-11T06:10:23.027233+00:00 wan-hub-west-01 alert-relay[20973]: Page sent to on-call daniel.rao@abc-tech.example via SMS +1-555-0182
+2026-10-11T06:10:24.277706+00:00 wan-hub-west-01 alert-relay[20973]: Page sent to on-call kabir.fernandes@abc-tech.example via SMS +1-555-0119
+2026-10-11T06:10:34.349827+00:00 wan-hub-west-01 systemd[17356]: Started Session 7702 of User deploy.
+2026-10-11T06:11:28.108459+00:00 wan-hub-west-01 kernel[18988]: [UFW BLOCK] IN=eth0 SRC=203.0.113.252 DST=10.30.123.34 PROTO=TCP DPT=22
+2026-10-11T06:11:47.488916+00:00 wan-hub-west-01 CRON[6440]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-10-11T06:13:29.101203+00:00 wan-hub-west-01 systemd[17356]: Started Session 4587 of User deploy.
+2026-10-11T06:14:00.665827+00:00 wan-hub-west-01 sshd[8433]: Accepted publickey for ops from 198.51.100.218 port 43139 ssh2: ED25519 SHA256:sOc2OyMRYrgeiACeubTdbmD3bR3dP12XvcpGMpYg7PI
+2026-10-11T06:14:07.132318+00:00 wan-hub-west-01 systemd[17356]: Started Session 9992 of User deploy.
+2026-10-11T06:14:23.593945+00:00 wan-hub-west-01 CRON[6440]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_b69e462396b50dedd9adfe8e)
+2026-10-11T06:14:45.166999+00:00 wan-hub-west-01 chronyd[5544]: Selected source 10.1.173.18
+2026-10-11T06:15:43.659616+00:00 wan-hub-west-01 systemd[17356]: Started Session 9079 of User deploy.
+2026-10-11T06:16:12.574085+00:00 wan-hub-west-01 sshd[8433]: Accepted publickey for deploy from 203.0.113.73 port 38165 ssh2: ED25519 SHA256:b7DwCVCQmUk2m2pu-C0wrwxc7tpJBS70q97_dJAaxSs
+2026-10-11T06:17:37.139598+00:00 wan-hub-west-01 sshd[8433]: Accepted publickey for deploy from 203.0.113.66 port 32297 ssh2: ED25519 SHA256:yuIBiN5Hp2VQsSHe_7Qz4s8zxL_7yceJaAJJDVit_Oo
+2026-10-11T06:17:54.814803+00:00 wan-hub-west-01 sshd[8433]: Accepted publickey for deploy from 203.0.113.94 port 39442 ssh2: ED25519 SHA256:1IkzgqLJz87k7h0ZrL154LgyFYncCvFZwYOUdCaHe5w
+2026-10-11T06:19:36.831904+00:00 wan-hub-west-01 kernel[18988]: [UFW BLOCK] IN=eth0 SRC=198.51.100.1 DST=10.24.203.244 PROTO=TCP DPT=22
+2026-10-11T06:21:01.263663+00:00 wan-hub-west-01 sshd[8433]: Accepted publickey for deploy from 198.51.100.207 port 30466 ssh2: ED25519 SHA256:XqW8r7Y3htT13keHPpJuaDvZe0awGMpNRSu4Qscj7Yg
+2026-10-11T06:22:03.509663+00:00 wan-hub-west-01 CRON[6440]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-10-11T06:22:07.530934+00:00 wan-hub-west-01 CRON[6440]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-10-11T06:22:10.685205+00:00 wan-hub-west-01 sudo[8321]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-10-11T06:22:20.441605+00:00 wan-hub-west-01 alert-relay[20973]: Page sent to on-call daniel.verma@abc-tech.example via SMS +1-555-0103
+2026-10-11T06:22:29.416814+00:00 wan-hub-west-01 CRON[6440]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-10-11T06:22:46.083124+00:00 wan-hub-west-01 CRON[6440]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-10-11T06:24:22.039131+00:00 wan-hub-west-01 sshd[8433]: Accepted publickey for ops from 203.0.113.24 port 35147 ssh2: ED25519 SHA256:DK3kIzUR5gOAwxHpvmlB9yJeNux0N2IWmuQqCFG_0pw
+2026-10-11T06:26:13.463539+00:00 wan-hub-west-01 systemd[17356]: Started Session 6186 of User deploy.
+2026-10-11T06:26:52.879108+00:00 wan-hub-west-01 alert-relay[20973]: Page sent to on-call aisha.fernandes@abc-tech.example via SMS +1-555-0145
+2026-10-11T06:27:18.216111+00:00 wan-hub-west-01 kernel[18988]: [UFW BLOCK] IN=eth0 SRC=203.0.113.203 DST=10.16.114.95 PROTO=TCP DPT=22
+2026-10-11T06:27:52.895555+00:00 wan-hub-west-01 alert-relay[20973]: Page sent to on-call tomas.patel@abc-tech.example via SMS +1-555-0127
+2026-10-11T06:27:53.046810+00:00 wan-hub-west-01 alert-relay[20973]: Page sent to on-call fatima.novak@abc-tech.example via SMS +1-555-0186
+2026-10-11T06:29:20.865488+00:00 wan-hub-west-01 CRON[6440]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-10-11T06:29:47.340592+00:00 wan-hub-west-01 CRON[6440]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_10bacad9bee9b3291e4c1560)
+2026-10-11T06:31:24.416469+00:00 wan-hub-west-01 chronyd[5544]: Selected source 10.1.112.223
+2026-10-11T06:31:53.734826+00:00 wan-hub-west-01 CRON[6440]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-10-11T06:32:22.257348+00:00 wan-hub-west-01 sudo[8321]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-10-11T06:33:29.088236+00:00 wan-hub-west-01 kernel[18988]: [UFW BLOCK] IN=eth0 SRC=203.0.113.54 DST=10.29.70.91 PROTO=TCP DPT=22
+2026-10-11T06:33:32.153802+00:00 wan-hub-west-01 sshd[8433]: Accepted publickey for ops from 198.51.100.87 port 58294 ssh2: ED25519 SHA256:HSjZEBO9WmLKohrhz8RBY_Jj0xoxJCc28S8ECmxPmYI
+2026-10-11T06:34:12.146623+00:00 wan-hub-west-01 sudo[8321]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-10-11T06:34:13.007437+00:00 wan-hub-west-01 CRON[6440]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-10-11T06:34:22.991062+00:00 wan-hub-west-01 sshd[8433]: Accepted publickey for deploy from 203.0.113.95 port 58727 ssh2: ED25519 SHA256:on4vsNeVOzlieyGFUIp_43LQY_BNcXWPImuOujfoLuU
+2026-10-11T06:34:49.179943+00:00 wan-hub-west-01 systemd[17356]: Started Session 4884 of User deploy.
+2026-10-11T06:35:41.413940+00:00 wan-hub-west-01 alert-relay[20973]: Page sent to on-call vikram.patel@abc-tech.example via SMS +1-555-0132
+2026-10-11T06:36:00.854000+00:00 wan-hub-west-01 chassisd[13405]: Power supply PEM 1 voltage out of range (11.2V)
+2026-10-11T06:38:13.289164+00:00 wan-hub-west-01 CRON[6440]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-10-11T06:38:30.987403+00:00 wan-hub-west-01 CRON[6440]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-10-11T06:39:13.338939+00:00 wan-hub-west-01 sudo[8321]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-10-11T06:40:45.280173+00:00 wan-hub-west-01 chronyd[5544]: Selected source 10.17.228.49
+2026-10-11T06:41:59.553917+00:00 wan-hub-west-01 CRON[6440]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-10-11T06:42:00.792000+00:00 wan-hub-west-01 chassisd[13405]: Linecard 2: hardware fault detected, module going offline
+2026-10-11T06:42:06.444000+00:00 wan-hub-west-01 ifmgr[11340]: Interface ge-0/2/0 (uplink to dc-core-01) changed state to down
+2026-10-11T06:42:11.649892+00:00 wan-hub-west-01 CRON[6440]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-10-11T06:42:31.826160+00:00 wan-hub-west-01 systemd[17356]: Started Session 2630 of User deploy.
+2026-10-11T06:42:36.976000+00:00 wan-hub-west-01 bgpd[7493]: BGP neighbor 10.20.0.1 (dc-core-01) Down: hold time expired
+2026-10-11T06:42:45.030238+00:00 wan-hub-west-01 alert-relay[20973]: Page sent to on-call li.iyer@abc-tech.example via SMS +1-555-0176
+2026-10-11T06:44:26.655414+00:00 wan-hub-west-01 sudo[8321]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-10-11T06:44:28.171116+00:00 wan-hub-west-01 CRON[6440]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-10-11T06:44:36.525340+00:00 wan-hub-west-01 CRON[6440]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-10-11T06:44:40.400395+00:00 wan-hub-west-01 kernel[18988]: [UFW BLOCK] IN=eth0 SRC=198.51.100.171 DST=10.37.31.219 PROTO=TCP DPT=22
+2026-10-11T06:45:20.634567+00:00 wan-hub-west-01 sudo[8321]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-10-11T06:45:58.940847+00:00 wan-hub-west-01 kernel[18988]: [UFW BLOCK] IN=eth0 SRC=203.0.113.74 DST=10.1.12.217 PROTO=TCP DPT=22
+2026-10-11T06:46:04.972072+00:00 wan-hub-west-01 CRON[6440]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-10-11T06:47:44.134221+00:00 wan-hub-west-01 CRON[6440]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-10-11T06:48:11.335720+00:00 wan-hub-west-01 systemd[17356]: Started Session 5400 of User deploy.
+2026-10-11T06:49:10.407911+00:00 wan-hub-west-01 systemd[17356]: Started Session 9175 of User deploy.
+2026-10-11T06:49:48.330422+00:00 wan-hub-west-01 alert-relay[20973]: Page sent to on-call rahul.das@abc-tech.example via SMS +1-555-0100
+2026-10-11T06:51:25.685474+00:00 wan-hub-west-01 CRON[6440]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-10-11T06:53:46.591599+00:00 wan-hub-west-01 chronyd[5544]: Selected source 10.25.164.126
+2026-10-11T06:54:45.922450+00:00 wan-hub-west-01 sshd[8433]: Accepted publickey for ops from 198.51.100.221 port 38565 ssh2: ED25519 SHA256:kwUfh97_FcP_tCT8ylp69uWy_HtW8sFJyCQA9-ulUk4
+2026-10-11T06:55:33.764986+00:00 wan-hub-west-01 CRON[6440]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-10-11T06:56:06.105378+00:00 wan-hub-west-01 chronyd[5544]: Selected source 10.37.122.2
+2026-10-11T06:56:42.929292+00:00 wan-hub-west-01 systemd[17356]: Started Session 5629 of User deploy.
+2026-10-11T06:56:53.761726+00:00 wan-hub-west-01 CRON[6440]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-10-11T06:57:32.459727+00:00 wan-hub-west-01 alert-relay[20973]: Page sent to on-call meera.patel@abc-tech.example via SMS +1-555-0154
+2026-10-11T06:57:56.784439+00:00 wan-hub-west-01 systemd[17356]: Started Session 1604 of User deploy.
+2026-10-11T06:58:31.504175+00:00 wan-hub-west-01 systemd[17356]: Started Session 7751 of User deploy.
+2026-10-11T06:59:49.867416+00:00 wan-hub-west-01 systemd[17356]: Started Session 4018 of User deploy.
+2026-10-11T06:59:52.145499+00:00 wan-hub-west-01 kernel[18988]: [UFW BLOCK] IN=eth0 SRC=198.51.100.27 DST=10.23.67.144 PROTO=TCP DPT=22
+2026-10-11T07:01:31.530442+00:00 wan-hub-west-01 CRON[6440]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_69a3e7e0cc3604a916705ad8)
+2026-10-11T07:02:02.128681+00:00 wan-hub-west-01 alert-relay[20973]: Page sent to on-call ananya.khan@abc-tech.example via SMS +1-555-0104
+2026-10-11T07:03:04.971042+00:00 wan-hub-west-01 systemd[17356]: Started Session 7421 of User deploy.
+2026-10-11T07:03:15.028155+00:00 wan-hub-west-01 chronyd[5544]: Selected source 10.8.88.163
+2026-10-11T07:04:17.371109+00:00 wan-hub-west-01 sshd[8433]: Accepted publickey for ops from 203.0.113.89 port 44503 ssh2: ED25519 SHA256:SyEYq5oU425-rRQWD_3I81dpsUXotyqGtceJq6z-610
+2026-10-11T07:04:38.346244+00:00 wan-hub-west-01 CRON[6440]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-10-11T07:06:34.494662+00:00 wan-hub-west-01 CRON[6440]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-10-11T07:09:41.601349+00:00 wan-hub-west-01 systemd[17356]: Started Session 7582 of User deploy.
+2026-10-11T07:09:45.152634+00:00 wan-hub-west-01 CRON[6440]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-10-11T07:10:06.240140+00:00 wan-hub-west-01 systemd[17356]: Started Session 8467 of User deploy.
+2026-10-11T07:10:43.886526+00:00 wan-hub-west-01 CRON[6440]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_5a830be20d82648cf56ec4dd)
+2026-10-11T07:12:45.026867+00:00 wan-hub-west-01 sshd[8433]: Accepted publickey for deploy from 203.0.113.45 port 32612 ssh2: ED25519 SHA256:i9RXs0bdtNscyqKId_pNR4nIDp1wzx5KvPunD3UEGwY
+2026-10-11T07:12:48.287838+00:00 wan-hub-west-01 systemd[17356]: Started Session 1426 of User deploy.
+2026-10-11T07:14:06.497198+00:00 wan-hub-west-01 sudo[8321]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-10-11T07:14:24.983449+00:00 wan-hub-west-01 sshd[8433]: Accepted publickey for ops from 203.0.113.48 port 42374 ssh2: ED25519 SHA256:80l9VB8vgv0PzdOs5TKTD_GtfKlASVpsMfgU1tYA6TE
+2026-10-11T07:14:45.006167+00:00 wan-hub-west-01 chronyd[5544]: Selected source 10.22.246.117
+2026-10-11T07:15:01.315736+00:00 wan-hub-west-01 sshd[8433]: Accepted publickey for deploy from 198.51.100.119 port 61668 ssh2: ED25519 SHA256:ss8JAh3NMnskCgWZ9gC0Zu2x1tYOn4lDhg8t_0talUs
+2026-10-11T07:15:48.625705+00:00 wan-hub-west-01 sshd[8433]: Accepted publickey for deploy from 198.51.100.193 port 54578 ssh2: ED25519 SHA256:zlnu0J38OcpViTnxndaKXwxUKw7ZhO6fq75986FSMxk
+2026-10-11T07:17:36.642291+00:00 wan-hub-west-01 sudo[8321]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-10-11T07:18:21.506874+00:00 wan-hub-west-01 CRON[6440]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-10-11T07:18:48.421590+00:00 wan-hub-west-01 systemd[17356]: Started Session 3264 of User deploy.
+2026-10-11T07:18:58.288173+00:00 wan-hub-west-01 systemd[17356]: Started Session 1348 of User deploy.
+2026-10-11T07:20:02.065022+00:00 wan-hub-west-01 CRON[6440]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-10-11T07:21:02.893404+00:00 wan-hub-west-01 sshd[8433]: Accepted publickey for deploy from 203.0.113.137 port 47066 ssh2: ED25519 SHA256:nbdAntN7B_r5unG4pfbDzgqSgYNv5jkLI4C9cJsMXzE
+2026-10-11T07:22:47.755607+00:00 wan-hub-west-01 sudo[8321]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-10-11T07:23:07.784469+00:00 wan-hub-west-01 CRON[6440]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-10-11T07:23:52.758433+00:00 wan-hub-west-01 CRON[6440]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_084a79e4a2ece02b7474cf95)
+2026-10-11T07:23:54.827305+00:00 wan-hub-west-01 chronyd[5544]: Selected source 10.36.144.36
+2026-10-11T07:24:33.542226+00:00 wan-hub-west-01 sudo[8321]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-10-11T07:25:11.927185+00:00 wan-hub-west-01 CRON[6440]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_92e48bda8cbecfaaa0171e9f)
+2026-10-11T07:25:20.157081+00:00 wan-hub-west-01 CRON[6440]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_b3b17aac2ededd5a4a8a8788)
+2026-10-11T07:25:43.495285+00:00 wan-hub-west-01 sshd[8433]: Accepted publickey for ops from 198.51.100.79 port 39163 ssh2: ED25519 SHA256:gkWtzrD5j5mv6lJlt6NARIm1cMhmVV39qpcTvP0nRUM
+2026-10-11T07:26:18.630220+00:00 wan-hub-west-01 alert-relay[20973]: Page sent to on-call meera.fernandes@abc-tech.example via SMS +1-555-0105
+2026-10-11T07:26:39.192466+00:00 wan-hub-west-01 CRON[6440]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-10-11T07:30:11.076043+00:00 wan-hub-west-01 CRON[6440]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_872785abee6549c5c4f2f6f6)
+2026-10-11T07:30:56.351511+00:00 wan-hub-west-01 CRON[6440]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_9cfc7bee496d383156f1c4ec)
+2026-10-11T07:32:07.223943+00:00 wan-hub-west-01 sshd[8433]: Accepted publickey for ops from 203.0.113.220 port 32437 ssh2: ED25519 SHA256:EJH1GX7HKZ_QqjXoQgbvQ27aOa1qlqIqVtTU16t8udw
+2026-10-11T07:32:16.147269+00:00 wan-hub-west-01 chronyd[5544]: Selected source 10.19.26.173
+2026-10-11T07:33:25.149062+00:00 wan-hub-west-01 CRON[6440]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_e7554cfdd63af5827a74adcb)
+2026-10-11T07:33:25.385102+00:00 wan-hub-west-01 chronyd[5544]: Selected source 10.21.103.195
+2026-10-11T07:33:53.939918+00:00 wan-hub-west-01 chronyd[5544]: Selected source 10.16.143.85
+2026-10-11T07:34:05.003950+00:00 wan-hub-west-01 systemd[17356]: Started Session 5399 of User deploy.
+2026-10-11T07:34:06.088719+00:00 wan-hub-west-01 alert-relay[20973]: Page sent to on-call neha.gupta@abc-tech.example via SMS +1-555-0187
+2026-10-11T07:34:30.799318+00:00 wan-hub-west-01 alert-relay[20973]: Page sent to on-call arjun.das@abc-tech.example via SMS +1-555-0152
+2026-10-11T07:34:43.771252+00:00 wan-hub-west-01 systemd[17356]: Started Session 6033 of User deploy.
+2026-10-11T07:36:22.932781+00:00 wan-hub-west-01 systemd[17356]: Started Session 5821 of User deploy.
+2026-10-11T07:36:55.551830+00:00 wan-hub-west-01 CRON[6440]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-10-11T07:37:41.340714+00:00 wan-hub-west-01 CRON[6440]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_660cce6fee6c06242ecf2f79)
+2026-10-11T07:37:49.796316+00:00 wan-hub-west-01 sshd[8433]: Accepted publickey for deploy from 203.0.113.107 port 62740 ssh2: ED25519 SHA256:Xjd0rr8BZ4BFHBg4IzERXV1t4mEA_ePPcYCxvcrWtW4
+2026-10-11T07:38:14.861098+00:00 wan-hub-west-01 CRON[6440]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-10-11T07:40:34.404028+00:00 wan-hub-west-01 kernel[18988]: [UFW BLOCK] IN=eth0 SRC=203.0.113.176 DST=10.7.226.171 PROTO=TCP DPT=22
+2026-10-11T07:40:57.311688+00:00 wan-hub-west-01 sudo[8321]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-10-11T07:42:48.327675+00:00 wan-hub-west-01 systemd[17356]: Started Session 9998 of User deploy.
+2026-10-11T07:43:27.647470+00:00 wan-hub-west-01 CRON[6440]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-10-11T07:44:28.211682+00:00 wan-hub-west-01 alert-relay[20973]: Page sent to on-call ananya.fernandes@abc-tech.example via SMS +1-555-0119
+2026-10-11T07:44:39.843379+00:00 wan-hub-west-01 alert-relay[20973]: Page sent to on-call aisha.fernandes@abc-tech.example via SMS +1-555-0161
+2026-10-11T07:46:17.345980+00:00 wan-hub-west-01 sshd[8433]: Accepted publickey for deploy from 203.0.113.76 port 38368 ssh2: ED25519 SHA256:_9tk9q1f_eIn7vcIl5fUBL9-o2Dd8UsFEHDSlx0rAEE
+2026-10-11T07:46:48.063192+00:00 wan-hub-west-01 CRON[6440]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-10-11T07:46:53.174756+00:00 wan-hub-west-01 CRON[6440]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_98bb559f843f880ce24dce4d)
+2026-10-11T07:47:08.882898+00:00 wan-hub-west-01 chronyd[5544]: Selected source 10.20.220.83
+2026-10-11T07:47:10.038554+00:00 wan-hub-west-01 alert-relay[20973]: Page sent to on-call neha.khan@abc-tech.example via SMS +1-555-0180
+2026-10-11T07:48:46.300118+00:00 wan-hub-west-01 CRON[6440]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-10-11T07:50:09.388918+00:00 wan-hub-west-01 sshd[8433]: Accepted publickey for ops from 203.0.113.87 port 45612 ssh2: ED25519 SHA256:qJah-uzhvxhFHDMG8jB7xFIyoIYuq0A5M8W4NsczdlQ
+2026-10-11T07:50:35.823000+00:00 wan-hub-west-01 systemd[17356]: Started Session 6552 of User deploy.
+2026-10-11T07:50:57.323075+00:00 wan-hub-west-01 sshd[8433]: Accepted publickey for deploy from 198.51.100.3 port 40962 ssh2: ED25519 SHA256:Ru4RP9zyTCorJN8I0hqnGe-C14Hfh461PxKcIPlp4a4
+2026-10-11T07:51:30.962712+00:00 wan-hub-west-01 CRON[6440]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-10-11T07:52:08.287144+00:00 wan-hub-west-01 kernel[18988]: [UFW BLOCK] IN=eth0 SRC=203.0.113.168 DST=10.26.204.183 PROTO=TCP DPT=22
+2026-10-11T07:57:17.666474+00:00 wan-hub-west-01 systemd[17356]: Started Session 2370 of User deploy.
+2026-10-11T07:57:59.141267+00:00 wan-hub-west-01 chronyd[5544]: Selected source 10.26.12.165
+2026-10-11T07:59:27.491279+00:00 wan-hub-west-01 CRON[6440]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_e38d0265f622fa5714b8eb70)
+2026-10-11T07:59:32.444086+00:00 wan-hub-west-01 sudo[8321]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-10-11T08:00:44.652646+00:00 wan-hub-west-01 systemd[17356]: Started Session 1621 of User deploy.
+2026-10-11T08:00:47.422030+00:00 wan-hub-west-01 CRON[6440]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_e4dbc229444eafa3892644ff)
+2026-10-11T08:01:07.592759+00:00 wan-hub-west-01 sudo[8321]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-10-11T08:01:33.756637+00:00 wan-hub-west-01 systemd[17356]: Started Session 1882 of User deploy.
+2026-10-11T08:01:52.369066+00:00 wan-hub-west-01 CRON[6440]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-10-11T08:03:16.721761+00:00 wan-hub-west-01 systemd[17356]: Started Session 4388 of User deploy.
+2026-10-11T08:04:48.928344+00:00 wan-hub-west-01 CRON[6440]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-10-11T08:06:18.276879+00:00 wan-hub-west-01 sshd[8433]: Accepted publickey for ops from 198.51.100.104 port 61908 ssh2: ED25519 SHA256:aGwK5Pg1OI1fG99Sb5ncwsvED1CI_uHYfNrcEXXuBD0
+2026-10-11T08:06:23.421853+00:00 wan-hub-west-01 systemd[17356]: Started Session 8197 of User deploy.
+2026-10-11T08:07:00.140000+00:00 wan-hub-west-01 bgpd[7493]: BGP neighbor 10.20.8.1 (dc-core-02, backup link) Established
+2026-10-11T08:07:14.860788+00:00 wan-hub-west-01 systemd[17356]: Started Session 7531 of User deploy.
+2026-10-11T08:08:26.139795+00:00 wan-hub-west-01 sshd[8433]: Accepted publickey for deploy from 203.0.113.81 port 64777 ssh2: ED25519 SHA256:SU6c0CS7XR6UCsEAsfFDBxnS8BZElRsd6VuNzFKaE68
+2026-10-11T08:08:55.249245+00:00 wan-hub-west-01 sudo[8321]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-10-11T08:10:23.072497+00:00 wan-hub-west-01 sudo[8321]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-10-11T08:11:00.262090+00:00 wan-hub-west-01 sshd[8433]: Accepted publickey for ops from 203.0.113.67 port 59930 ssh2: ED25519 SHA256:Q2qw-1HcxKEZphPl7Gl9y1wUo5xybY8X-WlfOm1NGsQ
+2026-10-11T08:12:14.842553+00:00 wan-hub-west-01 chronyd[5544]: Selected source 10.5.249.127
+2026-10-11T08:12:54.623766+00:00 wan-hub-west-01 systemd[17356]: Started Session 5112 of User deploy.
+2026-10-11T08:12:57.800050+00:00 wan-hub-west-01 systemd[17356]: Started Session 4710 of User deploy.
+2026-10-11T08:13:14.379013+00:00 wan-hub-west-01 CRON[6440]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_656b844cec464d8a1d3ac857)
+2026-10-11T08:13:36.102953+00:00 wan-hub-west-01 systemd[17356]: Started Session 3736 of User deploy.
+2026-10-11T08:14:03.897455+00:00 wan-hub-west-01 CRON[6440]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-10-11T08:14:14.162746+00:00 wan-hub-west-01 CRON[6440]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_da9c0314e479a8f902a38a2d)
+2026-10-11T08:15:28.356004+00:00 wan-hub-west-01 sshd[8433]: Accepted publickey for deploy from 203.0.113.157 port 37030 ssh2: ED25519 SHA256:aPy0OWvmmQr6nGLCsZPkRCvGRC-y2S-FJrZG9tYDEuY
+2026-10-11T08:15:30.580903+00:00 wan-hub-west-01 CRON[6440]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-10-11T08:16:17.443637+00:00 wan-hub-west-01 CRON[6440]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-10-11T08:16:21.721696+00:00 wan-hub-west-01 CRON[6440]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-10-11T08:16:57.642015+00:00 wan-hub-west-01 CRON[6440]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-10-11T08:17:17.071475+00:00 wan-hub-west-01 systemd[17356]: Started Session 6223 of User deploy.
+2026-10-11T08:17:37.398621+00:00 wan-hub-west-01 systemd[17356]: Started Session 8873 of User deploy.
+2026-10-11T08:18:27.057817+00:00 wan-hub-west-01 CRON[6440]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-10-11T08:18:27.267492+00:00 wan-hub-west-01 systemd[17356]: Started Session 1674 of User deploy.
+2026-10-11T08:18:48.476287+00:00 wan-hub-west-01 sudo[8321]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-10-11T08:20:02.363180+00:00 wan-hub-west-01 sshd[8433]: Accepted publickey for deploy from 198.51.100.171 port 64698 ssh2: ED25519 SHA256:ek4KGd4yoy6q0q0tDNfPu_8eqBf_doMluJT31PYFqlY
+2026-10-11T08:21:15.767433+00:00 wan-hub-west-01 systemd[17356]: Started Session 8472 of User deploy.
+2026-10-11T08:21:29.120613+00:00 wan-hub-west-01 sudo[8321]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-10-11T08:23:10.339193+00:00 wan-hub-west-01 CRON[6440]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-10-11T08:26:09.860943+00:00 wan-hub-west-01 CRON[6440]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_c9a1d2e803c0c9ba2ff0ac76)
+2026-10-11T08:28:11.413309+00:00 wan-hub-west-01 alert-relay[20973]: Page sent to on-call vikram.sharma@abc-tech.example via SMS +1-555-0111
+2026-10-11T08:28:30.851784+00:00 wan-hub-west-01 CRON[6440]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-10-11T08:29:10.686561+00:00 wan-hub-west-01 CRON[6440]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-10-11T08:30:24.678312+00:00 wan-hub-west-01 sudo[8321]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-10-11T08:30:58.289146+00:00 wan-hub-west-01 CRON[6440]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-10-11T08:32:55.620664+00:00 wan-hub-west-01 sshd[8433]: Accepted publickey for ops from 203.0.113.140 port 60196 ssh2: ED25519 SHA256:v77TTvJAlDpBY2BL0s1bXa7ptoc2--8XCmTnn7DK2pw
+2026-10-11T08:33:49.377745+00:00 wan-hub-west-01 kernel[18988]: [UFW BLOCK] IN=eth0 SRC=203.0.113.53 DST=10.28.252.93 PROTO=TCP DPT=22
+2026-10-11T08:34:16.794448+00:00 wan-hub-west-01 chronyd[5544]: Selected source 10.27.85.214

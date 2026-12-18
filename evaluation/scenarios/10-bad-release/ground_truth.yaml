@@ -1,0 +1,30 @@
+# Ground truth for this evaluation scenario (OPS-34). Written by hand; fictional.
+# Format: docs/evaluation.md
+failure_type: bad_deployment
+root_cause: Release 3.8.0 of the mobile checkout API dereferences deliverySlot, which the mobile apps
+  don't send (NullPointerException).
+acceptable_wordings:
+- A bug in release 3.8.0 fails on the null delivery slot from mobile clients
+- Version 3.8.0 requires a deliverySlot the apps don't send
+match_terms:
+- - 3.8.0
+  - release
+  - deploy
+  - new version
+- - deliveryslot
+  - nullpointer
+  - 'null'
+key_evidence:
+- file: mobile-checkout-api.log
+  contains: Started mobile-checkout-api 3.8.0
+  why: the new release went live minutes before
+- file: mobile-checkout-api.log
+  contains: NullPointerException
+  why: mobile checkouts fail with a null deliverySlot
+
+# Retrieval ground truth (OPS-45): what the knowledge search and the similar-incident
+# search should find, judged by reading the sample documents and incidents.
+# INC-10022 is the same mobile checkout release problem. No sample document covers it.
+expected_documents: []
+expected_incidents:
+- INC-10022

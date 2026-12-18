@@ -1,0 +1,213 @@
+2026-11-20T00:15:04.059583+00:00 ord-db-02 postgres[9944]: LOG:  checkpoint complete: wrote 468 buffers
+2026-11-20T00:15:37.051197+00:00 ord-db-02 postgres[9944]: [86-1] LOG:  duration: 4.287 ms  statement: SELECT id, status FROM orders_items WHERE id = 122515
+2026-11-20T00:16:04.400768+00:00 ord-db-02 postgres[9944]: LOG:  connection authorized: user=app database=orders application_name=worker
+2026-11-20T00:16:33.241450+00:00 ord-db-02 postgres[9944]: LOG:  connection authorized: user=app database=orders application_name=api
+2026-11-20T00:17:56.182100+00:00 ord-db-02 postgres[9944]: LOG:  connection authorized: user=app database=orders application_name=reports
+2026-11-20T00:18:50.741729+00:00 ord-db-02 postgres[9944]: [29-1] LOG:  duration: 30.961 ms  statement: SELECT id, status FROM orders_items WHERE id = 798362
+2026-11-20T00:18:56.304451+00:00 ord-db-02 postgres[9944]: LOG:  connection authorized: user=app database=orders application_name=api
+2026-11-20T00:20:49.503566+00:00 ord-db-02 postgres[9944]: [69-1] LOG:  duration: 5.958 ms  statement: SELECT id, status FROM orders_items WHERE id = 22661
+2026-11-20T00:20:51.752340+00:00 ord-db-02 postgres[9944]: [99-1] LOG:  duration: 15.956 ms  statement: SELECT id, status FROM orders_items WHERE id = 211433
+2026-11-20T00:21:15.233552+00:00 ord-db-02 postgres[9944]: LOG:  checkpoint complete: wrote 1481 buffers
+2026-11-20T00:21:28.212444+00:00 ord-db-02 postgres[9944]: [53-1] LOG:  duration: 33.236 ms  statement: SELECT id, status FROM orders_items WHERE id = 3593
+2026-11-20T00:21:37.368325+00:00 ord-db-02 postgres[9944]: LOG:  checkpoint complete: wrote 2058 buffers
+2026-11-20T00:22:09.820926+00:00 ord-db-02 postgres[9944]: LOG:  duration: 26.526 ms  statement: UPDATE customers SET phone = '+1-555-0179' WHERE id = 7886
+2026-11-20T00:22:52.141349+00:00 ord-db-02 postgres[9944]: LOG:  duration: 3.408 ms  statement: UPDATE customers SET phone = '+1-555-0135' WHERE id = 67105
+2026-11-20T00:22:58.668440+00:00 ord-db-02 postgres[9944]: LOG:  checkpoint complete: wrote 3820 buffers
+2026-11-20T00:23:29.231986+00:00 ord-db-02 postgres[9944]: [13-1] LOG:  duration: 10.922 ms  statement: SELECT id, status FROM orders_items WHERE id = 600458
+2026-11-20T00:23:44.711868+00:00 ord-db-02 CRON[8934]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_8c1e4a23c8a6064e2d97154c)
+2026-11-20T00:26:37.414716+00:00 ord-db-02 postgres[9944]: LOG:  connection authorized: user=app database=orders application_name=reports
+2026-11-20T00:27:12.673238+00:00 ord-db-02 postgres[9944]: LOG:  duration: 9.877 ms  statement: UPDATE customers SET phone = '+1-555-0132' WHERE id = 81882
+2026-11-20T00:27:59.310479+00:00 ord-db-02 postgres[9944]: [45-1] LOG:  duration: 18.799 ms  statement: SELECT id, status FROM orders_items WHERE id = 296498
+2026-11-20T00:28:28.288642+00:00 ord-db-02 postgres[9944]: LOG:  duration: 5.918 ms  statement: SELECT * FROM customers WHERE email = 'priya.singh58@example.com'
+2026-11-20T00:28:43.336321+00:00 ord-db-02 CRON[8934]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_0c3aaebeddd8388cab21bf25)
+2026-11-20T00:29:02.806250+00:00 ord-db-02 postgres[9944]: [24-1] LOG:  duration: 23.461 ms  statement: SELECT id, status FROM orders_items WHERE id = 685953
+2026-11-20T00:29:15.505508+00:00 ord-db-02 postgres[9944]: [43-1] LOG:  duration: 38.353 ms  statement: SELECT id, status FROM orders_items WHERE id = 429923
+2026-11-20T00:32:41.670690+00:00 ord-db-02 postgres[9944]: [43-1] LOG:  duration: 31.786 ms  statement: SELECT id, status FROM orders_items WHERE id = 736465
+2026-11-20T00:34:00.950359+00:00 ord-db-02 CRON[8934]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_ab93045cd605c243021dea10)
+2026-11-20T00:34:58.825603+00:00 ord-db-02 postgres[9944]: LOG:  duration: 6.944 ms  statement: SELECT * FROM customers WHERE email = 'daniel.sharma@example.com'
+2026-11-20T00:35:22.352377+00:00 ord-db-02 postgres[9944]: LOG:  automatic vacuum of table "orders.public.audit": index scans: 1
+2026-11-20T00:35:44.155712+00:00 ord-db-02 postgres[9944]: LOG:  duration: 25.967 ms  statement: UPDATE customers SET phone = '+1-555-0157' WHERE id = 90789
+2026-11-20T00:36:38.841495+00:00 ord-db-02 postgres[9944]: LOG:  connection authorized: user=app database=orders application_name=worker
+2026-11-20T00:36:46.830785+00:00 ord-db-02 postgres[9944]: LOG:  duration: 2.743 ms  statement: SELECT * FROM customers WHERE email = 'priya.khan@example.com'
+2026-11-20T00:36:53.416448+00:00 ord-db-02 postgres[9944]: LOG:  duration: 16.449 ms  statement: UPDATE customers SET phone = '+1-555-0199' WHERE id = 67942
+2026-11-20T00:37:24.408694+00:00 ord-db-02 postgres[9944]: [35-1] LOG:  duration: 13.317 ms  statement: SELECT id, status FROM orders_items WHERE id = 868635
+2026-11-20T00:37:46.962862+00:00 ord-db-02 postgres[9944]: [53-1] LOG:  duration: 2.225 ms  statement: SELECT id, status FROM orders_items WHERE id = 660468
+2026-11-20T00:38:46.109694+00:00 ord-db-02 CRON[8934]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_c415ae68b0dfbb89f6046d93)
+2026-11-20T00:39:24.566976+00:00 ord-db-02 postgres[9944]: [70-1] LOG:  duration: 19.387 ms  statement: SELECT id, status FROM orders_items WHERE id = 419568
+2026-11-20T00:39:39.726116+00:00 ord-db-02 postgres[9944]: LOG:  connection authorized: user=app database=orders application_name=reports
+2026-11-20T00:40:03.340082+00:00 ord-db-02 postgres[9944]: LOG:  automatic vacuum of table "orders.public.audit": index scans: 1
+2026-11-20T00:40:19.634737+00:00 ord-db-02 postgres[9944]: LOG:  connection authorized: user=app database=orders application_name=api
+2026-11-20T00:41:45.118369+00:00 ord-db-02 postgres[9944]: [44-1] LOG:  duration: 19.483 ms  statement: SELECT id, status FROM orders_items WHERE id = 41964
+2026-11-20T00:43:05.928521+00:00 ord-db-02 postgres[9944]: [30-1] LOG:  duration: 19.985 ms  statement: SELECT id, status FROM orders_items WHERE id = 408366
+2026-11-20T00:44:15.305595+00:00 ord-db-02 postgres[9944]: [97-1] LOG:  duration: 37.272 ms  statement: SELECT id, status FROM orders_items WHERE id = 936925
+2026-11-20T00:45:41.661208+00:00 ord-db-02 postgres[9944]: [17-1] LOG:  duration: 25.761 ms  statement: SELECT id, status FROM orders_items WHERE id = 172777
+2026-11-20T00:45:44.464437+00:00 ord-db-02 postgres[9944]: [48-1] LOG:  duration: 13.925 ms  statement: SELECT id, status FROM orders_items WHERE id = 676284
+2026-11-20T00:46:10.853115+00:00 ord-db-02 postgres[9944]: [91-1] LOG:  duration: 32.632 ms  statement: SELECT id, status FROM orders_items WHERE id = 958233
+2026-11-20T00:46:34.728255+00:00 ord-db-02 postgres[9944]: LOG:  duration: 4.123 ms  statement: UPDATE customers SET phone = '+1-555-0155' WHERE id = 75028
+2026-11-20T00:48:26.318608+00:00 ord-db-02 postgres[9944]: LOG:  duration: 1.863 ms  statement: UPDATE customers SET phone = '+1-555-0129' WHERE id = 4395
+2026-11-20T00:49:13.232989+00:00 ord-db-02 postgres[9944]: LOG:  checkpoint complete: wrote 1929 buffers
+2026-11-20T00:49:20.176065+00:00 ord-db-02 postgres[9944]: [63-1] LOG:  duration: 1.801 ms  statement: SELECT id, status FROM orders_items WHERE id = 179347
+2026-11-20T00:50:39.111756+00:00 ord-db-02 postgres[9944]: [79-1] LOG:  duration: 37.512 ms  statement: SELECT id, status FROM orders_items WHERE id = 342871
+2026-11-20T00:50:41.518278+00:00 ord-db-02 postgres[9944]: LOG:  connection authorized: user=app database=orders application_name=worker
+2026-11-20T00:50:49.721868+00:00 ord-db-02 postgres[9944]: [44-1] LOG:  duration: 27.875 ms  statement: SELECT id, status FROM orders_items WHERE id = 741176
+2026-11-20T00:51:06.324802+00:00 ord-db-02 postgres[9944]: [36-1] LOG:  duration: 22.872 ms  statement: SELECT id, status FROM orders_items WHERE id = 809036
+2026-11-20T00:51:15.492449+00:00 ord-db-02 postgres[9944]: [70-1] LOG:  duration: 17.710 ms  statement: SELECT id, status FROM orders_items WHERE id = 107689
+2026-11-20T00:51:47.163839+00:00 ord-db-02 postgres[9944]: LOG:  connection authorized: user=app database=orders application_name=reports
+2026-11-20T00:52:01.118932+00:00 ord-db-02 postgres[9944]: [40-1] LOG:  duration: 1.887 ms  statement: SELECT id, status FROM orders_items WHERE id = 604098
+2026-11-20T00:52:38.155106+00:00 ord-db-02 postgres[9944]: [90-1] LOG:  duration: 12.973 ms  statement: SELECT id, status FROM orders_items WHERE id = 912067
+2026-11-20T00:52:53.093852+00:00 ord-db-02 postgres[9944]: LOG:  duration: 30.255 ms  statement: SELECT * FROM customers WHERE email = 'fatima.das@example.com'
+2026-11-20T00:53:39.985976+00:00 ord-db-02 postgres[9944]: [14-1] LOG:  duration: 10.646 ms  statement: SELECT id, status FROM orders_items WHERE id = 169789
+2026-11-20T00:54:48.815133+00:00 ord-db-02 postgres[9944]: [32-1] LOG:  duration: 17.940 ms  statement: SELECT id, status FROM orders_items WHERE id = 813481
+2026-11-20T00:54:55.297695+00:00 ord-db-02 postgres[9944]: [41-1] LOG:  duration: 18.295 ms  statement: SELECT id, status FROM orders_items WHERE id = 274914
+2026-11-20T00:54:58.010308+00:00 ord-db-02 postgres[9944]: LOG:  checkpoint complete: wrote 561 buffers
+2026-11-20T00:56:03.598949+00:00 ord-db-02 postgres[9944]: [61-1] LOG:  duration: 15.715 ms  statement: SELECT id, status FROM orders_items WHERE id = 976048
+2026-11-20T00:56:23.448439+00:00 ord-db-02 postgres[9944]: [82-1] LOG:  duration: 6.278 ms  statement: SELECT id, status FROM orders_items WHERE id = 258453
+2026-11-20T00:57:18.163248+00:00 ord-db-02 postgres[9944]: LOG:  checkpoint complete: wrote 725 buffers
+2026-11-20T00:57:53.088277+00:00 ord-db-02 postgres[9944]: LOG:  checkpoint complete: wrote 3945 buffers
+2026-11-20T00:58:58.267082+00:00 ord-db-02 postgres[9944]: LOG:  duration: 2.552 ms  statement: UPDATE customers SET phone = '+1-555-0195' WHERE id = 87655
+2026-11-20T00:58:59.299502+00:00 ord-db-02 postgres[9944]: LOG:  checkpoint complete: wrote 3789 buffers
+2026-11-20T00:59:17.730863+00:00 ord-db-02 postgres[9944]: [30-1] LOG:  duration: 36.396 ms  statement: SELECT id, status FROM orders_items WHERE id = 673754
+2026-11-20T00:59:29.275138+00:00 ord-db-02 postgres[9944]: LOG:  connection authorized: user=app database=orders application_name=reports
+2026-11-20T01:00:05.655371+00:00 ord-db-02 postgres[9944]: LOG:  connection authorized: user=app database=orders application_name=worker
+2026-11-20T01:00:53.411434+00:00 ord-db-02 postgres[9944]: [48-1] LOG:  duration: 6.599 ms  statement: SELECT id, status FROM orders_items WHERE id = 595726
+2026-11-20T01:01:09.075816+00:00 ord-db-02 postgres[9944]: LOG:  checkpoint complete: wrote 328 buffers
+2026-11-20T01:01:44.911018+00:00 ord-db-02 postgres[9944]: LOG:  connection authorized: user=app database=orders application_name=worker
+2026-11-20T01:02:11.842614+00:00 ord-db-02 postgres[9944]: LOG:  connection authorized: user=app database=orders application_name=reports
+2026-11-20T01:02:33.835784+00:00 ord-db-02 postgres[9944]: [42-1] LOG:  duration: 40.701 ms  statement: SELECT id, status FROM orders_items WHERE id = 406778
+2026-11-20T01:02:42.381451+00:00 ord-db-02 postgres[9944]: [29-1] LOG:  duration: 32.759 ms  statement: SELECT id, status FROM orders_items WHERE id = 86135
+2026-11-20T01:03:25.199841+00:00 ord-db-02 postgres[9944]: LOG:  connection authorized: user=app database=orders application_name=worker
+2026-11-20T01:04:43.749537+00:00 ord-db-02 postgres[9944]: [53-1] LOG:  duration: 20.705 ms  statement: SELECT id, status FROM orders_items WHERE id = 450655
+2026-11-20T01:04:47.870558+00:00 ord-db-02 postgres[9944]: LOG:  connection authorized: user=app database=orders application_name=reports
+2026-11-20T01:05:38.078341+00:00 ord-db-02 postgres[9944]: LOG:  checkpoint complete: wrote 2645 buffers
+2026-11-20T01:06:10.100279+00:00 ord-db-02 postgres[9944]: [97-1] LOG:  duration: 19.488 ms  statement: SELECT id, status FROM orders_items WHERE id = 240935
+2026-11-20T01:07:14.208667+00:00 ord-db-02 postgres[9944]: LOG:  automatic vacuum of table "orders.public.audit": index scans: 1
+2026-11-20T01:07:20.700655+00:00 ord-db-02 postgres[9944]: LOG:  duration: 11.987 ms  statement: UPDATE customers SET phone = '+1-555-0163' WHERE id = 30500
+2026-11-20T01:08:28.638928+00:00 ord-db-02 postgres[9944]: LOG:  duration: 23.638 ms  statement: SELECT * FROM customers WHERE email = 'ananya.singh31@example.com'
+2026-11-20T01:08:41.022118+00:00 ord-db-02 postgres[9944]: LOG:  checkpoint complete: wrote 3109 buffers
+2026-11-20T01:09:11.125991+00:00 ord-db-02 postgres[9944]: [89-1] LOG:  duration: 38.629 ms  statement: SELECT id, status FROM orders_items WHERE id = 109604
+2026-11-20T01:09:17.571674+00:00 ord-db-02 pg-monitor[27344]: WARNING: replica ord-db-02 replay lag 75s (threshold 60s)
+2026-11-20T01:09:39.925046+00:00 ord-db-02 postgres[9944]: LOG:  duration: 16.922 ms  statement: SELECT * FROM customers WHERE email = 'li.rao@example.com'
+2026-11-20T01:09:58.337069+00:00 ord-db-02 pg-monitor[27344]: WARNING: replica ord-db-02 replay lag 150s (threshold 60s)
+2026-11-20T01:11:14.033575+00:00 ord-db-02 postgres[9944]: [5-1] LOG:  duration: 2.188 ms  statement: SELECT id, status FROM orders_items WHERE id = 524175
+2026-11-20T01:11:27.142641+00:00 ord-db-02 postgres[9944]: [35-1] LOG:  duration: 40.421 ms  statement: SELECT id, status FROM orders_items WHERE id = 891210
+2026-11-20T01:11:32.698191+00:00 ord-db-02 CRON[8934]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_880ec357380c3a8f50ffeab2)
+2026-11-20T01:12:36.290223+00:00 ord-db-02 postgres[9944]: LOG:  duration: 7.350 ms  statement: SELECT * FROM customers WHERE email = 'rahul.sharma80@example.com'
+2026-11-20T01:12:44.883560+00:00 ord-db-02 CRON[8934]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_5e01596ad556d626b4e52854)
+2026-11-20T01:12:46.433693+00:00 ord-db-02 postgres[9944]: LOG:  duration: 28.736 ms  statement: SELECT * FROM customers WHERE email = 'kavya.novak@example.com'
+2026-11-20T01:12:55.694696+00:00 ord-db-02 pg-monitor[27344]: WARNING: replica ord-db-02 replay lag 225s (threshold 60s)
+2026-11-20T01:13:08.165409+00:00 ord-db-02 postgres[9944]: LOG:  checkpoint complete: wrote 857 buffers
+2026-11-20T01:13:20.097732+00:00 ord-db-02 postgres[9944]: [77-1] LOG:  duration: 37.507 ms  statement: SELECT id, status FROM orders_items WHERE id = 498020
+2026-11-20T01:14:02.685103+00:00 ord-db-02 postgres[9944]: LOG:  checkpoint complete: wrote 3181 buffers
+2026-11-20T01:14:07.689295+00:00 ord-db-02 postgres[9944]: [99-1] LOG:  duration: 36.441 ms  statement: SELECT id, status FROM orders_items WHERE id = 806787
+2026-11-20T01:14:36.435202+00:00 ord-db-02 postgres[9944]: LOG:  duration: 4.374 ms  statement: SELECT * FROM customers WHERE email = 'daniel.das44@example.com'
+2026-11-20T01:14:41.811178+00:00 ord-db-02 pg-monitor[27344]: WARNING: replica ord-db-02 replay lag 300s (threshold 60s)
+2026-11-20T01:16:24.197237+00:00 ord-db-02 postgres[9944]: LOG:  connection authorized: user=app database=orders application_name=api
+2026-11-20T01:17:13.384844+00:00 ord-db-02 pg-monitor[27344]: WARNING: replica ord-db-02 replay lag 375s (threshold 60s)
+2026-11-20T01:17:17.546912+00:00 ord-db-02 postgres[9944]: LOG:  checkpoint complete: wrote 842 buffers
+2026-11-20T01:18:02.610190+00:00 ord-db-02 postgres[9944]: [35-1] LOG:  duration: 26.529 ms  statement: SELECT id, status FROM orders_items WHERE id = 843255
+2026-11-20T01:18:40.080371+00:00 ord-db-02 CRON[8934]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_0460a8c3235f9181686b8548)
+2026-11-20T01:18:42.724563+00:00 ord-db-02 postgres[9944]: [37-1] LOG:  duration: 4.685 ms  statement: SELECT id, status FROM orders_items WHERE id = 313093
+2026-11-20T01:19:11.640217+00:00 ord-db-02 postgres[9944]: LOG:  checkpoint complete: wrote 764 buffers
+2026-11-20T01:19:17.359514+00:00 ord-db-02 postgres[9944]: LOG:  connection authorized: user=app database=orders application_name=reports
+2026-11-20T01:19:30.147564+00:00 ord-db-02 postgres[9944]: LOG:  duration: 11.888 ms  statement: SELECT * FROM customers WHERE email = 'priya.sharma74@example.com'
+2026-11-20T01:19:30.847442+00:00 ord-db-02 postgres[9944]: [72-1] LOG:  duration: 17.598 ms  statement: SELECT id, status FROM orders_items WHERE id = 151609
+2026-11-20T01:20:00.389000+00:00 ord-db-02 postgres[9944]: ERROR:  canceling statement due to conflict with recovery
+2026-11-20T01:21:14.837915+00:00 ord-db-02 CRON[8934]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_6b0ad8580498623e89d0178d)
+2026-11-20T01:22:40.202531+00:00 ord-db-02 postgres[9944]: [88-1] LOG:  duration: 21.450 ms  statement: SELECT id, status FROM orders_items WHERE id = 71546
+2026-11-20T01:23:05.857543+00:00 ord-db-02 postgres[9944]: [52-1] LOG:  duration: 34.217 ms  statement: SELECT id, status FROM orders_items WHERE id = 196193
+2026-11-20T01:23:51.400203+00:00 ord-db-02 postgres[9944]: LOG:  duration: 3.837 ms  statement: SELECT * FROM customers WHERE email = 'daniel.khan@example.com'
+2026-11-20T01:24:34.673521+00:00 ord-db-02 postgres[9944]: LOG:  automatic vacuum of table "orders.public.audit": index scans: 1
+2026-11-20T01:24:39.290621+00:00 ord-db-02 CRON[8934]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_8afa027a540ee6526f077e80)
+2026-11-20T01:25:00.000742+00:00 ord-db-02 postgres[9944]: [52-1] LOG:  duration: 24.415 ms  statement: SELECT id, status FROM orders_items WHERE id = 334020
+2026-11-20T01:25:02.125618+00:00 ord-db-02 postgres[9944]: LOG:  duration: 9.354 ms  statement: SELECT * FROM customers WHERE email = 'ananya.fernandes@example.com'
+2026-11-20T01:25:04.254697+00:00 ord-db-02 postgres[9944]: [63-1] LOG:  duration: 15.206 ms  statement: SELECT id, status FROM orders_items WHERE id = 714826
+2026-11-20T01:25:07.327285+00:00 ord-db-02 postgres[9944]: [80-1] LOG:  duration: 11.724 ms  statement: SELECT id, status FROM orders_items WHERE id = 989235
+2026-11-20T01:25:50.675703+00:00 ord-db-02 postgres[9944]: [27-1] LOG:  duration: 25.730 ms  statement: SELECT id, status FROM orders_items WHERE id = 97422
+2026-11-20T01:27:53.002464+00:00 ord-db-02 postgres[9944]: [60-1] LOG:  duration: 35.402 ms  statement: SELECT id, status FROM orders_items WHERE id = 579977
+2026-11-20T01:29:22.894180+00:00 ord-db-02 postgres[9944]: LOG:  duration: 10.108 ms  statement: SELECT * FROM customers WHERE email = 'li.das@example.com'
+2026-11-20T01:32:13.689849+00:00 ord-db-02 postgres[9944]: LOG:  checkpoint complete: wrote 2637 buffers
+2026-11-20T01:32:28.929880+00:00 ord-db-02 postgres[9944]: [44-1] LOG:  duration: 9.515 ms  statement: SELECT id, status FROM orders_items WHERE id = 335534
+2026-11-20T01:32:44.364022+00:00 ord-db-02 postgres[9944]: LOG:  duration: 11.208 ms  statement: SELECT * FROM customers WHERE email = 'kavya.rao59@example.com'
+2026-11-20T01:33:15.031904+00:00 ord-db-02 postgres[9944]: LOG:  checkpoint complete: wrote 2645 buffers
+2026-11-20T01:33:23.022625+00:00 ord-db-02 postgres[9944]: LOG:  duration: 30.585 ms  statement: UPDATE customers SET phone = '+1-555-0194' WHERE id = 7547
+2026-11-20T01:34:56.541047+00:00 ord-db-02 postgres[9944]: LOG:  checkpoint complete: wrote 1583 buffers
+2026-11-20T01:36:27.874801+00:00 ord-db-02 postgres[9944]: LOG:  connection authorized: user=app database=orders application_name=api
+2026-11-20T01:37:14.782717+00:00 ord-db-02 postgres[9944]: LOG:  checkpoint complete: wrote 3138 buffers
+2026-11-20T01:37:48.702377+00:00 ord-db-02 postgres[9944]: [92-1] LOG:  duration: 6.442 ms  statement: SELECT id, status FROM orders_items WHERE id = 113268
+2026-11-20T01:38:15.442396+00:00 ord-db-02 postgres[9944]: LOG:  checkpoint complete: wrote 2568 buffers
+2026-11-20T01:39:14.277193+00:00 ord-db-02 postgres[9944]: LOG:  duration: 10.538 ms  statement: SELECT * FROM customers WHERE email = 'priya.gupta95@example.com'
+2026-11-20T01:39:53.443137+00:00 ord-db-02 CRON[8934]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_fb1cf1be1ac891dec4f083cf)
+2026-11-20T01:40:37.170266+00:00 ord-db-02 postgres[9944]: [1-1] LOG:  duration: 36.838 ms  statement: SELECT id, status FROM orders_items WHERE id = 554396
+2026-11-20T01:42:04.698800+00:00 ord-db-02 postgres[9944]: [25-1] LOG:  duration: 40.554 ms  statement: SELECT id, status FROM orders_items WHERE id = 546639
+2026-11-20T01:42:30.926434+00:00 ord-db-02 postgres[9944]: LOG:  duration: 17.765 ms  statement: UPDATE customers SET phone = '+1-555-0145' WHERE id = 5794
+2026-11-20T01:43:03.417153+00:00 ord-db-02 postgres[9944]: [15-1] LOG:  duration: 1.920 ms  statement: SELECT id, status FROM orders_items WHERE id = 93124
+2026-11-20T01:44:06.420978+00:00 ord-db-02 postgres[9944]: [98-1] LOG:  duration: 9.817 ms  statement: SELECT id, status FROM orders_items WHERE id = 576814
+2026-11-20T01:45:29.586898+00:00 ord-db-02 postgres[9944]: [76-1] LOG:  duration: 12.368 ms  statement: SELECT id, status FROM orders_items WHERE id = 985268
+2026-11-20T01:45:51.208549+00:00 ord-db-02 postgres[9944]: [88-1] LOG:  duration: 18.387 ms  statement: SELECT id, status FROM orders_items WHERE id = 969626
+2026-11-20T01:45:51.706943+00:00 ord-db-02 postgres[9944]: LOG:  checkpoint complete: wrote 675 buffers
+2026-11-20T01:47:27.892334+00:00 ord-db-02 postgres[9944]: LOG:  duration: 1.405 ms  statement: UPDATE customers SET phone = '+1-555-0125' WHERE id = 59709
+2026-11-20T01:48:22.300896+00:00 ord-db-02 postgres[9944]: LOG:  connection authorized: user=app database=orders application_name=worker
+2026-11-20T01:48:32.017842+00:00 ord-db-02 postgres[9944]: [17-1] LOG:  duration: 32.152 ms  statement: SELECT id, status FROM orders_items WHERE id = 138676
+2026-11-20T01:48:34.510026+00:00 ord-db-02 postgres[9944]: [67-1] LOG:  duration: 5.644 ms  statement: SELECT id, status FROM orders_items WHERE id = 13878
+2026-11-20T01:48:49.704315+00:00 ord-db-02 postgres[9944]: [39-1] LOG:  duration: 22.420 ms  statement: SELECT id, status FROM orders_items WHERE id = 500710
+2026-11-20T01:49:04.963932+00:00 ord-db-02 postgres[9944]: LOG:  duration: 11.578 ms  statement: UPDATE customers SET phone = '+1-555-0126' WHERE id = 10761
+2026-11-20T01:49:19.572302+00:00 ord-db-02 pg-monitor[27344]: WARNING: replica ord-db-02 replay lag 450s (threshold 60s)
+2026-11-20T01:49:25.335141+00:00 ord-db-02 postgres[9944]: [31-1] LOG:  duration: 35.305 ms  statement: SELECT id, status FROM orders_items WHERE id = 339510
+2026-11-20T01:50:15.334751+00:00 ord-db-02 postgres[9944]: LOG:  checkpoint complete: wrote 1479 buffers
+2026-11-20T01:50:38.226484+00:00 ord-db-02 postgres[9944]: LOG:  duration: 29.811 ms  statement: UPDATE customers SET phone = '+1-555-0175' WHERE id = 93916
+2026-11-20T01:51:44.286283+00:00 ord-db-02 postgres[9944]: [44-1] LOG:  duration: 32.390 ms  statement: SELECT id, status FROM orders_items WHERE id = 490809
+2026-11-20T01:51:58.038438+00:00 ord-db-02 postgres[9944]: LOG:  connection authorized: user=app database=orders application_name=api
+2026-11-20T01:52:19.393226+00:00 ord-db-02 postgres[9944]: [40-1] LOG:  duration: 22.360 ms  statement: SELECT id, status FROM orders_items WHERE id = 662605
+2026-11-20T01:52:22.709475+00:00 ord-db-02 postgres[9944]: [16-1] LOG:  duration: 14.262 ms  statement: SELECT id, status FROM orders_items WHERE id = 345171
+2026-11-20T01:52:45.890815+00:00 ord-db-02 postgres[9944]: [57-1] LOG:  duration: 11.726 ms  statement: SELECT id, status FROM orders_items WHERE id = 990170
+2026-11-20T01:53:12.854740+00:00 ord-db-02 postgres[9944]: [4-1] LOG:  duration: 22.958 ms  statement: SELECT id, status FROM orders_items WHERE id = 150917
+2026-11-20T01:53:45.403500+00:00 ord-db-02 pg-monitor[27344]: WARNING: replica ord-db-02 replay lag 525s (threshold 60s)
+2026-11-20T01:53:54.744615+00:00 ord-db-02 postgres[9944]: [3-1] LOG:  duration: 24.860 ms  statement: SELECT id, status FROM orders_items WHERE id = 850712
+2026-11-20T01:53:55.022468+00:00 ord-db-02 postgres[9944]: LOG:  duration: 2.703 ms  statement: SELECT * FROM customers WHERE email = 'rahul.chen@example.com'
+2026-11-20T01:54:17.775950+00:00 ord-db-02 postgres[9944]: [99-1] LOG:  duration: 34.918 ms  statement: SELECT id, status FROM orders_items WHERE id = 227580
+2026-11-20T01:54:20.021929+00:00 ord-db-02 postgres[9944]: [27-1] LOG:  duration: 18.175 ms  statement: SELECT id, status FROM orders_items WHERE id = 383891
+2026-11-20T01:54:39.140569+00:00 ord-db-02 postgres[9944]: LOG:  duration: 13.420 ms  statement: SELECT * FROM customers WHERE email = 'arjun.fernandes@example.com'
+2026-11-20T01:54:50.384048+00:00 ord-db-02 postgres[9944]: LOG:  automatic vacuum of table "orders.public.audit": index scans: 1
+2026-11-20T01:57:11.389157+00:00 ord-db-02 pg-monitor[27344]: WARNING: replica ord-db-02 replay lag 600s (threshold 60s)
+2026-11-20T01:58:32.821115+00:00 ord-db-02 postgres[9944]: [76-1] LOG:  duration: 13.545 ms  statement: SELECT id, status FROM orders_items WHERE id = 707845
+2026-11-20T01:58:52.490153+00:00 ord-db-02 postgres[9944]: LOG:  duration: 30.967 ms  statement: SELECT * FROM customers WHERE email = 'daniel.nair99@example.com'
+2026-11-20T02:00:33.507390+00:00 ord-db-02 postgres[9944]: LOG:  connection authorized: user=app database=orders application_name=worker
+2026-11-20T02:00:49.926996+00:00 ord-db-02 postgres[9944]: [69-1] LOG:  duration: 37.304 ms  statement: SELECT id, status FROM orders_items WHERE id = 684842
+2026-11-20T02:01:52.913998+00:00 ord-db-02 postgres[9944]: LOG:  duration: 11.728 ms  statement: UPDATE customers SET phone = '+1-555-0190' WHERE id = 56100
+2026-11-20T02:02:02.452093+00:00 ord-db-02 postgres[9944]: [59-1] LOG:  duration: 5.477 ms  statement: SELECT id, status FROM orders_items WHERE id = 868223
+2026-11-20T02:02:21.193187+00:00 ord-db-02 postgres[9944]: [28-1] LOG:  duration: 32.187 ms  statement: SELECT id, status FROM orders_items WHERE id = 839324
+2026-11-20T02:02:48.325631+00:00 ord-db-02 CRON[8934]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_866c632e1e908ff784af573e)
+2026-11-20T02:03:01.387127+00:00 ord-db-02 postgres[9944]: LOG:  duration: 15.575 ms  statement: SELECT * FROM customers WHERE email = 'meera.mehta@example.com'
+2026-11-20T02:03:02.869149+00:00 ord-db-02 postgres[9944]: LOG:  duration: 29.136 ms  statement: UPDATE customers SET phone = '+1-555-0185' WHERE id = 58021
+2026-11-20T02:04:53.712709+00:00 ord-db-02 postgres[9944]: LOG:  duration: 3.164 ms  statement: UPDATE customers SET phone = '+1-555-0166' WHERE id = 82729
+2026-11-20T02:04:55.309529+00:00 ord-db-02 postgres[9944]: [26-1] LOG:  duration: 32.246 ms  statement: SELECT id, status FROM orders_items WHERE id = 242109
+2026-11-20T02:05:06.243742+00:00 ord-db-02 postgres[9944]: [86-1] LOG:  duration: 18.573 ms  statement: SELECT id, status FROM orders_items WHERE id = 706379
+2026-11-20T02:06:13.200588+00:00 ord-db-02 CRON[8934]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_c56872e7b39192c57550a6be)
+2026-11-20T02:06:33.737174+00:00 ord-db-02 postgres[9944]: LOG:  connection authorized: user=app database=orders application_name=reports
+2026-11-20T02:06:51.509550+00:00 ord-db-02 postgres[9944]: LOG:  automatic vacuum of table "orders.public.audit": index scans: 1
+2026-11-20T02:07:30.872919+00:00 ord-db-02 postgres[9944]: LOG:  connection authorized: user=app database=orders application_name=reports
+2026-11-20T02:08:19.711368+00:00 ord-db-02 postgres[9944]: [75-1] LOG:  duration: 14.313 ms  statement: SELECT id, status FROM orders_items WHERE id = 715051
+2026-11-20T02:08:29.206751+00:00 ord-db-02 postgres[9944]: [10-1] LOG:  duration: 23.605 ms  statement: SELECT id, status FROM orders_items WHERE id = 170774
+2026-11-20T02:10:12.086043+00:00 ord-db-02 postgres[9944]: LOG:  duration: 28.972 ms  statement: SELECT * FROM customers WHERE email = 'daniel.sharma@example.com'
+2026-11-20T02:10:55.332172+00:00 ord-db-02 postgres[9944]: LOG:  checkpoint complete: wrote 1928 buffers
+2026-11-20T02:12:06.026030+00:00 ord-db-02 postgres[9944]: [93-1] LOG:  duration: 38.400 ms  statement: SELECT id, status FROM orders_items WHERE id = 250232
+2026-11-20T02:12:22.725623+00:00 ord-db-02 postgres[9944]: LOG:  automatic vacuum of table "orders.public.audit": index scans: 1
+2026-11-20T02:12:59.048478+00:00 ord-db-02 postgres[9944]: [65-1] LOG:  duration: 18.986 ms  statement: SELECT id, status FROM orders_items WHERE id = 787585
+2026-11-20T02:13:01.648929+00:00 ord-db-02 postgres[9944]: LOG:  duration: 6.183 ms  statement: UPDATE customers SET phone = '+1-555-0145' WHERE id = 44046
+2026-11-20T02:13:14.659298+00:00 ord-db-02 postgres[9944]: [55-1] LOG:  duration: 8.487 ms  statement: SELECT id, status FROM orders_items WHERE id = 716506
+2026-11-20T02:14:15.709437+00:00 ord-db-02 postgres[9944]: [4-1] LOG:  duration: 11.492 ms  statement: SELECT id, status FROM orders_items WHERE id = 910606
+2026-11-20T02:14:32.352843+00:00 ord-db-02 postgres[9944]: LOG:  connection authorized: user=app database=orders application_name=worker
+2026-11-20T02:15:44.145641+00:00 ord-db-02 CRON[8934]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_bba5a771ea004279396beca4)
+2026-11-20T02:15:47.889700+00:00 ord-db-02 postgres[9944]: LOG:  connection authorized: user=app database=orders application_name=worker
+2026-11-20T02:16:12.055961+00:00 ord-db-02 postgres[9944]: [2-1] LOG:  duration: 4.386 ms  statement: SELECT id, status FROM orders_items WHERE id = 872210
+2026-11-20T02:17:45.256228+00:00 ord-db-02 postgres[9944]: [96-1] LOG:  duration: 34.324 ms  statement: SELECT id, status FROM orders_items WHERE id = 294644
+2026-11-20T02:17:59.280434+00:00 ord-db-02 postgres[9944]: [34-1] LOG:  duration: 20.696 ms  statement: SELECT id, status FROM orders_items WHERE id = 505378
+2026-11-20T02:18:35.748574+00:00 ord-db-02 postgres[9944]: LOG:  automatic vacuum of table "orders.public.audit": index scans: 1
+2026-11-20T02:18:39.327889+00:00 ord-db-02 postgres[9944]: LOG:  connection authorized: user=app database=orders application_name=worker
+2026-11-20T02:19:06.380400+00:00 ord-db-02 postgres[9944]: [90-1] LOG:  duration: 32.408 ms  statement: SELECT id, status FROM orders_items WHERE id = 389265
+2026-11-20T02:19:19.989744+00:00 ord-db-02 postgres[9944]: [46-1] LOG:  duration: 2.898 ms  statement: SELECT id, status FROM orders_items WHERE id = 3204
+2026-11-20T02:19:26.130506+00:00 ord-db-02 pg-monitor[27344]: WARNING: replica ord-db-02 replay lag 675s (threshold 60s)
+2026-11-20T02:19:35.815907+00:00 ord-db-02 postgres[9944]: [28-1] LOG:  duration: 2.620 ms  statement: SELECT id, status FROM orders_items WHERE id = 835669
+2026-11-20T02:30:18.089945+00:00 ord-db-02 pg-monitor[27344]: WARNING: replica ord-db-02 replay lag 750s (threshold 60s)
+2026-11-20T02:31:34.231862+00:00 ord-db-02 pg-monitor[27344]: WARNING: replica ord-db-02 replay lag 825s (threshold 60s)
+2026-11-20T02:38:04.509825+00:00 ord-db-02 pg-monitor[27344]: WARNING: replica ord-db-02 replay lag 900s (threshold 60s)

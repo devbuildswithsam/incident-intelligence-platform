@@ -1,0 +1,201 @@
+2026-12-04T01:15:34.296004+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T01:15:38.841491+00:00 batch-01 chronyd[6464]: Selected source 10.27.165.35
+2026-12-04T01:15:54.514234+00:00 batch-01 chronyd[6464]: Selected source 10.27.17.87
+2026-12-04T01:16:18.105197+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T01:17:21.496543+00:00 batch-01 systemd[5821]: Started Session 2755 of User deploy.
+2026-12-04T01:18:04.336971+00:00 batch-01 sshd[7035]: Accepted publickey for ops from 203.0.113.30 port 45442 ssh2: ED25519 SHA256:ceDYAudlgNVD4M_nsFpypmtEyDf-in7auoH1Z5ZhQdM
+2026-12-04T01:18:29.693057+00:00 batch-01 sudo[10220]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-12-04T01:18:54.356557+00:00 batch-01 systemd[5821]: Started Session 3558 of User deploy.
+2026-12-04T01:19:00.198515+00:00 batch-01 systemd[5821]: Started Session 4218 of User deploy.
+2026-12-04T01:19:22.535826+00:00 batch-01 systemd[5821]: Started Session 9761 of User deploy.
+2026-12-04T01:21:26.902587+00:00 batch-01 kernel[24946]: [UFW BLOCK] IN=eth0 SRC=203.0.113.155 DST=10.28.86.36 PROTO=TCP DPT=22
+2026-12-04T01:21:39.941949+00:00 batch-01 chronyd[6464]: Selected source 10.31.185.196
+2026-12-04T01:21:55.859336+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T01:22:56.134521+00:00 batch-01 systemd[5821]: Started Session 7224 of User deploy.
+2026-12-04T01:23:01.217489+00:00 batch-01 kernel[24946]: [UFW BLOCK] IN=eth0 SRC=198.51.100.25 DST=10.33.81.32 PROTO=TCP DPT=22
+2026-12-04T01:23:34.871882+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T01:24:38.091313+00:00 batch-01 systemd[5821]: Started Session 7630 of User deploy.
+2026-12-04T01:24:56.801074+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T01:25:01.588113+00:00 batch-01 CRON[6925]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_9ae3833248b25a2efbf5baaa)
+2026-12-04T01:25:42.913308+00:00 batch-01 sshd[7035]: Accepted publickey for deploy from 203.0.113.63 port 37342 ssh2: ED25519 SHA256:PHsjE78qFrQWKPXKk3u_eRQwnsIaoCUsIkAnanY8p8k
+2026-12-04T01:26:00.430864+00:00 batch-01 CRON[6925]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_50cb5839a4c73c3606dfa42f)
+2026-12-04T01:26:15.147094+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T01:26:39.618638+00:00 batch-01 systemd[5821]: Started Session 2509 of User deploy.
+2026-12-04T01:26:44.211301+00:00 batch-01 CRON[6925]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_738a39cec2263ffd0253bcdb)
+2026-12-04T01:27:20.421533+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T01:27:25.327339+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T01:27:47.860002+00:00 batch-01 sshd[7035]: Accepted publickey for ops from 198.51.100.193 port 64904 ssh2: ED25519 SHA256:nk6x_iThJYMQYOzQVB2fgDd_o3F2DyiY3ZJGurWnx_o
+2026-12-04T01:28:05.144253+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T01:28:49.780077+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T01:28:51.534360+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T01:28:59.311302+00:00 batch-01 sshd[7035]: Accepted publickey for deploy from 198.51.100.176 port 50034 ssh2: ED25519 SHA256:uySw47LzL3mIr9eScm9LFNpn2_1UZrxuNaC6kxTyS7g
+2026-12-04T01:29:34.713929+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T01:30:51.380766+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T01:31:07.879612+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T01:31:11.174612+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T01:31:41.629982+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T01:31:56.048860+00:00 batch-01 systemd[5821]: Started Session 2974 of User deploy.
+2026-12-04T01:33:24.247367+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T01:33:26.946346+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T01:33:43.634263+00:00 batch-01 sshd[7035]: Accepted publickey for deploy from 203.0.113.113 port 36722 ssh2: ED25519 SHA256:t4op_rkQq47HqjiWqpmmVXgIKcpz0zexe_u9f5Ik1mE
+2026-12-04T01:34:00.798223+00:00 batch-01 kernel[24946]: [UFW BLOCK] IN=eth0 SRC=203.0.113.161 DST=10.29.46.242 PROTO=TCP DPT=22
+2026-12-04T01:34:04.066264+00:00 batch-01 sudo[10220]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-12-04T01:34:35.251673+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T01:34:36.888621+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T01:34:44.837312+00:00 batch-01 CRON[6925]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_4d4a9487921de8a71a23d169)
+2026-12-04T01:34:56.760567+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T01:35:32.698561+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T01:35:55.938340+00:00 batch-01 alert-relay[793]: Page sent to on-call kavya.khan@abc-tech.example via SMS +1-555-0115
+2026-12-04T01:35:58.419967+00:00 batch-01 sshd[7035]: Accepted publickey for ops from 203.0.113.131 port 63749 ssh2: ED25519 SHA256:d1wcKR9ZvGkmrjVyUEW049vMXrsTaVHMqtzM5uJTBmA
+2026-12-04T01:36:04.741416+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T01:37:05.410602+00:00 batch-01 sshd[7035]: Accepted publickey for ops from 198.51.100.214 port 55687 ssh2: ED25519 SHA256:mnMOPKnitfDGdhkFWo_B37RyshHIOCs-r-xP98txYxE
+2026-12-04T01:37:13.657142+00:00 batch-01 sudo[10220]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-12-04T01:37:28.276384+00:00 batch-01 sshd[7035]: Accepted publickey for deploy from 203.0.113.163 port 55660 ssh2: ED25519 SHA256:daB_DKPGuvzT83T0fFNSwy_E21JwgKhBeLTnOJn9gJA
+2026-12-04T01:37:30.770742+00:00 batch-01 systemd[5821]: Started Session 5650 of User deploy.
+2026-12-04T01:37:54.834147+00:00 batch-01 systemd[5821]: Started Session 1325 of User deploy.
+2026-12-04T01:38:13.278513+00:00 batch-01 alert-relay[793]: Page sent to on-call ananya.khan@abc-tech.example via SMS +1-555-0165
+2026-12-04T01:38:23.132492+00:00 batch-01 sshd[7035]: Accepted publickey for ops from 203.0.113.178 port 30854 ssh2: ED25519 SHA256:oEUZDn8Puf8Ic6RS2qQYL97nNFfC5oM6SITQwyX7TZI
+2026-12-04T01:38:34.181025+00:00 batch-01 sudo[10220]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-12-04T01:39:41.805861+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T01:39:59.918673+00:00 batch-01 systemd[5821]: Started Session 1442 of User deploy.
+2026-12-04T01:40:31.767939+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T01:41:52.574539+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T01:41:55.920670+00:00 batch-01 kernel[24946]: [UFW BLOCK] IN=eth0 SRC=203.0.113.209 DST=10.19.200.74 PROTO=TCP DPT=22
+2026-12-04T01:42:26.761174+00:00 batch-01 sudo[10220]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-12-04T01:44:55.449969+00:00 batch-01 sudo[10220]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-12-04T01:44:58.916163+00:00 batch-01 sshd[7035]: Accepted publickey for ops from 203.0.113.79 port 44240 ssh2: ED25519 SHA256:_2VGdTL7TBAw3NX_O9mvlrPQwZYAHy8e3NixB9CyNwo
+2026-12-04T01:45:00.851000+00:00 batch-01 CRON[6925]: CRON[4412]: (settle) CMD (/opt/settle/export.sh) - no lock, previous run still active
+2026-12-04T01:45:10.624045+00:00 batch-01 alert-relay[793]: Page sent to on-call daniel.mehta@abc-tech.example via SMS +1-555-0193
+2026-12-04T01:45:56.961210+00:00 batch-01 CRON[6925]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_0387d779a3c237dfc49089fc)
+2026-12-04T01:46:39.214301+00:00 batch-01 CRON[6925]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_c3c2d029cc62a04fffa373f4)
+2026-12-04T01:47:34.447202+00:00 batch-01 sshd[7035]: Accepted publickey for ops from 198.51.100.180 port 50698 ssh2: ED25519 SHA256:jD2_0h_VYtQrgx3l3axRFb10RJEkgic0k0Dqw1i9ZYA
+2026-12-04T01:47:39.171500+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T01:47:45.486067+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T01:47:49.188787+00:00 batch-01 sshd[7035]: Accepted publickey for deploy from 198.51.100.86 port 34976 ssh2: ED25519 SHA256:bnVpbq2PLjWXpzKUdYxNUWlANpU-Z0kmM6awluSyYx0
+2026-12-04T01:48:12.899473+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T01:48:59.297438+00:00 batch-01 systemd[5821]: Started Session 2917 of User deploy.
+2026-12-04T01:49:08.558083+00:00 batch-01 systemd[5821]: Started Session 3006 of User deploy.
+2026-12-04T01:49:13.935356+00:00 batch-01 sudo[10220]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-12-04T01:49:33.144759+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T01:49:55.367813+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T01:50:34.472869+00:00 batch-01 systemd[5821]: Started Session 6203 of User deploy.
+2026-12-04T01:50:47.113712+00:00 batch-01 chronyd[6464]: Selected source 10.30.168.186
+2026-12-04T01:51:15.668576+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T01:52:04.708658+00:00 batch-01 sshd[7035]: Accepted publickey for ops from 203.0.113.11 port 44169 ssh2: ED25519 SHA256:VVe7-iyBNwicguL2ndFlCvzA43saOm3bmLOjpwpy6t8
+2026-12-04T01:52:19.503316+00:00 batch-01 chronyd[6464]: Selected source 10.21.147.30
+2026-12-04T01:52:59.755077+00:00 batch-01 sshd[7035]: Accepted publickey for ops from 198.51.100.51 port 32916 ssh2: ED25519 SHA256:b1xLdj3-1gqRFtmbcFCJdQeMc9nPjD9Zy10yYSlmqsI
+2026-12-04T01:54:19.415400+00:00 batch-01 alert-relay[793]: Page sent to on-call daniel.sharma@abc-tech.example via SMS +1-555-0176
+2026-12-04T01:56:24.611988+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T01:56:33.421847+00:00 batch-01 sudo[10220]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-12-04T01:57:45.803185+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T01:58:14.517164+00:00 batch-01 systemd[5821]: Started Session 3681 of User deploy.
+2026-12-04T01:58:36.922486+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T01:59:07.611063+00:00 batch-01 systemd[5821]: Started Session 6973 of User deploy.
+2026-12-04T01:59:44.454471+00:00 batch-01 chronyd[6464]: Selected source 10.10.214.165
+2026-12-04T02:00:17.034143+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T02:00:32.576825+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T02:00:58.707743+00:00 batch-01 kernel[24946]: [UFW BLOCK] IN=eth0 SRC=203.0.113.189 DST=10.10.77.53 PROTO=TCP DPT=22
+2026-12-04T02:01:45.408505+00:00 batch-01 sshd[7035]: Accepted publickey for deploy from 198.51.100.65 port 52522 ssh2: ED25519 SHA256:UmasJYLCXCIwcqA6B9DvjOZ8MLYMN2Yj2KNFtQgdj60
+2026-12-04T02:01:59.781919+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T02:02:54.998815+00:00 batch-01 alert-relay[793]: Page sent to on-call rahul.khan@abc-tech.example via SMS +1-555-0116
+2026-12-04T02:03:20.217539+00:00 batch-01 kernel[24946]: [UFW BLOCK] IN=eth0 SRC=203.0.113.170 DST=10.18.76.226 PROTO=TCP DPT=22
+2026-12-04T02:03:22.504134+00:00 batch-01 chronyd[6464]: Selected source 10.1.192.67
+2026-12-04T02:04:21.744238+00:00 batch-01 chronyd[6464]: Selected source 10.4.35.111
+2026-12-04T02:05:45.832652+00:00 batch-01 chronyd[6464]: Selected source 10.26.177.114
+2026-12-04T02:05:57.722229+00:00 batch-01 chronyd[6464]: Selected source 10.28.118.51
+2026-12-04T02:06:16.908865+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T02:06:40.431940+00:00 batch-01 kernel[24946]: [UFW BLOCK] IN=eth0 SRC=198.51.100.173 DST=10.40.136.46 PROTO=TCP DPT=22
+2026-12-04T02:07:11.848375+00:00 batch-01 sshd[7035]: Accepted publickey for ops from 198.51.100.126 port 41407 ssh2: ED25519 SHA256:c1ercy0U9fH7nD0DLqb1VaqqKFlE-WtNFM1KKGqLxnQ
+2026-12-04T02:07:31.666997+00:00 batch-01 kernel[24946]: [UFW BLOCK] IN=eth0 SRC=198.51.100.10 DST=10.11.188.184 PROTO=TCP DPT=22
+2026-12-04T02:08:59.046885+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T02:09:12.510862+00:00 batch-01 systemd[5821]: Started Session 4641 of User deploy.
+2026-12-04T02:09:21.717239+00:00 batch-01 CRON[6925]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_f609b3d9418338a9896d4dd2)
+2026-12-04T02:10:11.687596+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T02:11:06.355423+00:00 batch-01 chronyd[6464]: Selected source 10.4.125.107
+2026-12-04T02:11:09.365272+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T02:11:21.210742+00:00 batch-01 sshd[7035]: Accepted publickey for deploy from 198.51.100.254 port 45831 ssh2: ED25519 SHA256:V-l6Uu1gtziV74gjI-P745ctPzlkzAZA4pUBc6_8-Xk
+2026-12-04T02:12:26.614237+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T02:12:46.068694+00:00 batch-01 alert-relay[793]: Page sent to on-call vikram.mehta@abc-tech.example via SMS +1-555-0195
+2026-12-04T02:13:00.582746+00:00 batch-01 systemd[5821]: Started Session 2601 of User deploy.
+2026-12-04T02:13:02.168964+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T02:13:04.747376+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T02:15:12.723117+00:00 batch-01 chronyd[6464]: Selected source 10.3.109.12
+2026-12-04T02:15:50.296878+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T02:15:57.275275+00:00 batch-01 systemd[5821]: Started Session 4096 of User deploy.
+2026-12-04T02:17:02.895514+00:00 batch-01 sshd[7035]: Accepted publickey for ops from 198.51.100.142 port 53227 ssh2: ED25519 SHA256:pZn0CZaGsAD_QT2zb-V9Ekw-NtfblWAXwTA4XzECa6A
+2026-12-04T02:18:11.801967+00:00 batch-01 alert-relay[793]: Page sent to on-call aisha.patel@abc-tech.example via SMS +1-555-0165
+2026-12-04T02:19:10.461077+00:00 batch-01 systemd[5821]: Started Session 5000 of User deploy.
+2026-12-04T02:19:33.105761+00:00 batch-01 sudo[10220]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-12-04T02:21:21.137223+00:00 batch-01 chronyd[6464]: Selected source 10.19.120.158
+2026-12-04T02:21:45.909162+00:00 batch-01 CRON[6925]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_390f6528722f0d19080421cd)
+2026-12-04T02:22:08.202484+00:00 batch-01 sshd[7035]: Accepted publickey for deploy from 198.51.100.167 port 45454 ssh2: ED25519 SHA256:lYEdRCXTYPtKr9zhI8e1_b-vSBjJeKdeTqm5GzxyVrY
+2026-12-04T02:23:25.337519+00:00 batch-01 chronyd[6464]: Selected source 10.0.48.130
+2026-12-04T02:23:42.271191+00:00 batch-01 sshd[7035]: Accepted publickey for ops from 198.51.100.127 port 44685 ssh2: ED25519 SHA256:liEor6P8i1wfukd4hKeWuhR-tXzGG-1wGIzqkt7YNVQ
+2026-12-04T02:23:44.612534+00:00 batch-01 CRON[6925]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_0b81134f33bb058ee5104990)
+2026-12-04T02:24:22.042179+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T02:24:43.330832+00:00 batch-01 sshd[7035]: Accepted publickey for deploy from 203.0.113.195 port 61063 ssh2: ED25519 SHA256:NDWM4GgEpDwoHbc_plTt97jAZMtGUVM0W4Hze9_uD9E
+2026-12-04T02:25:17.515448+00:00 batch-01 sudo[10220]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-12-04T02:25:22.120795+00:00 batch-01 sudo[10220]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-12-04T02:26:04.686049+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T02:26:46.371443+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T02:27:07.206106+00:00 batch-01 alert-relay[793]: Page sent to on-call rahul.nair@abc-tech.example via SMS +1-555-0168
+2026-12-04T02:28:35.202059+00:00 batch-01 sshd[7035]: Accepted publickey for ops from 203.0.113.202 port 32859 ssh2: ED25519 SHA256:3CKh_Rz7oyw8Ntnc6JrYciyg9L4_mhjbEBrrXSq7llM
+2026-12-04T02:28:45.789699+00:00 batch-01 alert-relay[793]: Page sent to on-call arjun.gupta@abc-tech.example via SMS +1-555-0175
+2026-12-04T02:28:58.323010+00:00 batch-01 alert-relay[793]: Page sent to on-call kabir.chen@abc-tech.example via SMS +1-555-0113
+2026-12-04T02:29:09.006739+00:00 batch-01 sshd[7035]: Accepted publickey for deploy from 203.0.113.37 port 35007 ssh2: ED25519 SHA256:Tnj_dgmRe9-B341ozTnrmrHYtqd-r9y9HFHRzqlIESo
+2026-12-04T02:29:19.004016+00:00 batch-01 sudo[10220]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-12-04T02:29:29.898070+00:00 batch-01 chronyd[6464]: Selected source 10.18.163.125
+2026-12-04T02:30:13.647595+00:00 batch-01 CRON[6925]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_33929d4c020bd47de02fe0dd)
+2026-12-04T02:30:25.105935+00:00 batch-01 sshd[7035]: Accepted publickey for deploy from 198.51.100.252 port 48542 ssh2: ED25519 SHA256:taxFh7YmfksyaY53UsH1epqV7SuQMJg5WGqBqKI6dOY
+2026-12-04T02:30:32.777802+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T02:32:04.777524+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T02:32:07.739962+00:00 batch-01 sshd[7035]: Accepted publickey for deploy from 198.51.100.159 port 31798 ssh2: ED25519 SHA256:VvpqSQJG7BRoPyN5IIWLR1v1mgTIxySNF4HD-racmC0
+2026-12-04T02:32:55.708283+00:00 batch-01 sshd[7035]: Accepted publickey for ops from 203.0.113.99 port 35136 ssh2: ED25519 SHA256:eBM4jh68b9ZabJTo0wnC5uFFWotG6aUZBBX61ha98So
+2026-12-04T02:34:04.198749+00:00 batch-01 systemd[5821]: Started Session 9320 of User deploy.
+2026-12-04T02:34:10.628395+00:00 batch-01 alert-relay[793]: Page sent to on-call kavya.singh@abc-tech.example via SMS +1-555-0137
+2026-12-04T02:34:37.495383+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T02:34:53.811797+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T02:35:23.008762+00:00 batch-01 alert-relay[793]: Page sent to on-call meera.sharma@abc-tech.example via SMS +1-555-0181
+2026-12-04T02:36:44.667729+00:00 batch-01 sshd[7035]: Accepted publickey for ops from 198.51.100.194 port 57267 ssh2: ED25519 SHA256:l09rvnVnluU1GbESh7lTfse1FbaGofT7lgb0e-2ekDQ
+2026-12-04T02:36:56.057948+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T02:36:57.700656+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T02:37:37.869414+00:00 batch-01 sshd[7035]: Accepted publickey for ops from 203.0.113.35 port 63595 ssh2: ED25519 SHA256:7p1_m-MKBLiPumqeBRAYHEWTSks2Be3ggyuVBlXsvt4
+2026-12-04T02:38:04.442623+00:00 batch-01 sudo[10220]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-12-04T02:38:44.057074+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T02:39:22.774496+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T02:40:04.971943+00:00 batch-01 sudo[10220]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-12-04T02:40:10.393368+00:00 batch-01 sudo[10220]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-12-04T02:41:03.225060+00:00 batch-01 sshd[7035]: Accepted publickey for deploy from 198.51.100.212 port 64567 ssh2: ED25519 SHA256:FB0loqMPcM5nS1iTOBBq_vhrFr1hnni6VbUh51kL2bQ
+2026-12-04T02:42:22.231178+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T02:42:41.155135+00:00 batch-01 kernel[24946]: [UFW BLOCK] IN=eth0 SRC=203.0.113.27 DST=10.39.199.190 PROTO=TCP DPT=22
+2026-12-04T02:44:47.973275+00:00 batch-01 alert-relay[793]: Page sent to on-call ananya.chen@abc-tech.example via SMS +1-555-0192
+2026-12-04T02:46:13.216945+00:00 batch-01 chronyd[6464]: Selected source 10.3.213.190
+2026-12-04T02:46:23.177062+00:00 batch-01 alert-relay[793]: Page sent to on-call aisha.verma@abc-tech.example via SMS +1-555-0198
+2026-12-04T02:46:30.495232+00:00 batch-01 chronyd[6464]: Selected source 10.3.150.242
+2026-12-04T02:46:43.137278+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T02:47:12.678260+00:00 batch-01 sshd[7035]: Accepted publickey for ops from 203.0.113.163 port 38652 ssh2: ED25519 SHA256:4X7AYuxOkORgEeMgR7KHXgUzAf5Ow6UDOx28xDjGNfs
+2026-12-04T02:47:30.044302+00:00 batch-01 sshd[7035]: Accepted publickey for ops from 203.0.113.141 port 37265 ssh2: ED25519 SHA256:oEz2T8StHV738CTJo3RCfPtUqXbhgX4a0VvzTnet2_k
+2026-12-04T02:48:15.433791+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T02:48:32.328878+00:00 batch-01 CRON[6925]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_c4794ce4eb7d168d987206b1)
+2026-12-04T02:48:58.845784+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T02:49:12.801369+00:00 batch-01 CRON[6925]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_4b88611354645da59eac28d2)
+2026-12-04T02:50:03.189327+00:00 batch-01 sudo[10220]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-12-04T02:50:32.710419+00:00 batch-01 chronyd[6464]: Selected source 10.7.60.67
+2026-12-04T02:51:21.738260+00:00 batch-01 alert-relay[793]: Page sent to on-call rahul.khan@abc-tech.example via SMS +1-555-0190
+2026-12-04T02:51:37.691397+00:00 batch-01 chronyd[6464]: Selected source 10.14.83.245
+2026-12-04T02:52:17.074590+00:00 batch-01 sshd[7035]: Accepted publickey for deploy from 198.51.100.155 port 62080 ssh2: ED25519 SHA256:Uvf9K1LLTFNd1XWJgU1-iEsKyujjsiFhdQz9S0_cLhg
+2026-12-04T02:52:24.519837+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T02:53:04.569579+00:00 batch-01 sshd[7035]: Accepted publickey for ops from 203.0.113.1 port 58741 ssh2: ED25519 SHA256:_9Wp_mwxW-zrrHXm_bO6OKrh6FkB8u6rBGMRBDZcbEY
+2026-12-04T02:53:33.882523+00:00 batch-01 sshd[7035]: Accepted publickey for deploy from 203.0.113.224 port 61507 ssh2: ED25519 SHA256:xX7vMOMv2ikqBxs1s8iQq3Br6hHcqXH7Y9JKeEkmOeM
+2026-12-04T02:53:57.443251+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T02:54:14.026825+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T02:55:18.840355+00:00 batch-01 chronyd[6464]: Selected source 10.17.140.230
+2026-12-04T02:55:31.456725+00:00 batch-01 alert-relay[793]: Page sent to on-call fatima.verma@abc-tech.example via SMS +1-555-0160
+2026-12-04T02:55:56.726614+00:00 batch-01 CRON[6925]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_0f454c64b3752860731ffdd0)
+2026-12-04T02:56:59.365903+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T02:57:22.953719+00:00 batch-01 chronyd[6464]: Selected source 10.30.86.237
+2026-12-04T02:58:06.118928+00:00 batch-01 alert-relay[793]: Page sent to on-call arjun.verma@abc-tech.example via SMS +1-555-0127
+2026-12-04T02:58:10.253419+00:00 batch-01 CRON[6925]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_a015026ef949db11b269c542)
+2026-12-04T02:58:30.019285+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T02:59:32.525567+00:00 batch-01 CRON[6925]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-04T02:59:47.312968+00:00 batch-01 systemd[5821]: Started Session 5764 of User deploy.

@@ -1,0 +1,56 @@
+# nginx site config for the OpsPilot AI frontend container.
+# ${BACKEND_URL} is filled in from the environment at container start.
+# Other $variables (like $host) are nginx's own and are left untouched.
+
+server {
+    listen 80;
+    server_name _;
+
+    root /usr/share/nginx/html;
+    index index.html;
+    server_tokens off;  # don't advertise the nginx version
+
+    # Security headers (OPS-89) on every answer. The policy allows only this
+    # server's own scripts, styles and API: an injected <script> or a
+    # foreign script can't run, and other sites can't frame the app.
+    # An `add_header` inside a location replaces these, so /assets/ repeats them.
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Referrer-Policy "no-referrer" always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+
+    # API calls: forward to the backend container (same idea as the Vite dev
+    # proxy). The browser only talks to this server, so no CORS is needed.
+    location /api/ {
+        proxy_pass ${BACKEND_URL};
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 60s;
+        # nginx allows only 1 MB per request by default. Log uploads may be
+        # up to LOG_UPLOAD_MAX_BYTES (20 MB) plus the form wrapping.
+        client_max_body_size 21m;
+        # The backend sets this on downloads; ours (above) is enough.
+        proxy_hide_header X-Content-Type-Options;
+    }
+
+    # Built JS/CSS files have a content hash in their name, so they can be
+    # cached forever. A new build gets new names.
+    location /assets/ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+        add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header X-Frame-Options "DENY" always;
+        add_header Referrer-Policy "no-referrer" always;
+        add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+    }
+
+    # Everything else: the single-page app. Unknown paths return index.html so
+    # client-side routes (from P1) still work after a page reload.
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}

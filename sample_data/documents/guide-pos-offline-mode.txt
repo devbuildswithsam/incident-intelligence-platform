@@ -1,0 +1,58 @@
+TROUBLESHOOTING GUIDE: POS TERMINALS IN OFFLINE MODE
+Guide GD-POS-02 - ABC Technologies (fictional) store support
+
+This is a fictional document for the OpsPilot AI sample data.
+
+
+WHAT OFFLINE MODE MEANS
+
+When a till cannot reach the central data centre, the POS application
+switches to offline mode. It keeps selling with cash and with card
+payments up to the offline limit, and stores the transactions locally.
+They are sent to the centre when the connection comes back. A till can stay
+offline for up to 12 hours before its local store is full.
+
+
+FIRST CHECKS (STORE SUPPORT, L1)
+
+1. Ask how many tills are offline. One till points to the till or its
+   cable. All tills in a store point to the store router or the WAN link.
+   Many stores at once point to a regional hub.
+2. On the till, open Settings > Network and note the gateway address.
+   Store routers use 10.<store>.0.1, for example 10.114.0.1 for store 114.
+3. Ping the store router from the till. No answer: restart the router
+   (power off for 30 seconds).
+4. If the router answers, ping the regional hub (west region:
+   203.0.113.10). No answer from several stores: escalate as a network
+   incident (P1 if more than five stores are affected).
+
+
+ESCALATION (L2 / L3)
+
+- Network operations: netops-oncall@abc-tech.example, +1-555-0163
+- POS application team: pos-support@abc-tech.example
+- Include the store numbers, the time offline mode started, and the
+  output of the till's diagnostics page.
+
+Never ask a store to send screenshots that show a customer's card number
+or receipt with personal data.
+
+
+AFTER THE CONNECTION IS BACK
+
+1. Check that every till leaves offline mode by itself within 5 minutes.
+2. Open the POS sync dashboard and confirm the stored transactions were
+   uploaded (queue depth back to 0).
+3. A till that stays offline after the link is back usually needs its
+   session renewed: Settings > Sync > Renew session. The support tool
+   shows the till's session as, for example, session_id=7f3a9c2e41b8; never
+   paste it into a ticket.
+
+
+KNOWN CAUSES FROM PAST INCIDENTS
+
+- INC-10004: failed router at the west regional hub; traffic moved to the
+  backup link.
+- INC-10025: POS transactions failing intermittently during a payment
+  gateway problem; tills did NOT go offline, so check the gateway first
+  when card payments fail but cash sales work.

@@ -1,0 +1,12 @@
+{
+  "external_ref": "INC-90006",
+  "title": "Staff cannot log in to the back-office portal",
+  "description": "All staff logins to the back-office portal fail with an SSO error since 07:30.",
+  "priority": "P2",
+  "status": "In Progress",
+  "category": "application",
+  "affected_system": "Identity provider (SSO)",
+  "environment": "production",
+  "started_at": "2026-11-02T07:30:00Z",
+  "detected_at": "2026-11-02T07:41:00Z"
+}

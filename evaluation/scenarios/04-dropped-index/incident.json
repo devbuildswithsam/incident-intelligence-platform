@@ -1,0 +1,12 @@
+{
+  "external_ref": "INC-90004",
+  "title": "Inventory stock reports very slow",
+  "description": "Stock level reports take several minutes instead of seconds since this morning.",
+  "priority": "P3",
+  "status": "In Progress",
+  "category": "database",
+  "affected_system": "Inventory database",
+  "environment": "production",
+  "started_at": "2026-10-20T09:00:00Z",
+  "detected_at": "2026-10-20T10:15:00Z"
+}

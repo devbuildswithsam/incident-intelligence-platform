@@ -1,0 +1,33 @@
+# Ground truth for this evaluation scenario (OPS-34). Written by hand; fictional.
+# Format: docs/evaluation.md
+failure_type: data_format_change
+root_cause: The supplier's price feed changed effective_date from yyyy-MM-dd to dd/MM/yyyy (format version
+  3), so the import rejected every row.
+acceptable_wordings:
+- The feed's date format changed and the parser can't read it
+- Supplier feed format version 3 breaks the price import
+match_terms:
+- - date
+  - effective_date
+  - format
+- - format
+  - parse
+  - dd/mm/yyyy
+  - version 3
+  - changed
+key_evidence:
+- file: price-import.log
+  contains: format_version 2 -> 3
+  why: the supplier changed the format
+- file: price-import.log
+  contains: cannot parse effective_date
+  why: every row fails to parse
+- file: price-import.log
+  contains: 0 of 4812 rows loaded
+  why: nothing was imported
+
+# Retrieval ground truth (OPS-45): what the knowledge search and the similar-incident
+# search should find, judged by reading the sample documents and incidents.
+# Nothing relevant: no sample incident or document is about price imports or date formats.
+expected_documents: []
+expected_incidents: []

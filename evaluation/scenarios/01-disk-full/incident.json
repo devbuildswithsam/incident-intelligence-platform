@@ -1,0 +1,12 @@
+{
+  "external_ref": "INC-90001",
+  "title": "Nightly sales reports failed on the reporting server",
+  "description": "The nightly sales report exports failed and the reporting database is throwing errors. Started around 03:10.",
+  "priority": "P2",
+  "status": "In Progress",
+  "category": "infrastructure",
+  "affected_system": "Reporting server (rpt-db-02)",
+  "environment": "production",
+  "started_at": "2026-10-02T03:10:00Z",
+  "detected_at": "2026-10-02T03:25:00Z"
+}

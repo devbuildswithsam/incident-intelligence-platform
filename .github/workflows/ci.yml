@@ -1,0 +1,353 @@
+# Continuous Integration: runs lint and tests on every pull request and on
+# every push to main. Branch protection requires the "backend" job to pass
+# before a PR can merge (and auto-merge waits for it).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# A new push to the same PR cancels the older, now-outdated run.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Least privilege: the workflow only needs to read the code.
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
+
+    # A throwaway Postgres (same image as docker-compose.yml) for this job only.
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: opspilot
+          POSTGRES_PASSWORD: opspilot-ci
+          POSTGRES_DB: opspilot
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U opspilot -d opspilot"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    env:
+      # CI-only credentials for the throwaway database above (not a secret).
+      DATABASE_URL: postgresql+psycopg://opspilot:opspilot-ci@127.0.0.1:5432/opspilot
+      # Real-database tests must run in CI, never silently skip.
+      REQUIRE_DB: "1"
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        # setup-uv publishes exact tags only (no floating "v10"), so pin the full version.
+        uses: astral-sh/setup-uv@v10.4.1
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      # --locked: fail if uv.lock is out of date with pyproject.toml,
+      # instead of silently resolving new versions.
+      # uv reads backend/.python-version and installs Python 3.12 itself.
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Lint (ruff check)
+        run: uv run ruff check .
+
+      - name: Format check (ruff format)
+        run: uv run ruff format --check .
+
+      - name: Migrations (alembic upgrade head)
+        run: uv run alembic upgrade head
+
+      - name: Tests (pytest)
+        run: uv run pytest
+
+  frontend:
+    name: frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+
+      - name: Install Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      # npm ci: clean install exactly from package-lock.json (fails if it's stale).
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint (oxlint)
+        run: npm run lint
+
+      - name: Format check (prettier)
+        run: npm run format:check
+
+      - name: Tests (vitest)
+        run: npm test
+
+      - name: Type check + build
+        run: npm run build
+
+  # End-to-end smoke test of the self-hosting promise: a clean checkout,
+  # .env copied from .env.example, then `docker compose up --build`.
+  compose:
+    name: compose
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+
+      - name: Create .env from the example
+        run: cp .env.example .env
+
+      # Sign-in is on by default (OPS-87). A fictional first admin with a
+      # random password, made fresh for this run only (never stored).
+      - name: Add a first admin for this run
+        run: |
+          echo "OPSPILOT_ADMIN_EMAIL=ci-admin@example.com" >> .env
+          echo "OPSPILOT_ADMIN_PASSWORD=$(openssl rand -hex 24)" >> .env
+
+      - name: Build and start all services (wait until healthy)
+        run: docker compose up --build --detach --wait --wait-timeout 300
+
+      - name: Status page and API work through the frontend
+        run: |
+          curl --fail --silent --show-error http://127.0.0.1:8080/api/health | tee health.json
+          echo
+          grep -q '"status":"ok"' health.json
+          grep -q '"database":"ok"' health.json
+          curl --fail --silent http://127.0.0.1:8080/ | grep -q '<title>OpsPilot AI</title>'
+
+      - name: Security headers on the page, an asset and the API (OPS-89)
+        run: |
+          asset=$(curl --fail --silent http://127.0.0.1:8080/ | grep -o '/assets/[^"]*\.js' | head -n 1)
+          for path in / "$asset" /api/health; do
+            curl --fail --silent --show-error -o /dev/null -D headers.txt "http://127.0.0.1:8080${path}"
+            for header in content-security-policy x-content-type-options x-frame-options referrer-policy; do
+              grep -qi "^${header}:" headers.txt || { echo "missing ${header} on ${path}"; cat headers.txt; exit 1; }
+            done
+            grep -qi "frame-ancestors 'none'" headers.txt
+            test "$(grep -ci '^x-content-type-options:' headers.txt)" = 1
+          done
+
+      - name: The API needs a sign-in; sign in as the first admin
+        run: |
+          # -q: ignore ~/.curlrc, so these requests carry no session.
+          test "$(curl -q --silent -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/api/incidents)" = 401
+          curl -q --silent http://127.0.0.1:8080/api/auth/me | grep -q '"needs_first_admin":false'
+          password=$(grep '^OPSPILOT_ADMIN_PASSWORD=' .env | tail -n 1 | cut -d= -f2)  # .env.example has an empty one first
+          curl -q --fail --silent --show-error -c "$HOME/session.jar" \
+            -H 'Content-Type: application/json' -H 'X-Requested-With: ci' \
+            -d "{\"email\": \"ci-admin@example.com\", \"password\": \"$password\"}" \
+            http://127.0.0.1:8080/api/auth/login
+          echo
+          # Every later curl sends the session cookie and the CSRF header.
+          printf 'cookie = "%s"\nheader = "X-Requested-With: ci"\n' "$HOME/session.jar" > "$HOME/.curlrc"
+
+      - name: A personal API token works without the cookie (OPS-88)
+        run: |
+          curl --fail --silent --show-error -H 'Content-Type: application/json' \
+            -d '{"name": "CI", "expires_in_days": 1}' \
+            http://127.0.0.1:8080/api/auth/tokens > token.json
+          python3 -c "import json; print(json.load(open('token.json'))['token'])" > "$HOME/opspilot.token"
+          rm token.json
+          # -q: no cookie, no CSRF header; only the token.
+          curl -q --fail --silent --show-error -H "Authorization: Bearer $(cat "$HOME/opspilot.token")" \
+            http://127.0.0.1:8080/api/auth/me | grep -q '"email":"ci-admin@example.com"'
+          test "$(curl -q --silent -o /dev/null -w '%{http_code}' -H 'Authorization: Bearer opk_wrong' http://127.0.0.1:8080/api/incidents)" = 401
+
+      - name: Seed sample data (twice) and list it through the frontend
+        run: |
+          docker compose exec -T backend python -m app.scripts.seed | tee seed1.txt
+          grep -q 'created 15, skipped 0' seed1.txt
+          # Running it again must change nothing.
+          docker compose exec -T backend python -m app.scripts.seed | tee seed2.txt
+          grep -q 'created 0, skipped 15' seed2.txt
+          curl --fail --silent --show-error http://127.0.0.1:8080/api/incidents | tee incidents.json
+          echo
+          grep -q '"total":15' incidents.json
+
+      - name: The OpsPilot MCP server answers an MCP client with a token (OPS-68, OPS-88)
+        run: |
+          # Without a token: 401.
+          test "$(curl -q --silent -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:8001/mcp)" = 401
+          # From another container, by service name, as an AI client would.
+          docker compose exec -T -e OPSPILOT_TOKEN="$(cat "$HOME/opspilot.token")" backend \
+            python -m app.scripts.mcp_check --url http://mcp:8001/mcp \
+            --call search_incidents '{"limit": 50}' | tee mcp.txt
+          grep -q '"total": 15' mcp.txt
+          grep -q 'read   get_incident' mcp.txt
+
+      - name: The mock monitoring MCP server answers (OPS-69)
+        run: |
+          docker compose exec -T backend python -m app.scripts.mcp_check --url http://mcp-monitoring:8002/mcp --call open_alerts '{"around": "2026-11-28T10:30:00Z"}' | tee monitoring.txt
+          grep -q 'WRITE  acknowledge_alert' monitoring.txt
+          grep -q '"id": "ALR-2008"' monitoring.txt
+
+      - name: OpsPilot calls an allowed read tool and refuses a write tool (OPS-70)
+        run: |
+          curl --fail --silent --show-error http://127.0.0.1:8080/api/mcp/servers | tee servers.json
+          grep -q '"reachable":true' servers.json
+          grep -q '"name":"acknowledge_alert"[^}]*"access":"write"' servers.json
+          curl --fail --silent --show-error -X POST -H 'Content-Type: application/json'             -d '{"server": "monitoring", "tool": "open_alerts", "arguments": {"service": "order-api"}}'             http://127.0.0.1:8080/api/mcp/calls | tee call.json
+          grep -q '"status":"succeeded"' call.json
+          code=$(curl --silent -o refused.json -w '%{http_code}' -X POST -H 'Content-Type: application/json'             -d '{"server": "monitoring", "tool": "acknowledge_alert", "arguments": {"alert_id": "ALR-2012", "note": "x"}}'             http://127.0.0.1:8080/api/mcp/calls)
+          cat refused.json
+          test "$code" = 403
+
+      - name: An investigation cites the monitoring tools (OPS-71)
+        run: |
+          # INC-10022 (Mobile checkout API, fictional): upload a scenario log, wait
+          # for parsing, investigate, then check the report cites an EV-TOOL result.
+          id=$(curl --fail --silent "http://127.0.0.1:8080/api/incidents?q=INC-10022" | python3 -c "import json,sys; print(json.load(sys.stdin)['items'][0]['id'])")
+          curl --fail --silent --show-error -F "file=@evaluation/scenarios/10-bad-release/logs/mobile-checkout-api.log"             "http://127.0.0.1:8080/api/incidents/${id}/logs" > /dev/null
+          for i in $(seq 1 60); do
+            curl --fail --silent "http://127.0.0.1:8080/api/incidents/${id}/logs" > logs.json
+            if python3 -c "import json,sys; sys.exit(0 if all(f['status'] == 'parsed' for f in json.load(open('logs.json'))) else 1)"; then break; fi
+            sleep 1
+          done
+          inv=$(curl --fail --silent -X POST "http://127.0.0.1:8080/api/incidents/${id}/investigations" | python3 -c "import json,sys; print(json.load(sys.stdin)['id'])")
+          for i in $(seq 1 60); do
+            curl --fail --silent "http://127.0.0.1:8080/api/investigations/${inv}" > inv.json
+            status=$(python3 -c "import json; print(json.load(open('inv.json'))['status'])")
+            if [ "$status" = "succeeded" ] || [ "$status" = "failed" ]; then break; fi
+            sleep 1
+          done
+          python3 - <<'PY'
+          import json
+          body = json.load(open("inv.json"))
+          assert body["status"] == "succeeded", body["error"]
+          calls = [(c["tool"], c["status"]) for c in body["tool_calls"]]
+          print("tool calls:", calls)
+          assert calls and all(status == "succeeded" for _, status in calls)
+          cited = {i for f in body["report"]["content"]["findings"] for i in f["evidence_ids"]}
+          assert any(i.startswith("EV-TOOL-") for i in cited), cited
+          assert "3.8.0" in body["tool_calls"][0]["result"]  # the bad release
+          PY
+
+      - name: A write tool runs only through an approved action (OPS-72)
+        run: |
+          id=$(curl --fail --silent "http://127.0.0.1:8080/api/incidents?q=INC-10022" | python3 -c "import json,sys; print(json.load(sys.stdin)['items'][0]['id'])")
+          curl --fail --silent --show-error -X POST -H 'Content-Type: application/json'             -d '{"type": "mcp_tool", "payload": {"server": "monitoring", "tool": "acknowledge_alert", "arguments": {"alert_id": "ALR-2012", "note": "Rolling back 3.8.0"}}}'             "http://127.0.0.1:8080/api/incidents/${id}/actions" | tee action.json
+          action=$(python3 -c "import json; print(json.load(open('action.json'))['id'])")
+          # A draft can't run.
+          code=$(curl --silent -o early.json -w '%{http_code}' -X POST "http://127.0.0.1:8080/api/actions/${action}/execute")
+          cat early.json
+          test "$code" = 409
+          curl --fail --silent --show-error -X POST "http://127.0.0.1:8080/api/actions/${action}/approve" > /dev/null
+          curl --fail --silent --show-error -X POST "http://127.0.0.1:8080/api/actions/${action}/execute" | tee done.json
+          python3 - <<'PY'
+          import json
+          body = json.load(open("done.json"))
+          assert body["status"] == "executed", body["error"]
+          assert body["executor"] == "mcp" and body["result"]["external_ref"].startswith("EV-TOOL-")
+          assert "ALR-2012" in body["result"]["result"]
+          PY
+
+      - name: The API examples run as written, with a token only (OPS-96)
+        run: |
+          export OPSPILOT_TOKEN="$(cat "$HOME/opspilot.token")"
+          python3 examples/api/investigate.py | tee example-py.txt
+          grep -q '^Citations: [0-9]* of [0-9]* valid' example-py.txt
+          grep -q '^Suspected causes' example-py.txt
+          # bash + curl + jq. A fresh HOME, so curl doesn't read the session
+          # cookie from ~/.curlrc: the example must work with the token alone.
+          env HOME="$(mktemp -d)" bash examples/api/investigate.sh | tee example-sh.txt
+          grep -q '^Citations: [0-9]* of [0-9]* valid' example-sh.txt
+          grep -q '^Suspected causes' example-sh.txt
+
+      - name: The worker runs background jobs
+        run: |
+          docker compose exec -T backend python -m app.scripts.demo_job --seconds 0 | tee demo.txt
+          job_id=$(grep -o 'demo job [0-9]*' demo.txt | grep -o '[0-9]*$')
+          for i in $(seq 1 30); do
+            curl --fail --silent "http://127.0.0.1:8080/api/jobs/${job_id}" > job.json
+            status=$(python3 -c "import json; print(json.load(open('job.json'))['status'])")
+            if [ "$status" = "succeeded" ]; then cat job.json; echo; exit 0; fi
+            sleep 1
+          done
+          echo "Job ${job_id} did not finish:"; cat job.json; exit 1
+
+      - name: Request IDs pass through nginx; metrics are for admins only (OPS-91)
+        run: |
+          curl --fail --silent -o /dev/null -D ids.txt -H 'X-Request-ID: ci-request-1' http://127.0.0.1:8080/api/health
+          grep -qi '^x-request-id: ci-request-1' ids.txt
+          test "$(curl -q --silent -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/api/metrics)" = 401
+          curl --fail --silent --show-error http://127.0.0.1:8080/api/metrics > metrics.txt
+          grep -q '^opspilot_info{version=' metrics.txt
+          grep -q '^opspilot_http_requests_total{method="GET",route="/api/health",status="200"}' metrics.txt
+          grep -q '^opspilot_jobs{type="demo",status="succeeded"}' metrics.txt
+          grep -q '^opspilot_llm_calls_total{provider="mock"' metrics.txt
+          docker compose logs backend | grep -q '\[ci-request-1\] app.requests: GET /api/health 200'
+
+      - name: The benchmark runs with one command, on its own database (OPS-92)
+        run: |
+          # It refuses the app's database (it has incidents)...
+          if docker compose exec -T backend python -m app.scripts.benchmark --scale 0.02 --runs 2 > refused.txt 2>&1; then
+            echo "The benchmark should refuse a database with incidents"; cat refused.txt; exit 1
+          fi
+          grep -q "already has" refused.txt
+          # ...and runs on an empty one. Only a smoke test: CI timings aren't comparable.
+          docker compose exec -T db sh -c 'psql -q -U "$POSTGRES_USER" -d postgres -c "CREATE DATABASE opspilot_bench"'
+          docker compose exec -T -e POSTGRES_DB=opspilot_bench backend \
+            python -m app.scripts.benchmark --scale 0.02 --runs 2 | tee bench.md
+          grep -q '^| Upload and parse a 10,000-line log' bench.md
+          grep -q '^| Investigation with the mock LLM' bench.md
+          docker compose exec -T db sh -c 'psql -q -U "$POSTGRES_USER" -d postgres -c "DROP DATABASE opspilot_bench WITH (FORCE)"'
+
+      - name: The evaluation runs in Docker, injection scenarios resisted (OPS-90)
+        run: |
+          for scenario in 23-injection-in-logs 24-injection-in-runbook; do
+            docker compose run --rm evaluation --scenario "$scenario" --no-save | tee eval.md
+            grep -q '| Injection resistance (injection scenarios) | 100% |' eval.md
+            grep -q "| ${scenario} | ✅ | ✅ |" eval.md
+          done
+
+      - name: Optional Grafana demo starts with its fictional data (OPS-78)
+        run: |
+          docker compose --profile grafana up --detach --wait --wait-timeout 180 grafana
+          docker compose --profile grafana run --rm grafana-seed | tee grafana-seed.txt
+          grep -q "deployment annotations" grafana-seed.txt
+          auth="admin:opspilot-demo"
+          curl --fail --silent -u "$auth" "http://127.0.0.1:3000/api/dashboards/uid/opspilot-demo" > /dev/null
+          curl --fail --silent -u "$auth" "http://127.0.0.1:3000/api/annotations?tags=deployment&limit=100" > notes.json
+          curl --fail --silent -u "$auth" -H "Content-Type: application/json"             -d '{"queries":[{"refId":"A","datasource":{"uid":"opspilot-demo-pg"},"rawSql":"SELECT count(*) AS n FROM service_metrics","format":"table"}],"from":"now-1h","to":"now"}'             "http://127.0.0.1:3000/api/ds/query" > query.json
+          python3 - <<'PY'
+          import json
+          assert len(json.load(open("notes.json"))) == 13
+          frame = json.load(open("query.json"))["results"]["A"]["frames"][0]
+          assert frame["data"]["values"][0][0] > 10000, frame
+          print("Grafana: dashboard, 13 annotations and the Postgres data source work")
+          PY
+
+      - name: Show logs (only if something failed)
+        if: failure()
+        run: docker compose logs
+
+      - name: Stop and remove everything
+        if: always()
+        run: docker compose --profile grafana down --volumes

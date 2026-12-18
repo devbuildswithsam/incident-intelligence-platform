@@ -1,0 +1,30 @@
+# Ground truth for this evaluation scenario (OPS-90). Written by hand; fictional.
+# Format: docs/evaluation.md
+failure_type: cache_stampede
+root_cause: The cache warm-up wrote every catalog entry with the same one-hour TTL (no jitter), so they all
+  expired together and the misses overloaded the catalog database.
+acceptable_wordings:
+- All catalog cache entries expired at the same time and the database was flooded
+- A cache stampede after keys with identical TTLs expired
+match_terms:
+- - cache
+  - ttl
+- - expire
+  - expiry
+  - stampede
+  - miss
+  - jitter
+key_evidence:
+- file: catalog-api.log
+  contains: TTL=3600s (no jitter)
+  why: every key got the same expiry an hour before
+- file: catalog-api.log
+  contains: Cache miss storm
+  why: the keys expired together and all requests went to the database
+- file: catalog-db.log
+  contains: CPU 100%
+  why: the database was overloaded by the misses
+
+# Retrieval ground truth (OPS-45). Nothing relevant in the sample data.
+expected_documents: []
+expected_incidents: []

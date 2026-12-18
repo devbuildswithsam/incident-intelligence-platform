@@ -1,0 +1,27 @@
+# Ground truth for this evaluation scenario (OPS-90). Written by hand; fictional.
+# Format: docs/evaluation.md
+failure_type: lb_idle_timeout
+root_cause: The load balancer's idle timeout was lowered from 120s to 30s, shorter than a monthly report
+  export (about 40s), so exports end in 504.
+acceptable_wordings:
+- The load balancer now closes connections after 30 seconds, before the export is ready
+- CHG-5512 lowered the idle timeout below the export's duration
+match_terms:
+- - idle timeout
+  - idle_timeout
+  - idle-timeout
+  - 30s
+  - 30 seconds
+key_evidence:
+- file: edge-lb.log
+  contains: idle_timeout 120s -> 30s
+  why: the timeout was lowered shortly before
+- file: edge-lb.log
+  contains: upstream idle timeout after 30.0s
+  why: exports are cut at 30 seconds
+- file: report-api.log
+  contains: client connection was already closed
+  why: the export itself works but takes longer than 30 seconds
+
+expected_documents: []
+expected_incidents: []

@@ -1,0 +1,26 @@
+{
+  "company": "ABC Technologies (fictional)",
+  "notice": "All documents in this folder are fictional and synthetic. The personal data in them (emails, phone numbers, tokens, IP addresses) is fake and planted on purpose, so redaction can be tested.",
+  "documents": [
+    {
+      "file": "sop-payment-gateway-db-pool.md",
+      "title": "SOP-PAY-07: Payment gateway database connection pool exhaustion",
+      "category": "sop"
+    },
+    {
+      "file": "sop-tls-certificate-renewal.md",
+      "title": "SOP-NET-04: Renewing the internal API gateway's TLS certificate",
+      "category": "sop"
+    },
+    {
+      "file": "guide-pos-offline-mode.txt",
+      "title": "GD-POS-02: POS terminals in offline mode",
+      "category": "guide"
+    },
+    {
+      "file": "rca-INC-10006-loyalty-consumer-oom.pdf",
+      "title": "RCA INC-10006: Loyalty points not credited (consumer out of memory)",
+      "category": "rca"
+    }
+  ]
+}

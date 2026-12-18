@@ -1,0 +1,202 @@
+2026-12-02T06:00:00.920000+00:00 app-02 chronyd[30338]: chronyd: no reachable NTP sources (ntp.internal.example.net)
+2026-12-02T06:45:00.602712+00:00 app-02 systemd[31028]: Started Session 8602 of User deploy.
+2026-12-02T06:45:33.044232+00:00 app-02 sshd[30743]: Accepted publickey for ops from 198.51.100.34 port 48819 ssh2: ED25519 SHA256:LoV8S3tetshGq8Hol94KzqSbN8dMav3rSpp1zko-NSw
+2026-12-02T06:45:34.866363+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-02T06:45:39.132847+00:00 app-02 sshd[30743]: Accepted publickey for deploy from 203.0.113.208 port 54480 ssh2: ED25519 SHA256:NGN63Q0GYesGucZmaXV-NKxWMHjWt2l9ILHRYyma2k8
+2026-12-02T06:45:44.045430+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-02T06:45:58.294389+00:00 app-02 sshd[30743]: Accepted publickey for ops from 198.51.100.37 port 58905 ssh2: ED25519 SHA256:MWg1MlkS-vGz_OpEnb3SoH-ckkeomZ6B6Yenx0-jSLo
+2026-12-02T06:46:22.357114+00:00 app-02 alert-relay[22762]: Page sent to on-call li.verma@abc-tech.example via SMS +1-555-0157
+2026-12-02T06:46:51.421786+00:00 app-02 chronyd[30338]: Selected source 10.26.175.252
+2026-12-02T06:47:35.840313+00:00 app-02 sshd[30743]: Accepted publickey for ops from 203.0.113.2 port 57641 ssh2: ED25519 SHA256:oc5FmjH9uD3PfZrTH5QXS0fve1rBl3p09s5RxBZU34c
+2026-12-02T06:47:42.945233+00:00 app-02 sshd[30743]: Accepted publickey for deploy from 203.0.113.4 port 42368 ssh2: ED25519 SHA256:O3RUfwferwNZ8SpOdR7h54m7wTp6292BgaUddJl3sCA
+2026-12-02T06:47:44.936611+00:00 app-02 alert-relay[22762]: Page sent to on-call neha.iyer@abc-tech.example via SMS +1-555-0169
+2026-12-02T06:48:12.869635+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-02T06:50:19.463237+00:00 app-02 alert-relay[22762]: Page sent to on-call priya.novak@abc-tech.example via SMS +1-555-0161
+2026-12-02T06:50:24.056073+00:00 app-02 alert-relay[22762]: Page sent to on-call tomas.verma@abc-tech.example via SMS +1-555-0190
+2026-12-02T06:51:10.274587+00:00 app-02 alert-relay[22762]: Page sent to on-call kabir.novak@abc-tech.example via SMS +1-555-0135
+2026-12-02T06:51:27.085309+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-02T06:52:04.377653+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-02T06:52:31.523133+00:00 app-02 alert-relay[22762]: Page sent to on-call daniel.iyer@abc-tech.example via SMS +1-555-0162
+2026-12-02T06:52:46.508332+00:00 app-02 sshd[30743]: Accepted publickey for ops from 203.0.113.199 port 35234 ssh2: ED25519 SHA256:RRPEmOydRi2FA6W-5u80xmFy4d4f_lSJMjgU_1ybh8M
+2026-12-02T06:53:00.131992+00:00 app-02 sudo[26077]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-12-02T06:53:17.741709+00:00 app-02 sshd[30743]: Accepted publickey for ops from 203.0.113.1 port 50174 ssh2: ED25519 SHA256:ByVTk5ytefj9RLo7xmoIdCRisWSSSac5FfxYKIR9Zwo
+2026-12-02T06:53:32.650672+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-02T06:54:22.572858+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-02T06:54:59.041122+00:00 app-02 systemd[31028]: Started Session 5116 of User deploy.
+2026-12-02T06:55:10.395707+00:00 app-02 CRON[21449]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_dc03cff30a7807bc4f80310f)
+2026-12-02T06:55:36.718439+00:00 app-02 CRON[21449]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_ab8dea0105eaadc07f303e78)
+2026-12-02T06:55:49.264272+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-02T06:56:18.612598+00:00 app-02 sshd[30743]: Accepted publickey for ops from 198.51.100.135 port 40931 ssh2: ED25519 SHA256:tB7W9M3f6Z0Z8OFY0GP4LCOYozdiG_vFAbu4QlqolZw
+2026-12-02T06:57:53.703777+00:00 app-02 chronyd[30338]: Selected source 10.19.213.46
+2026-12-02T06:57:57.654097+00:00 app-02 CRON[21449]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_56eafcaa8fe2d9ec07e0b22a)
+2026-12-02T06:58:14.004004+00:00 app-02 alert-relay[22762]: Page sent to on-call kabir.mehta@abc-tech.example via SMS +1-555-0107
+2026-12-02T06:58:36.159152+00:00 app-02 systemd[31028]: Started Session 7595 of User deploy.
+2026-12-02T07:00:26.498789+00:00 app-02 sshd[30743]: Accepted publickey for ops from 198.51.100.191 port 55363 ssh2: ED25519 SHA256:Dg941Z39DOSAM3Et56eUATZcd4lFdFbpwiigIAcI4Hs
+2026-12-02T07:00:26.886161+00:00 app-02 CRON[21449]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_7120c0323db796e81a009a6a)
+2026-12-02T07:00:59.783319+00:00 app-02 sudo[26077]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-12-02T07:02:00.532676+00:00 app-02 sshd[30743]: Accepted publickey for deploy from 203.0.113.202 port 42254 ssh2: ED25519 SHA256:N1EvMeJowVcYuNsPk5yKp4vDcJHuwL198k59i_gfnqs
+2026-12-02T07:02:25.656559+00:00 app-02 sshd[30743]: Accepted publickey for ops from 203.0.113.203 port 50863 ssh2: ED25519 SHA256:YFYET3TKwfS39YqE91af36Bpi53rLLI0lih1lR-LX2E
+2026-12-02T07:02:30.604957+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-02T07:02:56.255924+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-02T07:03:08.142341+00:00 app-02 sudo[26077]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-12-02T07:03:45.290938+00:00 app-02 kernel[2791]: [UFW BLOCK] IN=eth0 SRC=203.0.113.113 DST=10.4.241.190 PROTO=TCP DPT=22
+2026-12-02T07:04:11.788161+00:00 app-02 alert-relay[22762]: Page sent to on-call tomas.singh@abc-tech.example via SMS +1-555-0109
+2026-12-02T07:04:29.283707+00:00 app-02 CRON[21449]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_3ed183f3f9c7f8ed08ba746b)
+2026-12-02T07:04:41.974842+00:00 app-02 CRON[21449]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_d5134d72e8b1f34befffb601)
+2026-12-02T07:04:46.172012+00:00 app-02 systemd[31028]: Started Session 9674 of User deploy.
+2026-12-02T07:04:57.871751+00:00 app-02 systemd[31028]: Started Session 3677 of User deploy.
+2026-12-02T07:07:04.938415+00:00 app-02 CRON[21449]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_909c3bbde88ef1d98616372c)
+2026-12-02T07:07:16.944984+00:00 app-02 sshd[30743]: Accepted publickey for ops from 203.0.113.35 port 37295 ssh2: ED25519 SHA256:eurC-bDq0EggKYjkSjAolwJSLzi_2O_SpsowTcp714U
+2026-12-02T07:07:42.835568+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-02T07:08:57.628420+00:00 app-02 chronyd[30338]: Selected source 10.7.190.27
+2026-12-02T07:09:41.510726+00:00 app-02 systemd[31028]: Started Session 8722 of User deploy.
+2026-12-02T07:09:48.616336+00:00 app-02 sshd[30743]: Accepted publickey for deploy from 198.51.100.52 port 42676 ssh2: ED25519 SHA256:GOR09DCmpbO2Gth60t4V9-iT3LjUdO6NMhpdU4wVPHs
+2026-12-02T07:10:26.139128+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-02T07:10:54.348713+00:00 app-02 alert-relay[22762]: Page sent to on-call sara.patel@abc-tech.example via SMS +1-555-0114
+2026-12-02T07:11:06.926321+00:00 app-02 CRON[21449]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_bedcd6801946177446f97600)
+2026-12-02T07:11:30.163369+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-02T07:11:33.995740+00:00 app-02 alert-relay[22762]: Page sent to on-call rohan.chen@abc-tech.example via SMS +1-555-0153
+2026-12-02T07:11:47.511704+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-02T07:12:25.209219+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-02T07:12:42.561721+00:00 app-02 CRON[21449]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_1e5cdfa9a7e5b6f315c2671a)
+2026-12-02T07:13:06.498709+00:00 app-02 CRON[21449]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_654ce3555560d23830749c32)
+2026-12-02T07:13:23.758880+00:00 app-02 kernel[2791]: [UFW BLOCK] IN=eth0 SRC=203.0.113.102 DST=10.36.73.124 PROTO=TCP DPT=22
+2026-12-02T07:13:38.561545+00:00 app-02 systemd[31028]: Started Session 3312 of User deploy.
+2026-12-02T07:13:56.985666+00:00 app-02 CRON[21449]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_8ea9fb0384bd6b08b72887f6)
+2026-12-02T07:14:25.251419+00:00 app-02 kernel[2791]: [UFW BLOCK] IN=eth0 SRC=203.0.113.131 DST=10.4.96.168 PROTO=TCP DPT=22
+2026-12-02T07:14:25.425727+00:00 app-02 kernel[2791]: [UFW BLOCK] IN=eth0 SRC=203.0.113.2 DST=10.17.45.3 PROTO=TCP DPT=22
+2026-12-02T07:15:01.153855+00:00 app-02 sshd[30743]: Accepted publickey for ops from 203.0.113.46 port 41334 ssh2: ED25519 SHA256:zRdrhhYf0qcYZs_Takev0lgFbv_RWKkXb3GzH0wtK2U
+2026-12-02T07:15:06.731018+00:00 app-02 sudo[26077]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-12-02T07:15:07.900454+00:00 app-02 systemd[31028]: Started Session 9481 of User deploy.
+2026-12-02T07:15:18.319211+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-02T07:15:26.181496+00:00 app-02 sudo[26077]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-12-02T07:15:32.483599+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-02T07:16:02.593635+00:00 app-02 sshd[30743]: Accepted publickey for deploy from 198.51.100.152 port 61869 ssh2: ED25519 SHA256:qaR_oEWYZ7FzuBVu42figzRoZe4hnrz5QFvDyRZbdtk
+2026-12-02T07:16:23.045288+00:00 app-02 chronyd[30338]: Selected source 10.10.39.226
+2026-12-02T07:16:44.550980+00:00 app-02 sshd[30743]: Accepted publickey for ops from 198.51.100.59 port 58529 ssh2: ED25519 SHA256:CKjL87YSOMjk-P1Ayuli645PfEibLiFlEr8q2quVSyk
+2026-12-02T07:16:52.256941+00:00 app-02 kernel[2791]: [UFW BLOCK] IN=eth0 SRC=203.0.113.246 DST=10.15.23.196 PROTO=TCP DPT=22
+2026-12-02T07:17:28.769964+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-02T07:17:33.916306+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-02T07:18:29.777758+00:00 app-02 systemd[31028]: Started Session 9936 of User deploy.
+2026-12-02T07:18:46.526022+00:00 app-02 kernel[2791]: [UFW BLOCK] IN=eth0 SRC=198.51.100.143 DST=10.18.43.232 PROTO=TCP DPT=22
+2026-12-02T07:19:16.861254+00:00 app-02 chronyd[30338]: Selected source 10.13.240.148
+2026-12-02T07:20:08.702994+00:00 app-02 sshd[30743]: Accepted publickey for ops from 198.51.100.123 port 53186 ssh2: ED25519 SHA256:tN-HgB_zPvKWBgvHlJV0tmgG_k1WfX2Stbtyr4sT2A8
+2026-12-02T07:20:37.398767+00:00 app-02 kernel[2791]: [UFW BLOCK] IN=eth0 SRC=203.0.113.44 DST=10.5.36.30 PROTO=TCP DPT=22
+2026-12-02T07:20:40.403887+00:00 app-02 CRON[21449]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_2ef28333694b714526994276)
+2026-12-02T07:21:19.834266+00:00 app-02 CRON[21449]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_df9504bb305ada4e5c27b246)
+2026-12-02T07:21:23.528504+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-02T07:21:23.602886+00:00 app-02 sshd[30743]: Accepted publickey for ops from 198.51.100.24 port 48009 ssh2: ED25519 SHA256:j8Sexhszl3m09m9bTjwajIudWFGU0CYwu6jXAUSPZ8Q
+2026-12-02T07:21:29.247127+00:00 app-02 systemd[31028]: Started Session 6360 of User deploy.
+2026-12-02T07:21:46.948573+00:00 app-02 alert-relay[22762]: Page sent to on-call kabir.verma@abc-tech.example via SMS +1-555-0175
+2026-12-02T07:21:51.326204+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-02T07:23:10.171565+00:00 app-02 sshd[30743]: Accepted publickey for deploy from 198.51.100.153 port 60939 ssh2: ED25519 SHA256:QumSajrxiKwNzTz4r6l_ccV7x57iN64Sslt038fxkSE
+2026-12-02T07:23:15.107105+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-02T07:23:15.355137+00:00 app-02 sshd[30743]: Accepted publickey for ops from 198.51.100.56 port 57707 ssh2: ED25519 SHA256:TkC5NCjYXy0rogYkbvmp9vRNdRRaewRdzdZJReomuZQ
+2026-12-02T07:24:10.515520+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-02T07:24:29.646872+00:00 app-02 sudo[26077]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-12-02T07:24:57.404055+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-02T07:25:00.696000+00:00 app-02 chronyd[30338]: chronyd: system clock offset +312.4s, not synchronised
+2026-12-02T07:26:27.159774+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-02T07:26:50.011993+00:00 app-02 systemd[31028]: Started Session 5715 of User deploy.
+2026-12-02T07:27:46.166275+00:00 app-02 systemd[31028]: Started Session 9338 of User deploy.
+2026-12-02T07:29:14.849400+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-02T07:29:14.892529+00:00 app-02 sudo[26077]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-12-02T07:29:59.703548+00:00 app-02 systemd[31028]: Started Session 3856 of User deploy.
+2026-12-02T07:30:10.798542+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-02T07:30:59.000955+00:00 app-02 sshd[30743]: Accepted publickey for deploy from 198.51.100.60 port 48113 ssh2: ED25519 SHA256:xOUgXP7BwCPHZvlRSwmwCOxNTzB41EhHwWoEnUP5Dr0
+2026-12-02T07:31:05.067221+00:00 app-02 CRON[21449]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_d918a227f72345d22c23ca4b)
+2026-12-02T07:31:40.117049+00:00 app-02 systemd[31028]: Started Session 3575 of User deploy.
+2026-12-02T07:32:18.324938+00:00 app-02 chronyd[30338]: Selected source 10.8.255.140
+2026-12-02T07:32:49.308333+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-02T07:33:04.555021+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-02T07:33:20.078511+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-02T07:33:32.795898+00:00 app-02 sudo[26077]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-12-02T07:35:15.660616+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-02T07:35:39.184419+00:00 app-02 sudo[26077]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-12-02T07:35:51.144659+00:00 app-02 sshd[30743]: Accepted publickey for ops from 203.0.113.195 port 63329 ssh2: ED25519 SHA256:9IkK5apEnLXbsKYNKD5R_CHjNM0fnmuxCFB7cp0AGL0
+2026-12-02T07:35:53.715275+00:00 app-02 alert-relay[22762]: Page sent to on-call rohan.sharma@abc-tech.example via SMS +1-555-0106
+2026-12-02T07:36:17.976683+00:00 app-02 sshd[30743]: Accepted publickey for deploy from 198.51.100.163 port 36988 ssh2: ED25519 SHA256:qS7qT25dqyyWUiaboGbws9FSCvWRyNs9Pxxv2-n5L_4
+2026-12-02T07:36:22.134958+00:00 app-02 kernel[2791]: [UFW BLOCK] IN=eth0 SRC=198.51.100.53 DST=10.24.114.213 PROTO=TCP DPT=22
+2026-12-02T07:36:34.568883+00:00 app-02 systemd[31028]: Started Session 7894 of User deploy.
+2026-12-02T07:37:12.715882+00:00 app-02 systemd[31028]: Started Session 8325 of User deploy.
+2026-12-02T07:37:17.045146+00:00 app-02 systemd[31028]: Started Session 6110 of User deploy.
+2026-12-02T07:37:21.553483+00:00 app-02 CRON[21449]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_7df9386416602556082cc7de)
+2026-12-02T07:38:21.235417+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-02T07:38:47.546029+00:00 app-02 systemd[31028]: Started Session 1111 of User deploy.
+2026-12-02T07:39:04.266000+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-02T07:39:22.226370+00:00 app-02 CRON[21449]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_d373e8386570ef160d6f1d56)
+2026-12-02T07:39:59.637023+00:00 app-02 sshd[30743]: Accepted publickey for deploy from 198.51.100.254 port 42213 ssh2: ED25519 SHA256:A9VP0g57rLLibAd6GWVb1D9j1yuskNjyYHbvt2SYpCE
+2026-12-02T07:40:44.681810+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-02T07:40:56.977003+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-02T07:42:29.556368+00:00 app-02 alert-relay[22762]: Page sent to on-call meera.gupta@abc-tech.example via SMS +1-555-0128
+2026-12-02T07:43:00.872330+00:00 app-02 sshd[30743]: Accepted publickey for deploy from 198.51.100.50 port 63202 ssh2: ED25519 SHA256:JjamRJDoRHEFZdW37oLiCTXmYo4nBOb3-4ZnY4nEmHM
+2026-12-02T07:43:30.226942+00:00 app-02 alert-relay[22762]: Page sent to on-call ananya.singh@abc-tech.example via SMS +1-555-0142
+2026-12-02T07:43:40.397525+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-02T07:43:41.613591+00:00 app-02 kernel[2791]: [UFW BLOCK] IN=eth0 SRC=198.51.100.6 DST=10.29.187.11 PROTO=TCP DPT=22
+2026-12-02T07:44:14.240769+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-02T07:44:33.488721+00:00 app-02 alert-relay[22762]: Page sent to on-call meera.iyer@abc-tech.example via SMS +1-555-0188
+2026-12-02T07:44:45.362834+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-02T07:45:02.054216+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-02T07:45:25.293130+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-02T07:45:33.579041+00:00 app-02 sshd[30743]: Accepted publickey for deploy from 198.51.100.103 port 59329 ssh2: ED25519 SHA256:KpoAMRoxFlKeU-T1tTPIJT78LEq2QOkSnmHaKjOmlDo
+2026-12-02T07:45:51.337294+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-02T07:45:58.124347+00:00 app-02 alert-relay[22762]: Page sent to on-call arjun.rao@abc-tech.example via SMS +1-555-0148
+2026-12-02T07:46:02.347965+00:00 app-02 sudo[26077]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-12-02T07:47:22.663456+00:00 app-02 alert-relay[22762]: Page sent to on-call daniel.khan@abc-tech.example via SMS +1-555-0199
+2026-12-02T07:47:34.734129+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-02T07:48:33.628768+00:00 app-02 kernel[2791]: [UFW BLOCK] IN=eth0 SRC=203.0.113.15 DST=10.2.241.126 PROTO=TCP DPT=22
+2026-12-02T07:48:47.083825+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-02T07:49:29.785201+00:00 app-02 alert-relay[22762]: Page sent to on-call arjun.gupta@abc-tech.example via SMS +1-555-0150
+2026-12-02T07:49:30.694429+00:00 app-02 systemd[31028]: Started Session 3977 of User deploy.
+2026-12-02T07:49:49.928067+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-02T07:50:24.552402+00:00 app-02 systemd[31028]: Started Session 2669 of User deploy.
+2026-12-02T07:50:40.406990+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-02T07:50:46.773964+00:00 app-02 chronyd[30338]: Selected source 10.37.19.169
+2026-12-02T07:51:57.052848+00:00 app-02 alert-relay[22762]: Page sent to on-call li.rao@abc-tech.example via SMS +1-555-0143
+2026-12-02T07:51:58.769013+00:00 app-02 kernel[2791]: [UFW BLOCK] IN=eth0 SRC=198.51.100.150 DST=10.27.128.202 PROTO=TCP DPT=22
+2026-12-02T07:52:54.367155+00:00 app-02 sshd[30743]: Accepted publickey for ops from 203.0.113.189 port 59420 ssh2: ED25519 SHA256:l-Dsnx8WtfjP7FeOG8nIkpa0C2iwtHZvCTBxnSxPiQ8
+2026-12-02T07:53:12.585320+00:00 app-02 systemd[31028]: Started Session 7144 of User deploy.
+2026-12-02T07:53:29.699063+00:00 app-02 CRON[21449]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_5700ae69a3c7ff41e8fabf15)
+2026-12-02T07:54:02.258232+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-02T07:54:13.957846+00:00 app-02 kernel[2791]: [UFW BLOCK] IN=eth0 SRC=198.51.100.179 DST=10.38.31.239 PROTO=TCP DPT=22
+2026-12-02T07:54:38.055417+00:00 app-02 sshd[30743]: Accepted publickey for deploy from 198.51.100.191 port 46353 ssh2: ED25519 SHA256:kABFxG2F8giLT3x8yn7yF-axt0K27njd2OfIkQMg4nM
+2026-12-02T07:54:51.015692+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-02T07:56:17.975766+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-02T07:57:43.955977+00:00 app-02 systemd[31028]: Started Session 2270 of User deploy.
+2026-12-02T07:57:55.365405+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-02T07:58:18.707976+00:00 app-02 CRON[21449]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_82df78802ccac668689e6808)
+2026-12-02T07:58:51.775275+00:00 app-02 chronyd[30338]: Selected source 10.9.241.61
+2026-12-02T07:59:17.472732+00:00 app-02 chronyd[30338]: Selected source 10.26.116.153
+2026-12-02T07:59:37.049879+00:00 app-02 CRON[21449]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_30693ead1edc3329ad41946c)
+2026-12-02T07:59:44.651899+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-02T08:00:07.756024+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-02T08:00:31.367244+00:00 app-02 sudo[26077]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-12-02T08:00:38.285444+00:00 app-02 alert-relay[22762]: Page sent to on-call fatima.rao@abc-tech.example via SMS +1-555-0143
+2026-12-02T08:00:41.449524+00:00 app-02 alert-relay[22762]: Page sent to on-call tomas.khan@abc-tech.example via SMS +1-555-0165
+2026-12-02T08:00:42.451582+00:00 app-02 sshd[30743]: Accepted publickey for deploy from 198.51.100.6 port 34674 ssh2: ED25519 SHA256:TgjTBgdZ8pexZMLdWrURfWCxw95zQ7vdjOHXWu-sWVE
+2026-12-02T08:00:49.209065+00:00 app-02 alert-relay[22762]: Page sent to on-call daniel.das@abc-tech.example via SMS +1-555-0102
+2026-12-02T08:00:57.472860+00:00 app-02 sshd[30743]: Accepted publickey for ops from 203.0.113.133 port 51467 ssh2: ED25519 SHA256:vdpVj_WvElIShWrDDqW7LUxb_R9WHDLZQ2eEe5t-G8c
+2026-12-02T08:01:21.824051+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-02T08:02:14.663387+00:00 app-02 sudo[26077]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-12-02T08:02:16.956973+00:00 app-02 systemd[31028]: Started Session 8718 of User deploy.
+2026-12-02T08:03:05.894197+00:00 app-02 sudo[26077]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-12-02T08:03:52.338926+00:00 app-02 CRON[21449]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_267deca5a4fa0860581b28dc)
+2026-12-02T08:05:56.963877+00:00 app-02 CRON[21449]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_3b0b9ec6059b175ca4cf13dd)
+2026-12-02T08:05:59.020193+00:00 app-02 CRON[21449]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_bee54d0ff19e9c4342222b62)
+2026-12-02T08:05:59.566331+00:00 app-02 kernel[2791]: [UFW BLOCK] IN=eth0 SRC=198.51.100.173 DST=10.18.13.37 PROTO=TCP DPT=22
+2026-12-02T08:07:37.643739+00:00 app-02 sshd[30743]: Accepted publickey for ops from 203.0.113.36 port 30944 ssh2: ED25519 SHA256:RwADlC0fk_XgHfpcGHcl-cTonmckmQkhwZR6W6B1Gb0
+2026-12-02T08:07:43.928433+00:00 app-02 systemd[31028]: Started Session 7423 of User deploy.
+2026-12-02T08:08:08.458419+00:00 app-02 systemd[31028]: Started Session 6100 of User deploy.
+2026-12-02T08:08:39.590383+00:00 app-02 systemd[31028]: Started Session 2228 of User deploy.
+2026-12-02T08:08:51.309011+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-02T08:09:33.749564+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-02T08:09:45.602990+00:00 app-02 systemd[31028]: Started Session 6414 of User deploy.
+2026-12-02T08:11:21.875805+00:00 app-02 alert-relay[22762]: Page sent to on-call sara.singh@abc-tech.example via SMS +1-555-0165
+2026-12-02T08:12:06.702485+00:00 app-02 sshd[30743]: Accepted publickey for deploy from 198.51.100.44 port 59488 ssh2: ED25519 SHA256:h3V_6ypUQEcPDqh0Cj3eO7eVAY6ccJzitJGoNbknLI4
+2026-12-02T08:13:04.523656+00:00 app-02 systemd[31028]: Started Session 3806 of User deploy.
+2026-12-02T08:13:17.302969+00:00 app-02 kernel[2791]: [UFW BLOCK] IN=eth0 SRC=203.0.113.4 DST=10.2.79.188 PROTO=TCP DPT=22
+2026-12-02T08:13:36.017944+00:00 app-02 sshd[30743]: Accepted publickey for ops from 203.0.113.52 port 36435 ssh2: ED25519 SHA256:xiyJXEdRucM3ekyHmjo1cv5d6xgh32gXhl8b6UQORzI
+2026-12-02T08:13:51.989604+00:00 app-02 sshd[30743]: Accepted publickey for deploy from 203.0.113.100 port 53244 ssh2: ED25519 SHA256:BHedEKs8SyaggFXnFHCnJcISW71H5LIMOzfp5xoZ4cs
+2026-12-02T08:13:52.418588+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-02T08:13:53.569875+00:00 app-02 systemd[31028]: Started Session 6656 of User deploy.
+2026-12-02T08:13:54.601255+00:00 app-02 CRON[21449]: (root) CMD (/usr/lib/sysstat/sa1 1 1)

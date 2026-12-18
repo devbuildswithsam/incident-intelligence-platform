@@ -1,0 +1,12 @@
+{
+  "external_ref": "INC-90022",
+  "title": "Nightly settlement file incomplete",
+  "description": "The settlement file sent to the bank is missing merchants and the job reports deadlocks.",
+  "priority": "P2",
+  "status": "In Progress",
+  "category": "application",
+  "affected_system": "Settlement export job",
+  "environment": "production",
+  "started_at": "2026-12-04T02:00:00Z",
+  "detected_at": "2026-12-04T02:30:00Z"
+}

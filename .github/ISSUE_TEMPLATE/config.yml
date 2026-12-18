@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/devbuildswithsam/opspilot-ai/security/advisories/new
+    about: Please report security problems privately, not as an issue. See SECURITY.md.
+  - name: Read the documentation
+    url: https://github.com/devbuildswithsam/opspilot-ai#documentation
+    about: The quick start, troubleshooting, architecture and API reference.

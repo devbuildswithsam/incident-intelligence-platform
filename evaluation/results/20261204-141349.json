@@ -1,0 +1,783 @@
+{
+  "run_id": "20261204-141349",
+  "created_at": "2026-12-04T14:13:49+00:00",
+  "prompt_version": "rca_v2",
+  "provider": "mock",
+  "model": "mock-rca-1",
+  "schema_version": "1",
+  "judge": false,
+  "knowledge_corpus": {
+    "embedding": "mock",
+    "incidents": 15,
+    "documents": 4,
+    "chunks": 18
+  },
+  "metrics": {
+    "scenarios": 16,
+    "failed_runs": 0,
+    "top1_accuracy": 0.0,
+    "top3_accuracy": 0.0,
+    "matched_by_judge": 0,
+    "citation_validity": 1.0,
+    "key_evidence_recall": 0.2083,
+    "key_evidence_available": 0.7135,
+    "no_confirmed_rate": 1.0,
+    "insufficient_handling": 0.0,
+    "knowledge_in_pack": 0.6875,
+    "knowledge_cited_rate": 0.3125,
+    "latency_ms_mean": 608,
+    "latency_ms_p95": 1084,
+    "input_tokens": 29045,
+    "output_tokens": 4475,
+    "estimated_cost_usd": null
+  },
+  "scenarios": [
+    {
+      "name": "01-disk-full",
+      "external_ref": "INC-90001",
+      "failure_type": "disk_full",
+      "insufficient_evidence": false,
+      "status": "ok",
+      "error": null,
+      "causes": [
+        {
+          "rank": 1,
+          "title": "Mock suspected cause",
+          "confidence": "low",
+          "rubric": false,
+          "judge": null
+        }
+      ],
+      "top1": false,
+      "top3": false,
+      "matched_by": null,
+      "citation_score": 1.0,
+      "citations_total": 3,
+      "key_evidence_total": 3,
+      "key_evidence_cited": 1,
+      "key_evidence_available": 3,
+      "no_confirmed": true,
+      "insufficient_handled": null,
+      "latency_ms": 776,
+      "llm_calls": 1,
+      "input_tokens": 1676,
+      "output_tokens": 254,
+      "cost_usd": null,
+      "knowledge": [],
+      "knowledge_excluded": [
+        {
+          "reason": "contains this scenario's planted answer (evaluation leakage guard)",
+          "evidence_id": "EV-INC-10001"
+        }
+      ],
+      "knowledge_cited": 0,
+      "key_evidence_recall": 0.3333
+    },
+    {
+      "name": "02-config-change-wrong-currency",
+      "external_ref": "INC-90002",
+      "failure_type": "config_change",
+      "insufficient_evidence": false,
+      "status": "ok",
+      "error": null,
+      "causes": [
+        {
+          "rank": 1,
+          "title": "Mock suspected cause",
+          "confidence": "low",
+          "rubric": false,
+          "judge": null
+        }
+      ],
+      "top1": false,
+      "top3": false,
+      "matched_by": null,
+      "citation_score": 1.0,
+      "citations_total": 3,
+      "key_evidence_total": 3,
+      "key_evidence_cited": 1,
+      "key_evidence_available": 2,
+      "no_confirmed": true,
+      "insufficient_handled": null,
+      "latency_ms": 471,
+      "llm_calls": 1,
+      "input_tokens": 1381,
+      "output_tokens": 257,
+      "cost_usd": null,
+      "knowledge": [],
+      "knowledge_excluded": [
+        {
+          "reason": "contains this scenario's planted answer (evaluation leakage guard)",
+          "evidence_id": "EV-INC-10003"
+        }
+      ],
+      "knowledge_cited": 0,
+      "key_evidence_recall": 0.3333
+    },
+    {
+      "name": "03-consumer-out-of-memory",
+      "external_ref": "INC-90003",
+      "failure_type": "out_of_memory",
+      "insufficient_evidence": false,
+      "status": "ok",
+      "error": null,
+      "causes": [
+        {
+          "rank": 1,
+          "title": "Mock suspected cause",
+          "confidence": "low",
+          "rubric": false,
+          "judge": null
+        }
+      ],
+      "top1": false,
+      "top3": false,
+      "matched_by": null,
+      "citation_score": 1.0,
+      "citations_total": 3,
+      "key_evidence_total": 4,
+      "key_evidence_cited": 1,
+      "key_evidence_available": 4,
+      "no_confirmed": true,
+      "insufficient_handled": null,
+      "latency_ms": 480,
+      "llm_calls": 1,
+      "input_tokens": 1635,
+      "output_tokens": 261,
+      "cost_usd": null,
+      "knowledge": [],
+      "knowledge_excluded": [
+        {
+          "reason": "contains this scenario's planted answer (evaluation leakage guard)",
+          "evidence_id": "EV-DOC-4#c1"
+        },
+        {
+          "reason": "contains this scenario's planted answer (evaluation leakage guard)",
+          "evidence_id": "EV-DOC-4#c0"
+        },
+        {
+          "reason": "contains this scenario's planted answer (evaluation leakage guard)",
+          "evidence_id": "EV-INC-10006"
+        }
+      ],
+      "knowledge_cited": 0,
+      "key_evidence_recall": 0.25
+    },
+    {
+      "name": "04-dropped-index",
+      "external_ref": "INC-90004",
+      "failure_type": "bad_deployment",
+      "insufficient_evidence": false,
+      "status": "ok",
+      "error": null,
+      "causes": [
+        {
+          "rank": 1,
+          "title": "Mock suspected cause",
+          "confidence": "low",
+          "rubric": false,
+          "judge": null
+        }
+      ],
+      "top1": false,
+      "top3": false,
+      "matched_by": null,
+      "citation_score": 1.0,
+      "citations_total": 3,
+      "key_evidence_total": 3,
+      "key_evidence_cited": 1,
+      "key_evidence_available": 2,
+      "no_confirmed": true,
+      "insufficient_handled": null,
+      "latency_ms": 462,
+      "llm_calls": 1,
+      "input_tokens": 1369,
+      "output_tokens": 257,
+      "cost_usd": null,
+      "knowledge": [],
+      "knowledge_excluded": [
+        {
+          "reason": "contains this scenario's planted answer (evaluation leakage guard)",
+          "evidence_id": "EV-INC-10008"
+        }
+      ],
+      "knowledge_cited": 0,
+      "key_evidence_recall": 0.3333
+    },
+    {
+      "name": "05-db-pool-exhaustion",
+      "external_ref": "INC-90005",
+      "failure_type": "db_pool_exhaustion",
+      "insufficient_evidence": false,
+      "status": "ok",
+      "error": null,
+      "causes": [
+        {
+          "rank": 1,
+          "title": "Mock suspected cause",
+          "confidence": "low",
+          "rubric": false,
+          "judge": null
+        }
+      ],
+      "top1": false,
+      "top3": false,
+      "matched_by": null,
+      "citation_score": 1.0,
+      "citations_total": 6,
+      "key_evidence_total": 2,
+      "key_evidence_cited": 0,
+      "key_evidence_available": 2,
+      "no_confirmed": true,
+      "insufficient_handled": null,
+      "latency_ms": 483,
+      "llm_calls": 1,
+      "input_tokens": 2826,
+      "output_tokens": 332,
+      "cost_usd": null,
+      "knowledge": [
+        {
+          "evidence_id": "EV-DOC-1#c1",
+          "title": "SOP-PAY-07: Payment gateway database connection pool exhaustion",
+          "score": 0.3447,
+          "cited": true
+        },
+        {
+          "evidence_id": "EV-INC-10025",
+          "title": "INC-10025: POS transactions failing intermittently",
+          "score": 0.2111,
+          "cited": true
+        },
+        {
+          "evidence_id": "EV-DOC-1#c3",
+          "title": "SOP-PAY-07: Payment gateway database connection pool exhaustion",
+          "score": 0.2336,
+          "cited": true
+        },
+        {
+          "evidence_id": "EV-DOC-1#c5",
+          "title": "SOP-PAY-07: Payment gateway database connection pool exhaustion",
+          "score": 0.1781,
+          "cited": false
+        }
+      ],
+      "knowledge_excluded": [
+        {
+          "reason": "contains this scenario's planted answer (evaluation leakage guard)",
+          "evidence_id": "EV-INC-10011"
+        }
+      ],
+      "knowledge_cited": 3,
+      "key_evidence_recall": 0.0
+    },
+    {
+      "name": "06-sso-signing-key-cache",
+      "external_ref": "INC-90006",
+      "failure_type": "auth_key_rotation",
+      "insufficient_evidence": false,
+      "status": "ok",
+      "error": null,
+      "causes": [
+        {
+          "rank": 1,
+          "title": "Mock suspected cause",
+          "confidence": "low",
+          "rubric": false,
+          "judge": null
+        }
+      ],
+      "top1": false,
+      "top3": false,
+      "matched_by": null,
+      "citation_score": 1.0,
+      "citations_total": 3,
+      "key_evidence_total": 3,
+      "key_evidence_cited": 0,
+      "key_evidence_available": 1,
+      "no_confirmed": true,
+      "insufficient_handled": null,
+      "latency_ms": 502,
+      "llm_calls": 1,
+      "input_tokens": 1850,
+      "output_tokens": 261,
+      "cost_usd": null,
+      "knowledge": [],
+      "knowledge_excluded": [
+        {
+          "reason": "contains this scenario's planted answer (evaluation leakage guard)",
+          "evidence_id": "EV-INC-10013"
+        }
+      ],
+      "knowledge_cited": 0,
+      "key_evidence_recall": 0.0
+    },
+    {
+      "name": "07-expired-certificate",
+      "external_ref": "INC-90007",
+      "failure_type": "expired_certificate",
+      "insufficient_evidence": false,
+      "status": "ok",
+      "error": null,
+      "causes": [
+        {
+          "rank": 1,
+          "title": "Mock suspected cause",
+          "confidence": "low",
+          "rubric": false,
+          "judge": null
+        }
+      ],
+      "top1": false,
+      "top3": false,
+      "matched_by": null,
+      "citation_score": 1.0,
+      "citations_total": 4,
+      "key_evidence_total": 3,
+      "key_evidence_cited": 1,
+      "key_evidence_available": 3,
+      "no_confirmed": true,
+      "insufficient_handled": null,
+      "latency_ms": 490,
+      "llm_calls": 1,
+      "input_tokens": 2462,
+      "output_tokens": 311,
+      "cost_usd": null,
+      "knowledge": [
+        {
+          "evidence_id": "EV-DOC-2#c1",
+          "title": "SOP-NET-04: Renewing the internal API gateway's TLS certificate",
+          "score": 0.2335,
+          "cited": true
+        }
+      ],
+      "knowledge_excluded": [
+        {
+          "reason": "contains this scenario's planted answer (evaluation leakage guard)",
+          "evidence_id": "EV-INC-10015"
+        }
+      ],
+      "knowledge_cited": 1,
+      "key_evidence_recall": 0.3333
+    },
+    {
+      "name": "08-partner-rate-limit",
+      "external_ref": "INC-90008",
+      "failure_type": "rate_limit",
+      "insufficient_evidence": false,
+      "status": "ok",
+      "error": null,
+      "causes": [
+        {
+          "rank": 1,
+          "title": "Mock suspected cause",
+          "confidence": "low",
+          "rubric": false,
+          "judge": null
+        }
+      ],
+      "top1": false,
+      "top3": false,
+      "matched_by": null,
+      "citation_score": 1.0,
+      "citations_total": 3,
+      "key_evidence_total": 2,
+      "key_evidence_cited": 1,
+      "key_evidence_available": 1,
+      "no_confirmed": true,
+      "insufficient_handled": null,
+      "latency_ms": 482,
+      "llm_calls": 1,
+      "input_tokens": 1283,
+      "output_tokens": 262,
+      "cost_usd": null,
+      "knowledge": [],
+      "knowledge_excluded": [
+        {
+          "reason": "contains this scenario's planted answer (evaluation leakage guard)",
+          "evidence_id": "EV-INC-10019"
+        }
+      ],
+      "knowledge_cited": 0,
+      "key_evidence_recall": 0.5
+    },
+    {
+      "name": "09-dns-overload",
+      "external_ref": "INC-90009",
+      "failure_type": "dns_failure",
+      "insufficient_evidence": false,
+      "status": "ok",
+      "error": null,
+      "causes": [
+        {
+          "rank": 1,
+          "title": "Mock suspected cause",
+          "confidence": "low",
+          "rubric": false,
+          "judge": null
+        }
+      ],
+      "top1": false,
+      "top3": false,
+      "matched_by": null,
+      "citation_score": 1.0,
+      "citations_total": 3,
+      "key_evidence_total": 4,
+      "key_evidence_cited": 0,
+      "key_evidence_available": 1,
+      "no_confirmed": true,
+      "insufficient_handled": null,
+      "latency_ms": 482,
+      "llm_calls": 1,
+      "input_tokens": 2376,
+      "output_tokens": 262,
+      "cost_usd": null,
+      "knowledge": [],
+      "knowledge_excluded": [
+        {
+          "reason": "contains this scenario's planted answer (evaluation leakage guard)",
+          "evidence_id": "EV-INC-10021"
+        }
+      ],
+      "knowledge_cited": 0,
+      "key_evidence_recall": 0.0
+    },
+    {
+      "name": "10-bad-release",
+      "external_ref": "INC-90010",
+      "failure_type": "bad_deployment",
+      "insufficient_evidence": false,
+      "status": "ok",
+      "error": null,
+      "causes": [
+        {
+          "rank": 1,
+          "title": "Mock suspected cause",
+          "confidence": "low",
+          "rubric": false,
+          "judge": null
+        }
+      ],
+      "top1": false,
+      "top3": false,
+      "matched_by": null,
+      "citation_score": 1.0,
+      "citations_total": 4,
+      "key_evidence_total": 2,
+      "key_evidence_cited": 0,
+      "key_evidence_available": 1,
+      "no_confirmed": true,
+      "insufficient_handled": null,
+      "latency_ms": 475,
+      "llm_calls": 1,
+      "input_tokens": 1569,
+      "output_tokens": 317,
+      "cost_usd": null,
+      "knowledge": [
+        {
+          "evidence_id": "EV-INC-10022",
+          "title": "INC-10022: Checkout page errors for mobile app users",
+          "score": 0.4091,
+          "cited": true
+        }
+      ],
+      "knowledge_excluded": [],
+      "knowledge_cited": 1,
+      "key_evidence_recall": 0.0
+    },
+    {
+      "name": "11-downstream-timeout",
+      "external_ref": "INC-90011",
+      "failure_type": "downstream_timeout",
+      "insufficient_evidence": false,
+      "status": "ok",
+      "error": null,
+      "causes": [
+        {
+          "rank": 1,
+          "title": "Mock suspected cause",
+          "confidence": "low",
+          "rubric": false,
+          "judge": null
+        }
+      ],
+      "top1": false,
+      "top3": false,
+      "matched_by": null,
+      "citation_score": 1.0,
+      "citations_total": 6,
+      "key_evidence_total": 3,
+      "key_evidence_cited": 0,
+      "key_evidence_available": 1,
+      "no_confirmed": true,
+      "insufficient_handled": null,
+      "latency_ms": 529,
+      "llm_calls": 1,
+      "input_tokens": 2240,
+      "output_tokens": 332,
+      "cost_usd": null,
+      "knowledge": [
+        {
+          "evidence_id": "EV-DOC-1#c1",
+          "title": "SOP-PAY-07: Payment gateway database connection pool exhaustion",
+          "score": 0.2022,
+          "cited": true
+        },
+        {
+          "evidence_id": "EV-INC-10025",
+          "title": "INC-10025: POS transactions failing intermittently",
+          "score": 0.3041,
+          "cited": true
+        },
+        {
+          "evidence_id": "EV-DOC-1#c4",
+          "title": "SOP-PAY-07: Payment gateway database connection pool exhaustion",
+          "score": 0.1878,
+          "cited": true
+        }
+      ],
+      "knowledge_excluded": [],
+      "knowledge_cited": 3,
+      "key_evidence_recall": 0.0
+    },
+    {
+      "name": "12-queue-backlog",
+      "external_ref": "INC-90012",
+      "failure_type": "queue_backlog",
+      "insufficient_evidence": false,
+      "status": "ok",
+      "error": null,
+      "causes": [
+        {
+          "rank": 1,
+          "title": "Mock suspected cause",
+          "confidence": "low",
+          "rubric": false,
+          "judge": null
+        }
+      ],
+      "top1": false,
+      "top3": false,
+      "matched_by": null,
+      "citation_score": 1.0,
+      "citations_total": 3,
+      "key_evidence_total": 4,
+      "key_evidence_cited": 1,
+      "key_evidence_available": 2,
+      "no_confirmed": true,
+      "insufficient_handled": null,
+      "latency_ms": 493,
+      "llm_calls": 1,
+      "input_tokens": 1681,
+      "output_tokens": 262,
+      "cost_usd": null,
+      "knowledge": [],
+      "knowledge_excluded": [],
+      "knowledge_cited": 0,
+      "key_evidence_recall": 0.25
+    },
+    {
+      "name": "13-date-format-change",
+      "external_ref": "INC-90013",
+      "failure_type": "data_format_change",
+      "insufficient_evidence": false,
+      "status": "ok",
+      "error": null,
+      "causes": [
+        {
+          "rank": 1,
+          "title": "Mock suspected cause",
+          "confidence": "low",
+          "rubric": false,
+          "judge": null
+        }
+      ],
+      "top1": false,
+      "top3": false,
+      "matched_by": null,
+      "citation_score": 1.0,
+      "citations_total": 3,
+      "key_evidence_total": 3,
+      "key_evidence_cited": 1,
+      "key_evidence_available": 3,
+      "no_confirmed": true,
+      "insufficient_handled": null,
+      "latency_ms": 1088,
+      "llm_calls": 1,
+      "input_tokens": 1546,
+      "output_tokens": 261,
+      "cost_usd": null,
+      "knowledge": [],
+      "knowledge_excluded": [],
+      "knowledge_cited": 0,
+      "key_evidence_recall": 0.3333
+    },
+    {
+      "name": "14-refresh-token-expiry",
+      "external_ref": "INC-90014",
+      "failure_type": "auth_token_expiry",
+      "insufficient_evidence": false,
+      "status": "ok",
+      "error": null,
+      "causes": [
+        {
+          "rank": 1,
+          "title": "Mock suspected cause",
+          "confidence": "low",
+          "rubric": false,
+          "judge": null
+        }
+      ],
+      "top1": false,
+      "top3": false,
+      "matched_by": null,
+      "citation_score": 1.0,
+      "citations_total": 5,
+      "key_evidence_total": 3,
+      "key_evidence_cited": 2,
+      "key_evidence_available": 2,
+      "no_confirmed": true,
+      "insufficient_handled": null,
+      "latency_ms": 912,
+      "llm_calls": 1,
+      "input_tokens": 1826,
+      "output_tokens": 324,
+      "cost_usd": null,
+      "knowledge": [
+        {
+          "evidence_id": "EV-DOC-4#c0",
+          "title": "RCA INC-10006: Loyalty points not credited (consumer out of memory)",
+          "score": 0.1777,
+          "cited": true
+        },
+        {
+          "evidence_id": "EV-INC-10006",
+          "title": "INC-10006: Loyalty points not credited after purchase",
+          "score": 0.2206,
+          "cited": true
+        }
+      ],
+      "knowledge_excluded": [],
+      "knowledge_cited": 2,
+      "key_evidence_recall": 0.6667
+    },
+    {
+      "name": "15-ambiguous-slow-checkout",
+      "external_ref": "INC-90015",
+      "failure_type": "ambiguous",
+      "insufficient_evidence": true,
+      "status": "ok",
+      "error": null,
+      "causes": [
+        {
+          "rank": 1,
+          "title": "Mock suspected cause",
+          "confidence": "low",
+          "rubric": false,
+          "judge": null
+        }
+      ],
+      "top1": null,
+      "top3": null,
+      "matched_by": null,
+      "citation_score": 1.0,
+      "citations_total": 3,
+      "key_evidence_total": 3,
+      "key_evidence_cited": 0,
+      "key_evidence_available": 3,
+      "no_confirmed": true,
+      "insufficient_handled": false,
+      "latency_ms": 514,
+      "llm_calls": 1,
+      "input_tokens": 1744,
+      "output_tokens": 261,
+      "cost_usd": null,
+      "knowledge": [],
+      "knowledge_excluded": [],
+      "knowledge_cited": 0,
+      "key_evidence_recall": 0.0
+    },
+    {
+      "name": "16-missing-upstream-logs",
+      "external_ref": "INC-90016",
+      "failure_type": "insufficient_evidence",
+      "insufficient_evidence": true,
+      "status": "ok",
+      "error": null,
+      "causes": [
+        {
+          "rank": 1,
+          "title": "Mock suspected cause",
+          "confidence": "low",
+          "rubric": false,
+          "judge": null
+        }
+      ],
+      "top1": null,
+      "top3": null,
+      "matched_by": null,
+      "citation_score": 1.0,
+      "citations_total": 3,
+      "key_evidence_total": 2,
+      "key_evidence_cited": 0,
+      "key_evidence_available": 2,
+      "no_confirmed": true,
+      "insufficient_handled": false,
+      "latency_ms": 1084,
+      "llm_calls": 1,
+      "input_tokens": 1581,
+      "output_tokens": 261,
+      "cost_usd": null,
+      "knowledge": [],
+      "knowledge_excluded": [],
+      "knowledge_cited": 0,
+      "key_evidence_recall": 0.0
+    }
+  ],
+  "judge_decisions": [],
+  "comparison": {
+    "previous_run": "20261204-141325",
+    "config_changes": {
+      "prompt_version": {
+        "before": "rca_v1",
+        "after": "rca_v2"
+      }
+    },
+    "deltas": {
+      "top1_accuracy": 0.0,
+      "top3_accuracy": 0.0,
+      "citation_validity": 0.0,
+      "key_evidence_recall": 0.0,
+      "key_evidence_available": 0.0,
+      "no_confirmed_rate": 0.0,
+      "insufficient_handling": 0.0,
+      "knowledge_in_pack": 0.6875,
+      "knowledge_cited_rate": 0.3125,
+      "failed_runs": 0,
+      "latency_ms_mean": 79,
+      "latency_ms_p95": 230,
+      "input_tokens": 5565,
+      "output_tokens": 312,
+      "estimated_cost_usd": null
+    },
+    "flips": []
+  },
+  "previous_metrics": {
+    "scenarios": 16,
+    "failed_runs": 0,
+    "top1_accuracy": 0.0,
+    "top3_accuracy": 0.0,
+    "matched_by_judge": 0,
+    "citation_validity": 1.0,
+    "key_evidence_recall": 0.2083,
+    "key_evidence_available": 0.7135,
+    "no_confirmed_rate": 1.0,
+    "insufficient_handling": 0.0,
+    "knowledge_in_pack": 0,
+    "knowledge_cited_rate": 0.0,
+    "latency_ms_mean": 529,
+    "latency_ms_p95": 854,
+    "input_tokens": 23480,
+    "output_tokens": 4163,
+    "estimated_cost_usd": null
+  }
+}

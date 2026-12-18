@@ -1,0 +1,224 @@
+2026-11-29T13:16:06.321893+00:00 broker-01 sshd[20204]: Accepted publickey for ops from 203.0.113.58 port 31496 ssh2: ED25519 SHA256:L8qNEywzkpLaAsWWCY3jceaZ2dUQZe0uDBr_4DJ7k3Y
+2026-11-29T13:16:29.898157+00:00 broker-01 chronyd[24665]: Selected source 10.1.21.189
+2026-11-29T13:16:31.287371+00:00 broker-01 CRON[7495]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_02aeea6dc547b1a42ad97784)
+2026-11-29T13:17:21.064798+00:00 broker-01 alert-relay[15013]: Page sent to on-call sara.chen@abc-tech.example via SMS +1-555-0183
+2026-11-29T13:17:37.089198+00:00 broker-01 sudo[17455]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-11-29T13:18:10.799025+00:00 broker-01 sshd[20204]: Accepted publickey for ops from 203.0.113.153 port 46903 ssh2: ED25519 SHA256:MpNh2pBwxqNZtdnQxzAXjxIT14XiVnlhRcD9YVe5JYo
+2026-11-29T13:18:23.924036+00:00 broker-01 CRON[7495]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-29T13:19:12.894781+00:00 broker-01 alert-relay[15013]: Page sent to on-call ananya.mehta@abc-tech.example via SMS +1-555-0184
+2026-11-29T13:21:12.699198+00:00 broker-01 kernel[7009]: [UFW BLOCK] IN=eth0 SRC=203.0.113.54 DST=10.3.47.45 PROTO=TCP DPT=22
+2026-11-29T13:21:44.357242+00:00 broker-01 kernel[7009]: [UFW BLOCK] IN=eth0 SRC=203.0.113.59 DST=10.20.249.154 PROTO=TCP DPT=22
+2026-11-29T13:22:30.417217+00:00 broker-01 CRON[7495]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-29T13:23:05.121906+00:00 broker-01 CRON[7495]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-29T13:23:07.705722+00:00 broker-01 CRON[7495]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_2bc51298192d3c7803007ce1)
+2026-11-29T13:24:33.697193+00:00 broker-01 CRON[7495]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_6097c5056de50bc46daf13ca)
+2026-11-29T13:24:51.528387+00:00 broker-01 CRON[7495]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_07ff91fe76520932a01c55b4)
+2026-11-29T13:25:43.752886+00:00 broker-01 systemd[30655]: Started Session 6459 of User deploy.
+2026-11-29T13:26:11.854196+00:00 broker-01 CRON[7495]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_305869a36676e4e3b7739894)
+2026-11-29T13:26:53.591008+00:00 broker-01 sudo[17455]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-11-29T13:27:02.633262+00:00 broker-01 sudo[17455]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-11-29T13:27:39.105685+00:00 broker-01 CRON[7495]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_35f2dce37abb61feecfee602)
+2026-11-29T13:27:47.065720+00:00 broker-01 chronyd[24665]: Selected source 10.37.126.192
+2026-11-29T13:28:21.433042+00:00 broker-01 sshd[20204]: Accepted publickey for ops from 203.0.113.178 port 44523 ssh2: ED25519 SHA256:_2hFNqjOhuJnHv85oQdNg-4Iwi48WD-08PSIhy4WXUY
+2026-11-29T13:28:31.996115+00:00 broker-01 systemd[30655]: Started Session 7043 of User deploy.
+2026-11-29T13:28:32.544892+00:00 broker-01 CRON[7495]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-29T13:28:33.330338+00:00 broker-01 sshd[20204]: Accepted publickey for ops from 198.51.100.230 port 38516 ssh2: ED25519 SHA256:gEXVFvp9XvI3EVrKUICdQdXMxf_YYnTdxKLjusP_Wdo
+2026-11-29T13:29:08.933763+00:00 broker-01 sshd[20204]: Accepted publickey for ops from 198.51.100.80 port 49293 ssh2: ED25519 SHA256:KQp5YpIkI-wg8EXUGv9q7__u01NS7jiWqkmQnehFMIs
+2026-11-29T13:30:16.578330+00:00 broker-01 systemd[30655]: Started Session 9924 of User deploy.
+2026-11-29T13:31:24.193609+00:00 broker-01 CRON[7495]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-29T13:32:48.344661+00:00 broker-01 CRON[7495]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_77b489f3a0e9c1c0125ea347)
+2026-11-29T13:33:15.209606+00:00 broker-01 alert-relay[15013]: Page sent to on-call priya.das@abc-tech.example via SMS +1-555-0140
+2026-11-29T13:33:37.235738+00:00 broker-01 CRON[7495]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-29T13:34:12.563247+00:00 broker-01 systemd[30655]: Started Session 1333 of User deploy.
+2026-11-29T13:34:28.921273+00:00 broker-01 CRON[7495]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-29T13:34:33.300030+00:00 broker-01 chronyd[24665]: Selected source 10.27.139.110
+2026-11-29T13:35:01.307846+00:00 broker-01 sshd[20204]: Accepted publickey for ops from 203.0.113.104 port 38051 ssh2: ED25519 SHA256:PpUOMpeUpkZL8g7JiGdB7k07BlbeYBVgnGHq1DbdOnE
+2026-11-29T13:35:59.244201+00:00 broker-01 sshd[20204]: Accepted publickey for ops from 203.0.113.140 port 59668 ssh2: ED25519 SHA256:ZjukNQDaltFkFPhYpJD6AzyeLGMyUNfGdgc_EwddpDM
+2026-11-29T13:36:16.949344+00:00 broker-01 alert-relay[15013]: Page sent to on-call neha.patel@abc-tech.example via SMS +1-555-0122
+2026-11-29T13:36:37.258201+00:00 broker-01 CRON[7495]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-29T13:39:09.110941+00:00 broker-01 sshd[20204]: Accepted publickey for ops from 198.51.100.236 port 57009 ssh2: ED25519 SHA256:YZMkPc-7Yvk0q5XGQ0ZwUInXVCOAm6FZGjvEbhbtIQk
+2026-11-29T13:39:31.423492+00:00 broker-01 sudo[17455]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-11-29T13:40:57.206840+00:00 broker-01 CRON[7495]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_e3fe66fef58212fca34a8add)
+2026-11-29T13:41:13.862512+00:00 broker-01 kernel[7009]: [UFW BLOCK] IN=eth0 SRC=198.51.100.249 DST=10.35.37.31 PROTO=TCP DPT=22
+2026-11-29T13:41:59.614856+00:00 broker-01 sshd[20204]: Accepted publickey for ops from 198.51.100.224 port 55409 ssh2: ED25519 SHA256:FRpbo_4x834uLtog95FAmQVltLS2tX84sQLkmgWQyLc
+2026-11-29T13:42:44.216782+00:00 broker-01 CRON[7495]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_ee3fce02874a530d6d83c2f5)
+2026-11-29T13:42:56.948526+00:00 broker-01 systemd[30655]: Started Session 6366 of User deploy.
+2026-11-29T13:44:59.061351+00:00 broker-01 CRON[7495]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_bca87e1e1596f458a96ae81e)
+2026-11-29T13:45:30.180727+00:00 broker-01 kernel[7009]: [UFW BLOCK] IN=eth0 SRC=198.51.100.132 DST=10.2.119.185 PROTO=TCP DPT=22
+2026-11-29T13:46:29.676932+00:00 broker-01 CRON[7495]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-29T13:46:39.549148+00:00 broker-01 alert-relay[15013]: Page sent to on-call sara.verma@abc-tech.example via SMS +1-555-0165
+2026-11-29T13:47:32.015506+00:00 broker-01 sshd[20204]: Accepted publickey for ops from 198.51.100.118 port 51682 ssh2: ED25519 SHA256:2cuVkUQnXVW7svkYQJsDSplCNb27Pw0JedTrg7s7O7E
+2026-11-29T13:47:41.482102+00:00 broker-01 systemd[30655]: Started Session 9695 of User deploy.
+2026-11-29T13:48:22.541110+00:00 broker-01 sshd[20204]: Accepted publickey for deploy from 198.51.100.213 port 33301 ssh2: ED25519 SHA256:G4TIsZFYnptsh_q4RiGqtUmgDMH7PKjzYWcxGBkYDBk
+2026-11-29T13:48:26.310805+00:00 broker-01 systemd[30655]: Started Session 4952 of User deploy.
+2026-11-29T13:49:10.022456+00:00 broker-01 systemd[30655]: Started Session 1324 of User deploy.
+2026-11-29T13:49:37.299719+00:00 broker-01 sshd[20204]: Accepted publickey for deploy from 203.0.113.97 port 55085 ssh2: ED25519 SHA256:tc_FpX6MxTGW8HVCQL2TU4epm4P52lbwRT1wzCY9H3E
+2026-11-29T13:50:21.074171+00:00 broker-01 alert-relay[15013]: Page sent to on-call daniel.singh@abc-tech.example via SMS +1-555-0120
+2026-11-29T13:51:24.870548+00:00 broker-01 systemd[30655]: Started Session 6916 of User deploy.
+2026-11-29T13:51:48.277973+00:00 broker-01 alert-relay[15013]: Page sent to on-call li.patel@abc-tech.example via SMS +1-555-0181
+2026-11-29T13:53:08.101888+00:00 broker-01 sshd[20204]: Accepted publickey for deploy from 203.0.113.127 port 49133 ssh2: ED25519 SHA256:Vzm1XnDW6mjpP51Uc6u_Aivpnk_UjWyAsqQ0xW8WPmw
+2026-11-29T13:53:11.145206+00:00 broker-01 chronyd[24665]: Selected source 10.26.213.77
+2026-11-29T13:53:20.091065+00:00 broker-01 sshd[20204]: Accepted publickey for ops from 203.0.113.169 port 43542 ssh2: ED25519 SHA256:mtJGp-5ClM37M0wStQ1yhpz5pS9xVvqiKBhyyVSrSiw
+2026-11-29T13:53:49.900125+00:00 broker-01 chronyd[24665]: Selected source 10.23.79.159
+2026-11-29T13:53:53.373327+00:00 broker-01 CRON[7495]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_12620f90d68c25cd622b2f9c)
+2026-11-29T13:54:02.040097+00:00 broker-01 CRON[7495]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-29T13:55:05.837440+00:00 broker-01 alert-relay[15013]: Page sent to on-call fatima.mehta@abc-tech.example via SMS +1-555-0129
+2026-11-29T13:55:17.579777+00:00 broker-01 CRON[7495]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_e52d5676a9a31f695654db58)
+2026-11-29T13:55:22.906475+00:00 broker-01 CRON[7495]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-29T13:55:59.331855+00:00 broker-01 CRON[7495]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-29T13:57:13.683812+00:00 broker-01 CRON[7495]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-29T14:01:01.522040+00:00 broker-01 chronyd[24665]: Selected source 10.14.155.43
+2026-11-29T14:01:24.115393+00:00 broker-01 kafka[4862]: [GroupCoordinator 1]: Preparing to rebalance group fulfilment-workers in state PreparingRebalance with old generation 212 (reason: member left)
+2026-11-29T14:01:33.116593+00:00 broker-01 CRON[7495]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-29T14:01:34.371888+00:00 broker-01 kafka[4862]: [GroupCoordinator 1]: Preparing to rebalance group fulfilment-workers in state PreparingRebalance with old generation 213 (reason: member left)
+2026-11-29T14:01:40.309876+00:00 broker-01 sshd[20204]: Accepted publickey for deploy from 203.0.113.228 port 58325 ssh2: ED25519 SHA256:8K2DOfJNLOIZ975AptWc9SMJGm8PFKRUtHE30mi92VU
+2026-11-29T14:02:18.174717+00:00 broker-01 CRON[7495]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-29T14:02:46.145151+00:00 broker-01 CRON[7495]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-29T14:03:21.814639+00:00 broker-01 sshd[20204]: Accepted publickey for ops from 203.0.113.36 port 54027 ssh2: ED25519 SHA256:Og-s6E2CmE7ch10KYrK43MqfATLTRZj9FWZaE4p9-7c
+2026-11-29T14:04:24.687354+00:00 broker-01 sshd[20204]: Accepted publickey for ops from 203.0.113.160 port 59656 ssh2: ED25519 SHA256:OefujlZI6BNmFoMcdsU_4qS-F-nZ4__4lPoaO3Z-IRg
+2026-11-29T14:04:38.622942+00:00 broker-01 sshd[20204]: Accepted publickey for deploy from 203.0.113.80 port 49303 ssh2: ED25519 SHA256:bBYmyeBWBayamb10x0khmHJe9XM0Vb5Nag71083fvZ0
+2026-11-29T14:04:41.367234+00:00 broker-01 CRON[7495]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-29T14:04:46.735255+00:00 broker-01 sshd[20204]: Accepted publickey for ops from 203.0.113.46 port 43459 ssh2: ED25519 SHA256:NavxMCxKl2_vGddS9y2YaLEBkJBo9UH-O_nilezy_EA
+2026-11-29T14:05:44.904064+00:00 broker-01 CRON[7495]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-29T14:06:52.957163+00:00 broker-01 chronyd[24665]: Selected source 10.39.116.237
+2026-11-29T14:07:04.107500+00:00 broker-01 CRON[7495]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-29T14:07:10.596613+00:00 broker-01 kafka[4862]: [GroupCoordinator 1]: Preparing to rebalance group fulfilment-workers in state PreparingRebalance with old generation 214 (reason: member left)
+2026-11-29T14:07:25.601609+00:00 broker-01 CRON[7495]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-29T14:07:52.550522+00:00 broker-01 CRON[7495]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_710ddf023388a3ad4c14c23b)
+2026-11-29T14:08:54.283651+00:00 broker-01 sshd[20204]: Accepted publickey for ops from 203.0.113.90 port 30875 ssh2: ED25519 SHA256:bzqS9By2TESKxXSIQtU5AiSUDiLw6NSiPXN0ZoEH3g4
+2026-11-29T14:09:09.241416+00:00 broker-01 sshd[20204]: Accepted publickey for deploy from 198.51.100.53 port 50312 ssh2: ED25519 SHA256:f1VctuGO3oiAKR18-Ykg7QwsWHNNwyp9AUdfdS4e7Ts
+2026-11-29T14:09:37.284810+00:00 broker-01 CRON[7495]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-29T14:10:35.966070+00:00 broker-01 alert-relay[15013]: Page sent to on-call kavya.khan@abc-tech.example via SMS +1-555-0185
+2026-11-29T14:10:51.333550+00:00 broker-01 CRON[7495]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-29T14:11:01.445205+00:00 broker-01 systemd[30655]: Started Session 8947 of User deploy.
+2026-11-29T14:11:14.493013+00:00 broker-01 systemd[30655]: Started Session 5057 of User deploy.
+2026-11-29T14:11:25.872671+00:00 broker-01 alert-relay[15013]: Page sent to on-call sara.verma@abc-tech.example via SMS +1-555-0157
+2026-11-29T14:11:40.542144+00:00 broker-01 chronyd[24665]: Selected source 10.5.212.50
+2026-11-29T14:13:21.873709+00:00 broker-01 lag-exporter[16290]: Consumer lag for group fulfilment-workers on orders.created is 4800 messages
+2026-11-29T14:13:30.641101+00:00 broker-01 alert-relay[15013]: Page sent to on-call sara.das@abc-tech.example via SMS +1-555-0146
+2026-11-29T14:13:49.360771+00:00 broker-01 chronyd[24665]: Selected source 10.26.226.17
+2026-11-29T14:14:21.773660+00:00 broker-01 systemd[30655]: Started Session 7210 of User deploy.
+2026-11-29T14:15:01.919150+00:00 broker-01 CRON[7495]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_a0d66be315d8b7c01cd88690)
+2026-11-29T14:15:28.377519+00:00 broker-01 sshd[20204]: Accepted publickey for ops from 203.0.113.40 port 30888 ssh2: ED25519 SHA256:PRnKXeMigqoqYDga72bBdb0k2LXVtR8dgOg7pB_u0JQ
+2026-11-29T14:15:50.904249+00:00 broker-01 kernel[7009]: [UFW BLOCK] IN=eth0 SRC=203.0.113.109 DST=10.14.128.127 PROTO=TCP DPT=22
+2026-11-29T14:15:52.587845+00:00 broker-01 sshd[20204]: Accepted publickey for ops from 198.51.100.62 port 36990 ssh2: ED25519 SHA256:yQwV6KFxQBhWXOuKG3hKL3THAl8z9sdjHUh9OJHM6xU
+2026-11-29T14:15:54.352526+00:00 broker-01 alert-relay[15013]: Page sent to on-call ananya.khan@abc-tech.example via SMS +1-555-0183
+2026-11-29T14:16:27.404107+00:00 broker-01 kafka[4862]: [GroupCoordinator 1]: Preparing to rebalance group fulfilment-workers in state PreparingRebalance with old generation 215 (reason: member left)
+2026-11-29T14:17:02.548825+00:00 broker-01 sshd[20204]: Accepted publickey for ops from 198.51.100.176 port 52699 ssh2: ED25519 SHA256:fP5BQOcpAHw8M2cDkoplxy2ryOs29Ki8LEJGHmzsAVY
+2026-11-29T14:17:07.136352+00:00 broker-01 alert-relay[15013]: Page sent to on-call rohan.singh@abc-tech.example via SMS +1-555-0181
+2026-11-29T14:17:19.886246+00:00 broker-01 lag-exporter[16290]: Consumer lag for group fulfilment-workers on orders.created is 9600 messages
+2026-11-29T14:17:28.644049+00:00 broker-01 chronyd[24665]: Selected source 10.13.36.92
+2026-11-29T14:19:10.888267+00:00 broker-01 lag-exporter[16290]: Consumer lag for group fulfilment-workers on orders.created is 14400 messages
+2026-11-29T14:19:12.241060+00:00 broker-01 kernel[7009]: [UFW BLOCK] IN=eth0 SRC=198.51.100.225 DST=10.31.96.55 PROTO=TCP DPT=22
+2026-11-29T14:19:36.697724+00:00 broker-01 CRON[7495]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-29T14:20:03.184603+00:00 broker-01 lag-exporter[16290]: Consumer lag for group fulfilment-workers on orders.created is 19200 messages
+2026-11-29T14:20:36.942603+00:00 broker-01 sshd[20204]: Accepted publickey for ops from 203.0.113.50 port 56779 ssh2: ED25519 SHA256:6RL_h6-9qJ4GtvpZEI8I7EbLTxRrzdoV52QRvQMlfKQ
+2026-11-29T14:20:39.175040+00:00 broker-01 systemd[30655]: Started Session 8650 of User deploy.
+2026-11-29T14:20:40.127941+00:00 broker-01 sshd[20204]: Accepted publickey for ops from 203.0.113.195 port 37758 ssh2: ED25519 SHA256:KCzyAOj_bI8Jew4s7Yju8NtprXu6t9VsJ4I5OdwgbQ4
+2026-11-29T14:20:40.640787+00:00 broker-01 kafka[4862]: [GroupCoordinator 1]: Preparing to rebalance group fulfilment-workers in state PreparingRebalance with old generation 216 (reason: member left)
+2026-11-29T14:22:29.411849+00:00 broker-01 lag-exporter[16290]: Consumer lag for group fulfilment-workers on orders.created is 24000 messages
+2026-11-29T14:23:02.882575+00:00 broker-01 CRON[7495]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_d1354cdc96db9d31c5204ad7)
+2026-11-29T14:23:53.243657+00:00 broker-01 kafka[4862]: [GroupCoordinator 1]: Preparing to rebalance group fulfilment-workers in state PreparingRebalance with old generation 217 (reason: member left)
+2026-11-29T14:24:00.463994+00:00 broker-01 sshd[20204]: Accepted publickey for deploy from 203.0.113.136 port 59083 ssh2: ED25519 SHA256:dQYq_JjxMyPSMFUaSgnalCnxHQjTjkkv1c_QnNpvvB0
+2026-11-29T14:24:04.015283+00:00 broker-01 sshd[20204]: Accepted publickey for ops from 203.0.113.146 port 36684 ssh2: ED25519 SHA256:HBcooOslafxOWhjUBE_KVTX8IQrrl7hIm0d7g7LMKSw
+2026-11-29T14:24:10.164465+00:00 broker-01 alert-relay[15013]: Page sent to on-call aisha.verma@abc-tech.example via SMS +1-555-0110
+2026-11-29T14:24:35.878095+00:00 broker-01 alert-relay[15013]: Page sent to on-call fatima.sharma@abc-tech.example via SMS +1-555-0146
+2026-11-29T14:25:29.456079+00:00 broker-01 lag-exporter[16290]: Consumer lag for group fulfilment-workers on orders.created is 28800 messages
+2026-11-29T14:26:48.397007+00:00 broker-01 systemd[30655]: Started Session 8206 of User deploy.
+2026-11-29T14:26:56.583136+00:00 broker-01 sshd[20204]: Accepted publickey for ops from 198.51.100.212 port 60121 ssh2: ED25519 SHA256:SR3aWli3cBUy0_FyYQ-qdH_55zl6Gxoa6GyajlMTFOc
+2026-11-29T14:27:16.317661+00:00 broker-01 CRON[7495]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-29T14:27:31.232200+00:00 broker-01 sshd[20204]: Accepted publickey for deploy from 198.51.100.128 port 36746 ssh2: ED25519 SHA256:ZLcnPS8JnPxxvqAP0_WKnxrO0dUsG8BVDReOFKognpI
+2026-11-29T14:27:33.424120+00:00 broker-01 systemd[30655]: Started Session 2599 of User deploy.
+2026-11-29T14:27:34.194544+00:00 broker-01 kernel[7009]: [UFW BLOCK] IN=eth0 SRC=198.51.100.22 DST=10.35.150.51 PROTO=TCP DPT=22
+2026-11-29T14:30:47.928484+00:00 broker-01 CRON[7495]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_e82150d20ac96b6ecb6936ae)
+2026-11-29T14:30:53.193557+00:00 broker-01 alert-relay[15013]: Page sent to on-call rohan.sharma@abc-tech.example via SMS +1-555-0133
+2026-11-29T14:30:58.401774+00:00 broker-01 CRON[7495]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-29T14:31:11.331476+00:00 broker-01 CRON[7495]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-29T14:32:00.043482+00:00 broker-01 kernel[7009]: [UFW BLOCK] IN=eth0 SRC=198.51.100.145 DST=10.12.243.164 PROTO=TCP DPT=22
+2026-11-29T14:32:08.636809+00:00 broker-01 kafka[4862]: [GroupCoordinator 1]: Preparing to rebalance group fulfilment-workers in state PreparingRebalance with old generation 218 (reason: member left)
+2026-11-29T14:32:22.476104+00:00 broker-01 CRON[7495]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_4c44682fb23534aba196fbb7)
+2026-11-29T14:33:07.497468+00:00 broker-01 sshd[20204]: Accepted publickey for ops from 203.0.113.216 port 54307 ssh2: ED25519 SHA256:2KeD7egKmxGHD1P0Czf9KkMWPpq6hOTeUH3uKnihe2c
+2026-11-29T14:33:56.876140+00:00 broker-01 lag-exporter[16290]: Consumer lag for group fulfilment-workers on orders.created is 33600 messages
+2026-11-29T14:34:08.345135+00:00 broker-01 sudo[17455]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-11-29T14:34:32.398562+00:00 broker-01 systemd[30655]: Started Session 4361 of User deploy.
+2026-11-29T14:35:40.948965+00:00 broker-01 systemd[30655]: Started Session 2111 of User deploy.
+2026-11-29T14:36:40.383923+00:00 broker-01 alert-relay[15013]: Page sent to on-call arjun.iyer@abc-tech.example via SMS +1-555-0129
+2026-11-29T14:36:44.890674+00:00 broker-01 alert-relay[15013]: Page sent to on-call li.das@abc-tech.example via SMS +1-555-0109
+2026-11-29T14:36:48.971119+00:00 broker-01 lag-exporter[16290]: Consumer lag for group fulfilment-workers on orders.created is 38400 messages
+2026-11-29T14:37:07.771723+00:00 broker-01 CRON[7495]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_7161339150be23958332fd0e)
+2026-11-29T14:37:42.184781+00:00 broker-01 systemd[30655]: Started Session 8919 of User deploy.
+2026-11-29T14:38:33.505909+00:00 broker-01 sshd[20204]: Accepted publickey for deploy from 198.51.100.15 port 59345 ssh2: ED25519 SHA256:7FOy3J8hZHsk-1vh_-zoIVwAGKcUEmGWD8CirzYO0i8
+2026-11-29T14:38:39.037113+00:00 broker-01 alert-relay[15013]: Page sent to on-call neha.fernandes@abc-tech.example via SMS +1-555-0177
+2026-11-29T14:38:47.823698+00:00 broker-01 kafka[4862]: [GroupCoordinator 1]: Preparing to rebalance group fulfilment-workers in state PreparingRebalance with old generation 219 (reason: member left)
+2026-11-29T14:39:07.936837+00:00 broker-01 chronyd[24665]: Selected source 10.10.94.117
+2026-11-29T14:39:11.191060+00:00 broker-01 CRON[7495]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_2d947b5b1a1bf8c958500cb1)
+2026-11-29T14:39:33.864708+00:00 broker-01 systemd[30655]: Started Session 4963 of User deploy.
+2026-11-29T14:39:39.625308+00:00 broker-01 kafka[4862]: [GroupCoordinator 1]: Preparing to rebalance group fulfilment-workers in state PreparingRebalance with old generation 220 (reason: member left)
+2026-11-29T14:39:39.971674+00:00 broker-01 sshd[20204]: Accepted publickey for deploy from 198.51.100.230 port 53717 ssh2: ED25519 SHA256:dWa1y-B2ATpUT1iA_VDn27ev69lrEMK7I7OSEIKpN5g
+2026-11-29T14:40:38.839968+00:00 broker-01 CRON[7495]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-29T14:40:45.328870+00:00 broker-01 sshd[20204]: Accepted publickey for deploy from 203.0.113.230 port 47798 ssh2: ED25519 SHA256:3cM3Ca3F4LEh3dWBHTwSnTB2DXfZKLaav20ySLoMUnc
+2026-11-29T14:40:45.714882+00:00 broker-01 systemd[30655]: Started Session 3620 of User deploy.
+2026-11-29T14:40:52.896748+00:00 broker-01 kafka[4862]: [GroupCoordinator 1]: Preparing to rebalance group fulfilment-workers in state PreparingRebalance with old generation 221 (reason: member left)
+2026-11-29T14:41:39.628453+00:00 broker-01 CRON[7495]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-29T14:42:18.297969+00:00 broker-01 sudo[17455]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-11-29T14:44:13.799494+00:00 broker-01 systemd[30655]: Started Session 3966 of User deploy.
+2026-11-29T14:45:20.537381+00:00 broker-01 alert-relay[15013]: Page sent to on-call kavya.nair@abc-tech.example via SMS +1-555-0131
+2026-11-29T14:45:30.849384+00:00 broker-01 CRON[7495]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-29T14:45:47.463699+00:00 broker-01 CRON[7495]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-29T14:45:56.620817+00:00 broker-01 kernel[7009]: [UFW BLOCK] IN=eth0 SRC=198.51.100.49 DST=10.7.139.164 PROTO=TCP DPT=22
+2026-11-29T14:46:14.205689+00:00 broker-01 CRON[7495]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-29T14:46:19.893526+00:00 broker-01 sshd[20204]: Accepted publickey for ops from 198.51.100.217 port 45850 ssh2: ED25519 SHA256:mWvnLoNDrySo7Zz8XwHP39frkKIp0m_Qr5S1Do7QvO4
+2026-11-29T14:46:28.478993+00:00 broker-01 systemd[30655]: Started Session 8699 of User deploy.
+2026-11-29T14:46:36.073252+00:00 broker-01 kernel[7009]: [UFW BLOCK] IN=eth0 SRC=203.0.113.107 DST=10.36.65.157 PROTO=TCP DPT=22
+2026-11-29T14:46:41.186601+00:00 broker-01 CRON[7495]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-29T14:46:53.104460+00:00 broker-01 sshd[20204]: Accepted publickey for deploy from 198.51.100.62 port 53442 ssh2: ED25519 SHA256:sRUt2t8ktDMi53i8f_BNQSYz0AwOWGLyS3tMPIJXGs0
+2026-11-29T14:46:56.113025+00:00 broker-01 CRON[7495]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_d9bb8711475dd621e05a7834)
+2026-11-29T14:47:34.812395+00:00 broker-01 sshd[20204]: Accepted publickey for ops from 198.51.100.21 port 61152 ssh2: ED25519 SHA256:k0Kmu4bgGV2GGi2aJmN9ryOMROuItir-NhZJnAPJ01c
+2026-11-29T14:47:36.096009+00:00 broker-01 CRON[7495]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-29T14:47:45.720215+00:00 broker-01 CRON[7495]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-29T14:48:07.090295+00:00 broker-01 sshd[20204]: Accepted publickey for ops from 203.0.113.234 port 45761 ssh2: ED25519 SHA256:ECiE7dTrqVoJy7D_TKug3ZQYQMn9SKA_TjfbzcihHCs
+2026-11-29T14:48:32.331614+00:00 broker-01 lag-exporter[16290]: Consumer lag for group fulfilment-workers on orders.created is 43200 messages
+2026-11-29T14:49:41.407895+00:00 broker-01 CRON[7495]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-29T14:49:45.482288+00:00 broker-01 kafka[4862]: [GroupCoordinator 1]: Preparing to rebalance group fulfilment-workers in state PreparingRebalance with old generation 222 (reason: member left)
+2026-11-29T14:49:58.146401+00:00 broker-01 CRON[7495]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-29T14:50:06.744949+00:00 broker-01 systemd[30655]: Started Session 8230 of User deploy.
+2026-11-29T14:50:20.144790+00:00 broker-01 kafka[4862]: [GroupCoordinator 1]: Preparing to rebalance group fulfilment-workers in state PreparingRebalance with old generation 223 (reason: member left)
+2026-11-29T14:50:44.121028+00:00 broker-01 kernel[7009]: [UFW BLOCK] IN=eth0 SRC=198.51.100.171 DST=10.21.48.106 PROTO=TCP DPT=22
+2026-11-29T14:52:55.754890+00:00 broker-01 CRON[7495]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_f7365682ac22c076e9edd857)
+2026-11-29T14:53:15.413953+00:00 broker-01 CRON[7495]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-29T14:56:02.448411+00:00 broker-01 sshd[20204]: Accepted publickey for ops from 198.51.100.237 port 61258 ssh2: ED25519 SHA256:e-HFxMF7OVMpCC5ucKb19sd5rFSMvolPrXizpGBSSVA
+2026-11-29T14:56:45.838545+00:00 broker-01 CRON[7495]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-29T14:56:49.252809+00:00 broker-01 alert-relay[15013]: Page sent to on-call meera.gupta@abc-tech.example via SMS +1-555-0145
+2026-11-29T14:57:15.649366+00:00 broker-01 CRON[7495]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-29T14:57:16.816479+00:00 broker-01 sshd[20204]: Accepted publickey for ops from 198.51.100.231 port 57886 ssh2: ED25519 SHA256:ZghObqdN3YhhpG6Nip8yJJtUZmH8uumX2ia7V6fUskI
+2026-11-29T14:58:11.593387+00:00 broker-01 CRON[7495]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_6392c2c94677c06e0ccc2250)
+2026-11-29T14:58:20.814350+00:00 broker-01 CRON[7495]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-29T15:00:05.865940+00:00 broker-01 CRON[7495]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-29T15:00:25.967892+00:00 broker-01 kafka[4862]: [GroupCoordinator 1]: Preparing to rebalance group fulfilment-workers in state PreparingRebalance with old generation 224 (reason: member left)
+2026-11-29T15:01:42.664161+00:00 broker-01 chronyd[24665]: Selected source 10.2.223.9
+2026-11-29T15:03:42.279151+00:00 broker-01 kafka[4862]: [GroupCoordinator 1]: Preparing to rebalance group fulfilment-workers in state PreparingRebalance with old generation 225 (reason: member left)
+2026-11-29T15:04:05.069363+00:00 broker-01 CRON[7495]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-29T15:04:53.532627+00:00 broker-01 kernel[7009]: [UFW BLOCK] IN=eth0 SRC=203.0.113.239 DST=10.32.140.57 PROTO=TCP DPT=22
+2026-11-29T15:05:59.216726+00:00 broker-01 systemd[30655]: Started Session 7930 of User deploy.
+2026-11-29T15:06:08.816684+00:00 broker-01 chronyd[24665]: Selected source 10.14.120.225
+2026-11-29T15:06:31.696767+00:00 broker-01 alert-relay[15013]: Page sent to on-call arjun.das@abc-tech.example via SMS +1-555-0158
+2026-11-29T15:07:29.543093+00:00 broker-01 kernel[7009]: [UFW BLOCK] IN=eth0 SRC=198.51.100.139 DST=10.29.223.194 PROTO=TCP DPT=22
+2026-11-29T15:08:02.447703+00:00 broker-01 systemd[30655]: Started Session 3036 of User deploy.
+2026-11-29T15:08:32.175840+00:00 broker-01 CRON[7495]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-29T15:08:37.265918+00:00 broker-01 CRON[7495]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-29T15:09:37.620838+00:00 broker-01 lag-exporter[16290]: Consumer lag for group fulfilment-workers on orders.created is 48000 messages
+2026-11-29T15:12:00.713315+00:00 broker-01 sshd[20204]: Accepted publickey for ops from 198.51.100.179 port 43002 ssh2: ED25519 SHA256:w4-n8N_yQvteo45moL1HvS2yj_3gS19zryS_xyBpxDQ
+2026-11-29T15:12:41.689429+00:00 broker-01 CRON[7495]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-29T15:13:04.089517+00:00 broker-01 CRON[7495]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-29T15:13:47.519833+00:00 broker-01 CRON[7495]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-29T15:14:17.601024+00:00 broker-01 sshd[20204]: Accepted publickey for ops from 198.51.100.83 port 41393 ssh2: ED25519 SHA256:cA0uEbZmFWRDkDD06ZLOJQHQsshn04K4rkqSUpN_ODI
+2026-11-29T15:14:40.116357+00:00 broker-01 systemd[30655]: Started Session 6917 of User deploy.
+2026-11-29T15:14:59.467527+00:00 broker-01 systemd[30655]: Started Session 4405 of User deploy.
+2026-11-29T15:15:21.813249+00:00 broker-01 sudo[17455]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-11-29T15:15:31.017032+00:00 broker-01 CRON[7495]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-29T15:15:32.124133+00:00 broker-01 alert-relay[15013]: Page sent to on-call tomas.sharma@abc-tech.example via SMS +1-555-0158
+2026-11-29T15:17:27.618254+00:00 broker-01 CRON[7495]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-29T15:17:32.559771+00:00 broker-01 sshd[20204]: Accepted publickey for deploy from 203.0.113.86 port 47267 ssh2: ED25519 SHA256:mmv-Lptl6Q_i7d2cCTU-6iRt-mBDO9r10gHvTmoAQG4
+2026-11-29T15:19:05.387255+00:00 broker-01 kernel[7009]: [UFW BLOCK] IN=eth0 SRC=198.51.100.184 DST=10.30.65.201 PROTO=TCP DPT=22
+2026-11-29T15:19:17.338250+00:00 broker-01 CRON[7495]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-29T15:19:22.206210+00:00 broker-01 CRON[7495]: (root) CMD (/usr/lib/sysstat/sa1 1 1)

@@ -1,0 +1,12 @@
+{
+  "external_ref": "INC-90017",
+  "title": "Product pages timing out",
+  "description": "Product and category pages time out for many shoppers; the catalog database is at 100% CPU.",
+  "priority": "P1",
+  "status": "In Progress",
+  "category": "application",
+  "affected_system": "Product catalog API",
+  "environment": "production",
+  "started_at": "2026-12-01T09:00:00Z",
+  "detected_at": "2026-12-01T09:06:00Z"
+}

@@ -1,0 +1,218 @@
+2026-10-02T02:27:56.131117+00:00 rpt-db-02 postgres[22551]: LOG:  checkpoint complete: wrote 398 buffers
+2026-10-02T02:28:22.131606+00:00 rpt-db-02 postgres[22551]: [8-1] LOG:  duration: 19.830 ms  statement: SELECT id, status FROM reporting_items WHERE id = 96053
+2026-10-02T02:29:11.695411+00:00 rpt-db-02 postgres[22551]: [90-1] LOG:  duration: 30.107 ms  statement: SELECT id, status FROM reporting_items WHERE id = 375815
+2026-10-02T02:29:41.608666+00:00 rpt-db-02 postgres[22551]: [65-1] LOG:  duration: 32.522 ms  statement: SELECT id, status FROM reporting_items WHERE id = 340227
+2026-10-02T02:30:08.953744+00:00 rpt-db-02 postgres[22551]: LOG:  connection authorized: user=app database=reporting application_name=api
+2026-10-02T02:30:13.159231+00:00 rpt-db-02 postgres[22551]: LOG:  connection authorized: user=app database=reporting application_name=api
+2026-10-02T02:31:03.834634+00:00 rpt-db-02 postgres[22551]: LOG:  duration: 1.203 ms  statement: UPDATE customers SET phone = '+1-555-0174' WHERE id = 48413
+2026-10-02T02:31:19.569617+00:00 rpt-db-02 postgres[22551]: LOG:  duration: 12.884 ms  statement: SELECT * FROM customers WHERE email = 'kabir.patel@example.com'
+2026-10-02T02:32:00.232000+00:00 rpt-db-02 logrotate[30042]: skipping /var/data/exports: rotation disabled (/etc/logrotate.d/exports.disabled)
+2026-10-02T02:33:23.686790+00:00 rpt-db-02 postgres[22551]: LOG:  checkpoint complete: wrote 2308 buffers
+2026-10-02T02:35:34.659759+00:00 rpt-db-02 postgres[22551]: LOG:  connection authorized: user=app database=reporting application_name=api
+2026-10-02T02:36:45.449053+00:00 rpt-db-02 postgres[22551]: LOG:  duration: 26.201 ms  statement: UPDATE customers SET phone = '+1-555-0177' WHERE id = 19549
+2026-10-02T02:37:58.054127+00:00 rpt-db-02 postgres[22551]: [94-1] LOG:  duration: 24.317 ms  statement: SELECT id, status FROM reporting_items WHERE id = 793358
+2026-10-02T02:40:00.525000+00:00 rpt-db-02 disk-monitor[20593]: WARNING: /var/data usage 91% (threshold 90%)
+2026-10-02T02:40:52.649991+00:00 rpt-db-02 postgres[22551]: [68-1] LOG:  duration: 10.677 ms  statement: SELECT id, status FROM reporting_items WHERE id = 827179
+2026-10-02T02:44:06.422218+00:00 rpt-db-02 postgres[22551]: LOG:  connection authorized: user=app database=reporting application_name=reports
+2026-10-02T02:45:12.650147+00:00 rpt-db-02 CRON[4956]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_938b8baeab83c5c26b6930e1)
+2026-10-02T02:47:12.608647+00:00 rpt-db-02 postgres[22551]: [28-1] LOG:  duration: 6.358 ms  statement: SELECT id, status FROM reporting_items WHERE id = 58000
+2026-10-02T02:47:15.920146+00:00 rpt-db-02 postgres[22551]: LOG:  automatic vacuum of table "reporting.public.audit": index scans: 1
+2026-10-02T02:47:28.772623+00:00 rpt-db-02 postgres[22551]: [25-1] LOG:  duration: 14.176 ms  statement: SELECT id, status FROM reporting_items WHERE id = 638045
+2026-10-02T02:47:39.721078+00:00 rpt-db-02 postgres[22551]: LOG:  connection authorized: user=app database=reporting application_name=worker
+2026-10-02T02:48:55.977916+00:00 rpt-db-02 postgres[22551]: [71-1] LOG:  duration: 24.819 ms  statement: SELECT id, status FROM reporting_items WHERE id = 348833
+2026-10-02T02:49:11.944207+00:00 rpt-db-02 postgres[22551]: LOG:  duration: 23.685 ms  statement: SELECT * FROM customers WHERE email = 'ananya.nair@example.com'
+2026-10-02T02:51:29.633952+00:00 rpt-db-02 postgres[22551]: LOG:  checkpoint complete: wrote 1467 buffers
+2026-10-02T02:51:43.947187+00:00 rpt-db-02 postgres[22551]: LOG:  connection authorized: user=app database=reporting application_name=api
+2026-10-02T02:53:29.260904+00:00 rpt-db-02 postgres[22551]: [19-1] LOG:  duration: 24.242 ms  statement: SELECT id, status FROM reporting_items WHERE id = 41879
+2026-10-02T02:56:45.266487+00:00 rpt-db-02 CRON[4956]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_fac803c2a0224ed8d09e17be)
+2026-10-02T02:57:12.516162+00:00 rpt-db-02 postgres[22551]: LOG:  duration: 22.825 ms  statement: SELECT * FROM customers WHERE email = 'ananya.patel@example.com'
+2026-10-02T02:58:00.556000+00:00 rpt-db-02 disk-monitor[20593]: WARNING: /var/data usage 97% (threshold 90%)
+2026-10-02T02:58:25.155625+00:00 rpt-db-02 postgres[22551]: LOG:  automatic vacuum of table "reporting.public.audit": index scans: 1
+2026-10-02T02:58:39.825889+00:00 rpt-db-02 postgres[22551]: [78-1] LOG:  duration: 29.847 ms  statement: SELECT id, status FROM reporting_items WHERE id = 755874
+2026-10-02T03:00:06.345317+00:00 rpt-db-02 postgres[22551]: [32-1] LOG:  duration: 21.612 ms  statement: SELECT id, status FROM reporting_items WHERE id = 15162
+2026-10-02T03:00:10.086662+00:00 rpt-db-02 postgres[22551]: LOG:  connection authorized: user=app database=reporting application_name=worker
+2026-10-02T03:01:06.861441+00:00 rpt-db-02 postgres[22551]: LOG:  duration: 14.895 ms  statement: SELECT * FROM customers WHERE email = 'kabir.novak@example.com'
+2026-10-02T03:01:40.845172+00:00 rpt-db-02 postgres[22551]: [94-1] LOG:  duration: 19.452 ms  statement: SELECT id, status FROM reporting_items WHERE id = 953850
+2026-10-02T03:01:46.362123+00:00 rpt-db-02 postgres[22551]: [39-1] LOG:  duration: 14.790 ms  statement: SELECT id, status FROM reporting_items WHERE id = 262090
+2026-10-02T03:03:09.981609+00:00 rpt-db-02 postgres[22551]: [34-1] LOG:  duration: 35.574 ms  statement: SELECT id, status FROM reporting_items WHERE id = 2143
+2026-10-02T03:03:54.349669+00:00 rpt-db-02 postgres[22551]: LOG:  connection authorized: user=app database=reporting application_name=api
+2026-10-02T03:05:35.396975+00:00 rpt-db-02 postgres[22551]: LOG:  duration: 17.106 ms  statement: SELECT * FROM customers WHERE email = 'li.iyer49@example.com'
+2026-10-02T03:06:13.961163+00:00 rpt-db-02 postgres[22551]: LOG:  connection authorized: user=app database=reporting application_name=worker
+2026-10-02T03:07:39.066146+00:00 rpt-db-02 postgres[22551]: [99-1] LOG:  duration: 40.120 ms  statement: SELECT id, status FROM reporting_items WHERE id = 789492
+2026-10-02T03:09:40.120475+00:00 rpt-db-02 postgres[22551]: LOG:  duration: 11.925 ms  statement: SELECT * FROM customers WHERE email = 'rohan.iyer@example.com'
+2026-10-02T03:09:44.223187+00:00 rpt-db-02 postgres[22551]: LOG:  connection authorized: user=app database=reporting application_name=api
+2026-10-02T03:09:54.072546+00:00 rpt-db-02 postgres[22551]: LOG:  checkpoint complete: wrote 928 buffers
+2026-10-02T03:09:54.848734+00:00 rpt-db-02 postgres[22551]: LOG:  connection authorized: user=app database=reporting application_name=reports
+2026-10-02T03:10:00.802000+00:00 rpt-db-02 disk-monitor[20593]: CRITICAL: /var/data usage 100% (0 bytes free)
+2026-10-02T03:10:32.059974+00:00 rpt-db-02 postgres[22551]: [28-1] LOG:  duration: 26.706 ms  statement: SELECT id, status FROM reporting_items WHERE id = 587768
+2026-10-02T03:11:01.153056+00:00 rpt-db-02 postgres[22551]: LOG:  checkpoint complete: wrote 2863 buffers
+2026-10-02T03:11:03.282774+00:00 rpt-db-02 postgres[22551]: LOG:  automatic vacuum of table "reporting.public.audit": index scans: 1
+2026-10-02T03:11:48.619330+00:00 rpt-db-02 postgres[22551]: [32-1] LOG:  duration: 30.771 ms  statement: SELECT id, status FROM reporting_items WHERE id = 691826
+2026-10-02T03:14:07.798397+00:00 rpt-db-02 postgres[22551]: [9-1] LOG:  duration: 15.521 ms  statement: SELECT id, status FROM reporting_items WHERE id = 354907
+2026-10-02T03:14:12.354979+00:00 rpt-db-02 postgres[22551]: LOG:  duration: 10.466 ms  statement: SELECT * FROM customers WHERE email = 'rahul.nair@example.com'
+2026-10-02T03:14:17.958264+00:00 rpt-db-02 postgres[22551]: ERROR:  could not extend file "base/16384/24576": No space left on device
+2026-10-02T03:15:05.679286+00:00 rpt-db-02 postgres[22551]: ERROR:  could not extend file "base/16384/24577": No space left on device
+2026-10-02T03:15:15.062595+00:00 rpt-db-02 postgres[22551]: [38-1] LOG:  duration: 25.243 ms  statement: SELECT id, status FROM reporting_items WHERE id = 569479
+2026-10-02T03:16:10.132583+00:00 rpt-db-02 postgres[22551]: ERROR:  could not extend file "base/16384/24578": No space left on device
+2026-10-02T03:16:10.406881+00:00 rpt-db-02 postgres[22551]: [56-1] LOG:  duration: 28.897 ms  statement: SELECT id, status FROM reporting_items WHERE id = 935849
+2026-10-02T03:18:49.106795+00:00 rpt-db-02 postgres[22551]: [94-1] LOG:  duration: 34.387 ms  statement: SELECT id, status FROM reporting_items WHERE id = 189792
+2026-10-02T03:18:50.728594+00:00 rpt-db-02 postgres[22551]: LOG:  duration: 21.185 ms  statement: SELECT * FROM customers WHERE email = 'meera.iyer@example.com'
+2026-10-02T03:19:00.937918+00:00 rpt-db-02 postgres[22551]: [20-1] LOG:  duration: 5.345 ms  statement: SELECT id, status FROM reporting_items WHERE id = 484851
+2026-10-02T03:19:53.111899+00:00 rpt-db-02 postgres[22551]: LOG:  connection authorized: user=app database=reporting application_name=api
+2026-10-02T03:20:04.254446+00:00 rpt-db-02 postgres[22551]: [99-1] LOG:  duration: 36.989 ms  statement: SELECT id, status FROM reporting_items WHERE id = 998285
+2026-10-02T03:20:13.366773+00:00 rpt-db-02 postgres[22551]: [43-1] LOG:  duration: 14.569 ms  statement: SELECT id, status FROM reporting_items WHERE id = 370084
+2026-10-02T03:20:43.497583+00:00 rpt-db-02 postgres[22551]: [76-1] LOG:  duration: 3.739 ms  statement: SELECT id, status FROM reporting_items WHERE id = 114972
+2026-10-02T03:20:58.536118+00:00 rpt-db-02 postgres[22551]: ERROR:  could not extend file "base/16384/24579": No space left on device
+2026-10-02T03:21:00.917161+00:00 rpt-db-02 postgres[22551]: ERROR:  could not extend file "base/16384/24580": No space left on device
+2026-10-02T03:21:14.259153+00:00 rpt-db-02 postgres[22551]: [10-1] LOG:  duration: 5.892 ms  statement: SELECT id, status FROM reporting_items WHERE id = 55179
+2026-10-02T03:21:47.760549+00:00 rpt-db-02 postgres[22551]: [83-1] LOG:  duration: 10.878 ms  statement: SELECT id, status FROM reporting_items WHERE id = 222689
+2026-10-02T03:21:55.999366+00:00 rpt-db-02 CRON[4956]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_69772b8a87fcf43c664fca2c)
+2026-10-02T03:22:05.683403+00:00 rpt-db-02 postgres[22551]: [45-1] LOG:  duration: 21.282 ms  statement: SELECT id, status FROM reporting_items WHERE id = 297889
+2026-10-02T03:22:24.305521+00:00 rpt-db-02 postgres[22551]: [74-1] LOG:  duration: 21.876 ms  statement: SELECT id, status FROM reporting_items WHERE id = 546186
+2026-10-02T03:24:54.626191+00:00 rpt-db-02 postgres[22551]: LOG:  checkpoint complete: wrote 1307 buffers
+2026-10-02T03:24:56.197895+00:00 rpt-db-02 postgres[22551]: ERROR:  could not extend file "base/16384/24581": No space left on device
+2026-10-02T03:26:05.516054+00:00 rpt-db-02 postgres[22551]: [78-1] LOG:  duration: 3.944 ms  statement: SELECT id, status FROM reporting_items WHERE id = 114591
+2026-10-02T03:27:08.601793+00:00 rpt-db-02 postgres[22551]: LOG:  duration: 30.934 ms  statement: SELECT * FROM customers WHERE email = 'neha.verma@example.com'
+2026-10-02T03:27:52.878203+00:00 rpt-db-02 postgres[22551]: ERROR:  could not extend file "base/16384/24582": No space left on device
+2026-10-02T03:29:03.310804+00:00 rpt-db-02 postgres[22551]: [43-1] LOG:  duration: 12.492 ms  statement: SELECT id, status FROM reporting_items WHERE id = 523392
+2026-10-02T03:30:04.471548+00:00 rpt-db-02 postgres[22551]: ERROR:  could not extend file "base/16384/24583": No space left on device
+2026-10-02T03:30:24.691364+00:00 rpt-db-02 postgres[22551]: LOG:  duration: 6.248 ms  statement: UPDATE customers SET phone = '+1-555-0187' WHERE id = 80960
+2026-10-02T03:30:38.689219+00:00 rpt-db-02 postgres[22551]: ERROR:  could not extend file "base/16384/24584": No space left on device
+2026-10-02T03:31:55.357975+00:00 rpt-db-02 postgres[22551]: LOG:  automatic vacuum of table "reporting.public.audit": index scans: 1
+2026-10-02T03:33:21.154359+00:00 rpt-db-02 postgres[22551]: ERROR:  could not extend file "base/16384/24585": No space left on device
+2026-10-02T03:33:48.562548+00:00 rpt-db-02 postgres[22551]: [23-1] LOG:  duration: 18.391 ms  statement: SELECT id, status FROM reporting_items WHERE id = 995687
+2026-10-02T03:34:12.646006+00:00 rpt-db-02 postgres[22551]: [62-1] LOG:  duration: 23.291 ms  statement: SELECT id, status FROM reporting_items WHERE id = 323225
+2026-10-02T03:34:14.428205+00:00 rpt-db-02 postgres[22551]: [30-1] LOG:  duration: 6.589 ms  statement: SELECT id, status FROM reporting_items WHERE id = 918039
+2026-10-02T03:34:24.114149+00:00 rpt-db-02 postgres[22551]: [56-1] LOG:  duration: 23.798 ms  statement: SELECT id, status FROM reporting_items WHERE id = 762062
+2026-10-02T03:34:24.338296+00:00 rpt-db-02 postgres[22551]: ERROR:  could not extend file "base/16384/24586": No space left on device
+2026-10-02T03:34:26.050267+00:00 rpt-db-02 postgres[22551]: ERROR:  could not extend file "base/16384/24587": No space left on device
+2026-10-02T03:35:57.015197+00:00 rpt-db-02 postgres[22551]: LOG:  duration: 20.690 ms  statement: UPDATE customers SET phone = '+1-555-0168' WHERE id = 19198
+2026-10-02T03:36:43.073745+00:00 rpt-db-02 postgres[22551]: [8-1] LOG:  duration: 26.582 ms  statement: SELECT id, status FROM reporting_items WHERE id = 593241
+2026-10-02T03:40:26.675144+00:00 rpt-db-02 postgres[22551]: LOG:  checkpoint complete: wrote 747 buffers
+2026-10-02T03:40:40.050882+00:00 rpt-db-02 postgres[22551]: [5-1] LOG:  duration: 15.682 ms  statement: SELECT id, status FROM reporting_items WHERE id = 733576
+2026-10-02T03:41:38.102808+00:00 rpt-db-02 postgres[22551]: [15-1] LOG:  duration: 27.984 ms  statement: SELECT id, status FROM reporting_items WHERE id = 527072
+2026-10-02T03:41:49.229105+00:00 rpt-db-02 CRON[4956]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_5c5fe352ca280ed0a65db89f)
+2026-10-02T03:44:00.559732+00:00 rpt-db-02 postgres[22551]: [50-1] LOG:  duration: 34.927 ms  statement: SELECT id, status FROM reporting_items WHERE id = 834558
+2026-10-02T03:44:12.330048+00:00 rpt-db-02 postgres[22551]: LOG:  checkpoint complete: wrote 2936 buffers
+2026-10-02T03:45:09.215341+00:00 rpt-db-02 postgres[22551]: [22-1] LOG:  duration: 38.384 ms  statement: SELECT id, status FROM reporting_items WHERE id = 803414
+2026-10-02T03:45:18.435631+00:00 rpt-db-02 postgres[22551]: LOG:  duration: 6.908 ms  statement: UPDATE customers SET phone = '+1-555-0196' WHERE id = 44981
+2026-10-02T03:45:52.777948+00:00 rpt-db-02 postgres[22551]: LOG:  duration: 24.238 ms  statement: UPDATE customers SET phone = '+1-555-0176' WHERE id = 39194
+2026-10-02T03:46:19.987875+00:00 rpt-db-02 postgres[22551]: [89-1] LOG:  duration: 15.894 ms  statement: SELECT id, status FROM reporting_items WHERE id = 336786
+2026-10-02T03:46:22.630216+00:00 rpt-db-02 postgres[22551]: [58-1] LOG:  duration: 6.501 ms  statement: SELECT id, status FROM reporting_items WHERE id = 840810
+2026-10-02T03:48:29.717033+00:00 rpt-db-02 postgres[22551]: LOG:  duration: 12.508 ms  statement: SELECT * FROM customers WHERE email = 'rohan.nair@example.com'
+2026-10-02T03:51:12.493923+00:00 rpt-db-02 postgres[22551]: [2-1] LOG:  duration: 34.271 ms  statement: SELECT id, status FROM reporting_items WHERE id = 242170
+2026-10-02T03:55:59.286101+00:00 rpt-db-02 postgres[22551]: LOG:  duration: 14.184 ms  statement: SELECT * FROM customers WHERE email = 'tomas.sharma@example.com'
+2026-10-02T03:57:09.493125+00:00 rpt-db-02 postgres[22551]: [29-1] LOG:  duration: 27.712 ms  statement: SELECT id, status FROM reporting_items WHERE id = 194896
+2026-10-02T03:58:22.709873+00:00 rpt-db-02 postgres[22551]: [2-1] LOG:  duration: 37.625 ms  statement: SELECT id, status FROM reporting_items WHERE id = 644950
+2026-10-02T04:01:42.957053+00:00 rpt-db-02 postgres[22551]: [57-1] LOG:  duration: 25.478 ms  statement: SELECT id, status FROM reporting_items WHERE id = 34303
+2026-10-02T04:04:07.624842+00:00 rpt-db-02 postgres[22551]: [33-1] LOG:  duration: 13.619 ms  statement: SELECT id, status FROM reporting_items WHERE id = 576081
+2026-10-02T04:04:14.806749+00:00 rpt-db-02 postgres[22551]: LOG:  duration: 11.210 ms  statement: SELECT * FROM customers WHERE email = 'meera.singh@example.com'
+2026-10-02T04:04:59.666920+00:00 rpt-db-02 postgres[22551]: LOG:  connection authorized: user=app database=reporting application_name=worker
+2026-10-02T04:05:24.358391+00:00 rpt-db-02 CRON[4956]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_b53079622874dc196558ba0e)
+2026-10-02T04:05:29.606865+00:00 rpt-db-02 postgres[22551]: [28-1] LOG:  duration: 9.468 ms  statement: SELECT id, status FROM reporting_items WHERE id = 154422
+2026-10-02T04:05:59.706910+00:00 rpt-db-02 postgres[22551]: LOG:  duration: 29.685 ms  statement: UPDATE customers SET phone = '+1-555-0123' WHERE id = 61890
+2026-10-02T04:06:30.188956+00:00 rpt-db-02 postgres[22551]: LOG:  duration: 8.330 ms  statement: SELECT * FROM customers WHERE email = 'arjun.sharma22@example.com'
+2026-10-02T04:08:34.069196+00:00 rpt-db-02 postgres[22551]: [26-1] LOG:  duration: 38.884 ms  statement: SELECT id, status FROM reporting_items WHERE id = 907379
+2026-10-02T04:08:44.943907+00:00 rpt-db-02 postgres[22551]: LOG:  duration: 2.739 ms  statement: UPDATE customers SET phone = '+1-555-0155' WHERE id = 49518
+2026-10-02T04:09:17.594935+00:00 rpt-db-02 postgres[22551]: [27-1] LOG:  duration: 29.711 ms  statement: SELECT id, status FROM reporting_items WHERE id = 698831
+2026-10-02T04:09:29.113087+00:00 rpt-db-02 postgres[22551]: LOG:  duration: 21.330 ms  statement: SELECT * FROM customers WHERE email = 'ananya.sharma8@example.com'
+2026-10-02T04:11:11.554895+00:00 rpt-db-02 postgres[22551]: [68-1] LOG:  duration: 29.654 ms  statement: SELECT id, status FROM reporting_items WHERE id = 763682
+2026-10-02T04:11:37.239649+00:00 rpt-db-02 postgres[22551]: [84-1] LOG:  duration: 31.814 ms  statement: SELECT id, status FROM reporting_items WHERE id = 634821
+2026-10-02T04:11:38.727745+00:00 rpt-db-02 postgres[22551]: LOG:  duration: 16.822 ms  statement: SELECT * FROM customers WHERE email = 'fatima.khan90@example.com'
+2026-10-02T04:12:37.190740+00:00 rpt-db-02 postgres[22551]: LOG:  duration: 6.184 ms  statement: SELECT * FROM customers WHERE email = 'meera.mehta23@example.com'
+2026-10-02T04:13:33.121002+00:00 rpt-db-02 postgres[22551]: LOG:  duration: 16.151 ms  statement: SELECT * FROM customers WHERE email = 'kabir.nair92@example.com'
+2026-10-02T04:14:32.974306+00:00 rpt-db-02 postgres[22551]: LOG:  duration: 13.815 ms  statement: UPDATE customers SET phone = '+1-555-0104' WHERE id = 83992
+2026-10-02T04:15:06.715631+00:00 rpt-db-02 postgres[22551]: LOG:  duration: 14.574 ms  statement: SELECT * FROM customers WHERE email = 'ananya.patel69@example.com'
+2026-10-02T04:15:07.299699+00:00 rpt-db-02 postgres[22551]: [4-1] LOG:  duration: 3.648 ms  statement: SELECT id, status FROM reporting_items WHERE id = 94780
+2026-10-02T04:15:45.051882+00:00 rpt-db-02 postgres[22551]: LOG:  checkpoint complete: wrote 1790 buffers
+2026-10-02T04:15:46.292063+00:00 rpt-db-02 postgres[22551]: LOG:  checkpoint complete: wrote 3494 buffers
+2026-10-02T04:15:52.581969+00:00 rpt-db-02 postgres[22551]: LOG:  checkpoint complete: wrote 1004 buffers
+2026-10-02T04:16:21.134039+00:00 rpt-db-02 postgres[22551]: LOG:  duration: 4.517 ms  statement: UPDATE customers SET phone = '+1-555-0138' WHERE id = 44328
+2026-10-02T04:18:10.968753+00:00 rpt-db-02 postgres[22551]: LOG:  checkpoint complete: wrote 2031 buffers
+2026-10-02T04:20:15.276670+00:00 rpt-db-02 postgres[22551]: LOG:  duration: 25.987 ms  statement: SELECT * FROM customers WHERE email = 'sara.iyer@example.com'
+2026-10-02T04:21:47.404786+00:00 rpt-db-02 postgres[22551]: LOG:  checkpoint complete: wrote 1762 buffers
+2026-10-02T04:21:50.038218+00:00 rpt-db-02 postgres[22551]: [85-1] LOG:  duration: 25.673 ms  statement: SELECT id, status FROM reporting_items WHERE id = 594426
+2026-10-02T04:22:24.744823+00:00 rpt-db-02 postgres[22551]: [45-1] LOG:  duration: 16.956 ms  statement: SELECT id, status FROM reporting_items WHERE id = 986715
+2026-10-02T04:22:29.028823+00:00 rpt-db-02 postgres[22551]: LOG:  automatic vacuum of table "reporting.public.audit": index scans: 1
+2026-10-02T04:22:29.750770+00:00 rpt-db-02 postgres[22551]: [51-1] LOG:  duration: 2.941 ms  statement: SELECT id, status FROM reporting_items WHERE id = 188897
+2026-10-02T04:23:55.179065+00:00 rpt-db-02 postgres[22551]: LOG:  connection authorized: user=app database=reporting application_name=api
+2026-10-02T04:26:37.638081+00:00 rpt-db-02 postgres[22551]: [13-1] LOG:  duration: 30.204 ms  statement: SELECT id, status FROM reporting_items WHERE id = 150962
+2026-10-02T04:26:42.447009+00:00 rpt-db-02 postgres[22551]: [2-1] LOG:  duration: 3.941 ms  statement: SELECT id, status FROM reporting_items WHERE id = 48144
+2026-10-02T04:27:39.827005+00:00 rpt-db-02 postgres[22551]: LOG:  connection authorized: user=app database=reporting application_name=reports
+2026-10-02T04:28:07.851499+00:00 rpt-db-02 postgres[22551]: LOG:  checkpoint complete: wrote 334 buffers
+2026-10-02T04:28:59.794121+00:00 rpt-db-02 postgres[22551]: [37-1] LOG:  duration: 13.891 ms  statement: SELECT id, status FROM reporting_items WHERE id = 293479
+2026-10-02T04:29:07.677110+00:00 rpt-db-02 postgres[22551]: LOG:  checkpoint complete: wrote 1734 buffers
+2026-10-02T04:31:06.093456+00:00 rpt-db-02 postgres[22551]: LOG:  duration: 3.603 ms  statement: SELECT * FROM customers WHERE email = 'sara.patel@example.com'
+2026-10-02T04:35:50.523691+00:00 rpt-db-02 postgres[22551]: LOG:  checkpoint complete: wrote 2535 buffers
+2026-10-02T04:39:43.008429+00:00 rpt-db-02 postgres[22551]: [26-1] LOG:  duration: 31.588 ms  statement: SELECT id, status FROM reporting_items WHERE id = 761340
+2026-10-02T04:39:57.980151+00:00 rpt-db-02 CRON[4956]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_9f5083f998f10f4d68876605)
+2026-10-02T04:40:00.402750+00:00 rpt-db-02 postgres[22551]: [33-1] LOG:  duration: 33.963 ms  statement: SELECT id, status FROM reporting_items WHERE id = 70053
+2026-10-02T04:41:06.796172+00:00 rpt-db-02 postgres[22551]: [68-1] LOG:  duration: 29.861 ms  statement: SELECT id, status FROM reporting_items WHERE id = 268234
+2026-10-02T04:41:28.189358+00:00 rpt-db-02 postgres[22551]: LOG:  connection authorized: user=app database=reporting application_name=worker
+2026-10-02T04:42:04.164398+00:00 rpt-db-02 postgres[22551]: LOG:  automatic vacuum of table "reporting.public.audit": index scans: 1
+2026-10-02T04:42:10.592155+00:00 rpt-db-02 postgres[22551]: LOG:  duration: 3.280 ms  statement: UPDATE customers SET phone = '+1-555-0103' WHERE id = 69455
+2026-10-02T04:42:22.056453+00:00 rpt-db-02 CRON[4956]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_9ebf344793cdd46ac4fa7abd)
+2026-10-02T04:42:25.130044+00:00 rpt-db-02 postgres[22551]: [83-1] LOG:  duration: 6.333 ms  statement: SELECT id, status FROM reporting_items WHERE id = 618311
+2026-10-02T04:46:47.984147+00:00 rpt-db-02 postgres[22551]: [82-1] LOG:  duration: 11.946 ms  statement: SELECT id, status FROM reporting_items WHERE id = 346071
+2026-10-02T04:47:09.051331+00:00 rpt-db-02 postgres[22551]: [49-1] LOG:  duration: 23.965 ms  statement: SELECT id, status FROM reporting_items WHERE id = 164245
+2026-10-02T04:47:37.702765+00:00 rpt-db-02 postgres[22551]: [38-1] LOG:  duration: 9.645 ms  statement: SELECT id, status FROM reporting_items WHERE id = 447489
+2026-10-02T04:49:53.181822+00:00 rpt-db-02 postgres[22551]: LOG:  connection authorized: user=app database=reporting application_name=reports
+2026-10-02T04:50:14.578490+00:00 rpt-db-02 CRON[4956]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_a36cf69789b70d4878357d16)
+2026-10-02T04:51:26.997058+00:00 rpt-db-02 postgres[22551]: LOG:  duration: 14.864 ms  statement: UPDATE customers SET phone = '+1-555-0115' WHERE id = 15595
+2026-10-02T04:52:51.598915+00:00 rpt-db-02 postgres[22551]: [76-1] LOG:  duration: 28.989 ms  statement: SELECT id, status FROM reporting_items WHERE id = 788367
+2026-10-02T04:54:03.875400+00:00 rpt-db-02 postgres[22551]: [93-1] LOG:  duration: 19.722 ms  statement: SELECT id, status FROM reporting_items WHERE id = 164758
+2026-10-02T04:54:46.197116+00:00 rpt-db-02 postgres[22551]: [91-1] LOG:  duration: 28.347 ms  statement: SELECT id, status FROM reporting_items WHERE id = 894051
+2026-10-02T04:55:26.645727+00:00 rpt-db-02 postgres[22551]: LOG:  duration: 4.799 ms  statement: UPDATE customers SET phone = '+1-555-0159' WHERE id = 21402
+2026-10-02T04:57:55.123291+00:00 rpt-db-02 postgres[22551]: [64-1] LOG:  duration: 22.629 ms  statement: SELECT id, status FROM reporting_items WHERE id = 848370
+2026-10-02T05:01:34.483377+00:00 rpt-db-02 postgres[22551]: [2-1] LOG:  duration: 7.561 ms  statement: SELECT id, status FROM reporting_items WHERE id = 150275
+2026-10-02T05:02:08.491589+00:00 rpt-db-02 postgres[22551]: LOG:  duration: 3.624 ms  statement: SELECT * FROM customers WHERE email = 'meera.gupta59@example.com'
+2026-10-02T05:02:30.071183+00:00 rpt-db-02 CRON[4956]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_55ef4f4f81ba477a48952737)
+2026-10-02T05:02:33.820632+00:00 rpt-db-02 postgres[22551]: [23-1] LOG:  duration: 20.955 ms  statement: SELECT id, status FROM reporting_items WHERE id = 906043
+2026-10-02T05:04:17.927197+00:00 rpt-db-02 postgres[22551]: LOG:  connection authorized: user=app database=reporting application_name=worker
+2026-10-02T05:04:46.771527+00:00 rpt-db-02 postgres[22551]: [92-1] LOG:  duration: 40.544 ms  statement: SELECT id, status FROM reporting_items WHERE id = 102251
+2026-10-02T05:08:30.937041+00:00 rpt-db-02 postgres[22551]: [90-1] LOG:  duration: 22.268 ms  statement: SELECT id, status FROM reporting_items WHERE id = 599146
+2026-10-02T05:08:43.405689+00:00 rpt-db-02 postgres[22551]: LOG:  connection authorized: user=app database=reporting application_name=api
+2026-10-02T05:11:00.101735+00:00 rpt-db-02 CRON[4956]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_1094105347c5e624ecf0085d)
+2026-10-02T05:11:26.644805+00:00 rpt-db-02 postgres[22551]: [86-1] LOG:  duration: 33.442 ms  statement: SELECT id, status FROM reporting_items WHERE id = 103030
+2026-10-02T05:14:36.887167+00:00 rpt-db-02 postgres[22551]: LOG:  duration: 3.162 ms  statement: UPDATE customers SET phone = '+1-555-0111' WHERE id = 47579
+2026-10-02T05:16:02.857033+00:00 rpt-db-02 postgres[22551]: LOG:  checkpoint complete: wrote 1771 buffers
+2026-10-02T05:16:21.470834+00:00 rpt-db-02 postgres[22551]: [24-1] LOG:  duration: 6.688 ms  statement: SELECT id, status FROM reporting_items WHERE id = 415292
+2026-10-02T05:18:56.707136+00:00 rpt-db-02 postgres[22551]: LOG:  connection authorized: user=app database=reporting application_name=api
+2026-10-02T05:19:09.742768+00:00 rpt-db-02 postgres[22551]: LOG:  connection authorized: user=app database=reporting application_name=api
+2026-10-02T05:21:30.973582+00:00 rpt-db-02 postgres[22551]: [46-1] LOG:  duration: 35.855 ms  statement: SELECT id, status FROM reporting_items WHERE id = 795421
+2026-10-02T05:21:33.288038+00:00 rpt-db-02 postgres[22551]: LOG:  duration: 7.937 ms  statement: SELECT * FROM customers WHERE email = 'priya.das@example.com'
+2026-10-02T05:22:30.410872+00:00 rpt-db-02 postgres[22551]: LOG:  checkpoint complete: wrote 894 buffers
+2026-10-02T05:23:15.007111+00:00 rpt-db-02 postgres[22551]: [98-1] LOG:  duration: 4.473 ms  statement: SELECT id, status FROM reporting_items WHERE id = 138895
+2026-10-02T05:23:16.178068+00:00 rpt-db-02 postgres[22551]: LOG:  checkpoint complete: wrote 3650 buffers
+2026-10-02T05:25:00.275000+00:00 rpt-db-02 logrotate[30042]: rotating /var/data/exports (rotation re-enabled)
+2026-10-02T05:28:01.398806+00:00 rpt-db-02 postgres[22551]: LOG:  duration: 22.645 ms  statement: SELECT * FROM customers WHERE email = 'kavya.gupta11@example.com'
+2026-10-02T05:28:16.883698+00:00 rpt-db-02 postgres[22551]: LOG:  automatic vacuum of table "reporting.public.audit": index scans: 1
+2026-10-02T05:28:55.696493+00:00 rpt-db-02 postgres[22551]: [53-1] LOG:  duration: 37.515 ms  statement: SELECT id, status FROM reporting_items WHERE id = 746951
+2026-10-02T05:30:00.432000+00:00 rpt-db-02 disk-monitor[20593]: INFO: /var/data usage 42%
+2026-10-02T05:31:56.665143+00:00 rpt-db-02 postgres[22551]: [52-1] LOG:  duration: 26.902 ms  statement: SELECT id, status FROM reporting_items WHERE id = 415332
+2026-10-02T05:32:14.106698+00:00 rpt-db-02 postgres[22551]: [64-1] LOG:  duration: 38.769 ms  statement: SELECT id, status FROM reporting_items WHERE id = 379444
+2026-10-02T05:32:29.302731+00:00 rpt-db-02 postgres[22551]: LOG:  automatic vacuum of table "reporting.public.audit": index scans: 1
+2026-10-02T05:33:02.028927+00:00 rpt-db-02 postgres[22551]: [94-1] LOG:  duration: 1.349 ms  statement: SELECT id, status FROM reporting_items WHERE id = 446965
+2026-10-02T05:33:27.669659+00:00 rpt-db-02 postgres[22551]: LOG:  connection authorized: user=app database=reporting application_name=api
+2026-10-02T05:34:14.538475+00:00 rpt-db-02 postgres[22551]: LOG:  connection authorized: user=app database=reporting application_name=worker
+2026-10-02T05:35:51.840247+00:00 rpt-db-02 postgres[22551]: [94-1] LOG:  duration: 30.946 ms  statement: SELECT id, status FROM reporting_items WHERE id = 307492
+2026-10-02T05:36:47.530493+00:00 rpt-db-02 postgres[22551]: [31-1] LOG:  duration: 9.133 ms  statement: SELECT id, status FROM reporting_items WHERE id = 587031
+2026-10-02T05:37:44.069226+00:00 rpt-db-02 postgres[22551]: [68-1] LOG:  duration: 17.558 ms  statement: SELECT id, status FROM reporting_items WHERE id = 208377
+2026-10-02T05:38:07.213644+00:00 rpt-db-02 postgres[22551]: [97-1] LOG:  duration: 38.330 ms  statement: SELECT id, status FROM reporting_items WHERE id = 913695
+2026-10-02T05:39:11.472030+00:00 rpt-db-02 postgres[22551]: [3-1] LOG:  duration: 29.473 ms  statement: SELECT id, status FROM reporting_items WHERE id = 710836
+2026-10-02T05:39:34.157059+00:00 rpt-db-02 postgres[22551]: LOG:  connection authorized: user=app database=reporting application_name=worker
+2026-10-02T05:40:05.461005+00:00 rpt-db-02 postgres[22551]: [68-1] LOG:  duration: 10.148 ms  statement: SELECT id, status FROM reporting_items WHERE id = 834479
+2026-10-02T05:40:50.631298+00:00 rpt-db-02 postgres[22551]: LOG:  checkpoint complete: wrote 1851 buffers
+2026-10-02T05:46:00.874277+00:00 rpt-db-02 postgres[22551]: LOG:  automatic vacuum of table "reporting.public.audit": index scans: 1
+2026-10-02T05:48:29.514623+00:00 rpt-db-02 postgres[22551]: [93-1] LOG:  duration: 12.578 ms  statement: SELECT id, status FROM reporting_items WHERE id = 230903
+2026-10-02T05:48:56.368822+00:00 rpt-db-02 postgres[22551]: LOG:  duration: 23.956 ms  statement: UPDATE customers SET phone = '+1-555-0130' WHERE id = 80146
+2026-10-02T05:51:02.498076+00:00 rpt-db-02 postgres[22551]: [93-1] LOG:  duration: 38.676 ms  statement: SELECT id, status FROM reporting_items WHERE id = 624631
+2026-10-02T05:51:26.285277+00:00 rpt-db-02 postgres[22551]: [39-1] LOG:  duration: 21.663 ms  statement: SELECT id, status FROM reporting_items WHERE id = 563296
+2026-10-02T05:51:58.587909+00:00 rpt-db-02 postgres[22551]: [38-1] LOG:  duration: 16.693 ms  statement: SELECT id, status FROM reporting_items WHERE id = 106517
+2026-10-02T05:52:32.547943+00:00 rpt-db-02 postgres[22551]: LOG:  checkpoint complete: wrote 593 buffers
+2026-10-02T05:55:28.721586+00:00 rpt-db-02 postgres[22551]: [76-1] LOG:  duration: 5.198 ms  statement: SELECT id, status FROM reporting_items WHERE id = 969651
+2026-10-02T05:55:36.009631+00:00 rpt-db-02 postgres[22551]: LOG:  connection authorized: user=app database=reporting application_name=worker
+2026-10-02T05:56:00.947256+00:00 rpt-db-02 postgres[22551]: [61-1] LOG:  duration: 34.910 ms  statement: SELECT id, status FROM reporting_items WHERE id = 290267
+2026-10-02T05:56:11.676979+00:00 rpt-db-02 postgres[22551]: [80-1] LOG:  duration: 2.959 ms  statement: SELECT id, status FROM reporting_items WHERE id = 191332
+2026-10-02T05:57:11.731709+00:00 rpt-db-02 postgres[22551]: LOG:  duration: 3.138 ms  statement: SELECT * FROM customers WHERE email = 'arjun.khan@example.com'
+2026-10-02T05:58:13.908731+00:00 rpt-db-02 postgres[22551]: LOG:  duration: 20.264 ms  statement: SELECT * FROM customers WHERE email = 'daniel.iyer@example.com'

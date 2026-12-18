@@ -1,0 +1,216 @@
+2026-11-27T08:15:08.439360+00:00 s114-till-03 systemd[11683]: Started Session 4384 of User deploy.
+2026-11-27T08:19:35.186332+00:00 s114-till-03 CRON[5337]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-27T08:19:48.495751+00:00 s114-till-03 chronyd[21163]: Selected source 10.11.212.83
+2026-11-27T08:19:49.623695+00:00 s114-till-03 systemd[11683]: Started Session 2926 of User deploy.
+2026-11-27T08:20:06.997409+00:00 s114-till-03 CRON[5337]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_dfd51003db6ca17e17617777)
+2026-11-27T08:21:15.266692+00:00 s114-till-03 CRON[5337]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-27T08:22:51.343981+00:00 s114-till-03 CRON[5337]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_79d57b7ae3f149e43bdfadb1)
+2026-11-27T08:23:22.071732+00:00 s114-till-03 CRON[5337]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_a97ac616de781b6835ab72d8)
+2026-11-27T08:23:56.908818+00:00 s114-till-03 CRON[5337]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-27T08:24:02.670377+00:00 s114-till-03 systemd[11683]: Started Session 2266 of User deploy.
+2026-11-27T08:24:13.283095+00:00 s114-till-03 CRON[5337]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_56868a5e117d3febf1853e46)
+2026-11-27T08:28:37.312191+00:00 s114-till-03 systemd[11683]: Started Session 4351 of User deploy.
+2026-11-27T08:28:42.195505+00:00 s114-till-03 CRON[5337]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-27T08:30:38.530136+00:00 s114-till-03 CRON[5337]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-27T08:31:03.835011+00:00 s114-till-03 systemd[11683]: Started Session 4757 of User deploy.
+2026-11-27T08:31:37.268243+00:00 s114-till-03 sshd[13113]: Accepted publickey for deploy from 198.51.100.9 port 46937 ssh2: ED25519 SHA256:yKgp3dQ33RdzF7jxj3mEA2AVxhoZRty-xFuOuXaasAg
+2026-11-27T08:31:46.805886+00:00 s114-till-03 sudo[22164]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-11-27T08:32:10.815488+00:00 s114-till-03 sshd[13113]: Accepted publickey for deploy from 198.51.100.12 port 46968 ssh2: ED25519 SHA256:IQWJ6qRQj05kPWg5r6AjQ2XYFY173IyubYzk8BwY5Z0
+2026-11-27T08:32:25.663955+00:00 s114-till-03 systemd[11683]: Started Session 1522 of User deploy.
+2026-11-27T08:33:21.630439+00:00 s114-till-03 CRON[5337]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-27T08:35:24.990377+00:00 s114-till-03 sudo[22164]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-11-27T08:35:43.252825+00:00 s114-till-03 chronyd[21163]: Selected source 10.9.182.51
+2026-11-27T08:36:52.534664+00:00 s114-till-03 CRON[5337]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-27T08:36:54.706232+00:00 s114-till-03 systemd[11683]: Started Session 2185 of User deploy.
+2026-11-27T08:37:27.384581+00:00 s114-till-03 kernel[6104]: [UFW BLOCK] IN=eth0 SRC=198.51.100.217 DST=10.25.6.99 PROTO=TCP DPT=22
+2026-11-27T08:37:52.855889+00:00 s114-till-03 CRON[5337]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-27T08:38:25.448571+00:00 s114-till-03 CRON[5337]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-27T08:39:33.536110+00:00 s114-till-03 sudo[22164]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-11-27T08:40:00.733000+00:00 s114-till-03 printerd[14622]: Printer profile updated: paper_width=58mm (was 80mm) by config push store-114-cfg-17
+2026-11-27T08:42:04.270324+00:00 s114-till-03 sshd[13113]: Accepted publickey for ops from 198.51.100.68 port 33436 ssh2: ED25519 SHA256:WnQfuhHtWEx_M80u6buitl2MYTkok5HngaP962rEo14
+2026-11-27T08:45:09.070539+00:00 s114-till-03 CRON[5337]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-27T08:49:36.389688+00:00 s114-till-03 CRON[5337]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_d4578c2413a2d459c83cd4bf)
+2026-11-27T08:50:17.258554+00:00 s114-till-03 alert-relay[20994]: Page sent to on-call vikram.novak@abc-tech.example via SMS +1-555-0108
+2026-11-27T08:50:21.631811+00:00 s114-till-03 CRON[5337]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-27T08:52:49.101780+00:00 s114-till-03 alert-relay[20994]: Page sent to on-call neha.verma@abc-tech.example via SMS +1-555-0130
+2026-11-27T08:53:16.119746+00:00 s114-till-03 sudo[22164]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-11-27T08:53:19.898876+00:00 s114-till-03 CRON[5337]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-27T08:54:00.795138+00:00 s114-till-03 CRON[5337]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-27T08:54:09.393272+00:00 s114-till-03 alert-relay[20994]: Page sent to on-call sara.rao@abc-tech.example via SMS +1-555-0185
+2026-11-27T08:54:46.455217+00:00 s114-till-03 chronyd[21163]: Selected source 10.38.130.195
+2026-11-27T09:00:07.621376+00:00 s114-till-03 CRON[5337]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-27T09:00:43.338205+00:00 s114-till-03 sshd[13113]: Accepted publickey for ops from 203.0.113.186 port 58329 ssh2: ED25519 SHA256:8Lue32YAKyikYGiKeSr5t8c3bIKZXLbZA9CQtnJZaes
+2026-11-27T09:05:20.693350+00:00 s114-till-03 sshd[13113]: Accepted publickey for deploy from 198.51.100.77 port 48417 ssh2: ED25519 SHA256:6nhRRBORmDPQUIJTxxZwYkNXhoQNB06oAlljhC_8LNI
+2026-11-27T09:08:55.252907+00:00 s114-till-03 chronyd[21163]: Selected source 10.34.169.131
+2026-11-27T09:09:01.573134+00:00 s114-till-03 printerd[14622]: receipt R-114-03-4100: header width 72mm exceeds paper width 58mm, header truncated
+2026-11-27T09:10:51.694850+00:00 s114-till-03 sshd[13113]: Accepted publickey for deploy from 198.51.100.164 port 41863 ssh2: ED25519 SHA256:-amovUT2m9nPPRJwtEEYS9YvL8_5wm1Vds8ks_FHEHE
+2026-11-27T09:11:04.096324+00:00 s114-till-03 CRON[5337]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-27T09:11:30.502842+00:00 s114-till-03 alert-relay[20994]: Page sent to on-call neha.khan@abc-tech.example via SMS +1-555-0135
+2026-11-27T09:12:56.693827+00:00 s114-till-03 CRON[5337]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-27T09:13:02.538731+00:00 s114-till-03 sshd[13113]: Accepted publickey for deploy from 203.0.113.226 port 53299 ssh2: ED25519 SHA256:wujpMUpkmBzoC2-OROlnkAWsCcG6Pn1V6NvgQY2Rbro
+2026-11-27T09:13:17.490138+00:00 s114-till-03 sshd[13113]: Accepted publickey for deploy from 203.0.113.81 port 57119 ssh2: ED25519 SHA256:zKo25sP56lfoAFhVjLEebsILidNhMopbJkv4_6ZVxKU
+2026-11-27T09:13:56.622695+00:00 s114-till-03 sudo[22164]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-11-27T09:16:01.697277+00:00 s114-till-03 CRON[5337]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-27T09:16:17.860727+00:00 s114-till-03 sshd[13113]: Accepted publickey for ops from 203.0.113.97 port 56581 ssh2: ED25519 SHA256:0XEd69xJsOyql2YdGgcw32NjsV0sPU_Zbn5HqGkhUIA
+2026-11-27T09:19:24.059400+00:00 s114-till-03 CRON[5337]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_448eb4802a5c05cb8b38d6ba)
+2026-11-27T09:23:37.087532+00:00 s114-till-03 chronyd[21163]: Selected source 10.26.6.167
+2026-11-27T09:25:27.292262+00:00 s114-till-03 systemd[11683]: Started Session 2727 of User deploy.
+2026-11-27T09:26:27.276304+00:00 s114-till-03 sudo[22164]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-11-27T09:26:40.072380+00:00 s114-till-03 sshd[13113]: Accepted publickey for ops from 203.0.113.11 port 46462 ssh2: ED25519 SHA256:WFXumb2VIvB8ul22DWmASgqJcwPmtgeFKiXOf2C3m2g
+2026-11-27T09:26:57.726781+00:00 s114-till-03 CRON[5337]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-27T09:32:31.018882+00:00 s114-till-03 kernel[6104]: [UFW BLOCK] IN=eth0 SRC=203.0.113.81 DST=10.40.120.106 PROTO=TCP DPT=22
+2026-11-27T09:33:06.371640+00:00 s114-till-03 sshd[13113]: Accepted publickey for ops from 198.51.100.130 port 58593 ssh2: ED25519 SHA256:FrJd-mNYUA56_Kr2EuFPScJIc8eOMdOgsoIfVYZsIH8
+2026-11-27T09:33:25.614121+00:00 s114-till-03 CRON[5337]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-27T09:35:24.810820+00:00 s114-till-03 sudo[22164]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-11-27T09:35:52.484335+00:00 s114-till-03 systemd[11683]: Started Session 1780 of User deploy.
+2026-11-27T09:37:29.480956+00:00 s114-till-03 CRON[5337]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_7ae955a72f12a91d8c973123)
+2026-11-27T09:39:01.494893+00:00 s114-till-03 printerd[14622]: receipt R-114-03-4101: header width 72mm exceeds paper width 58mm, header truncated
+2026-11-27T09:40:19.051328+00:00 s114-till-03 sshd[13113]: Accepted publickey for ops from 203.0.113.17 port 48129 ssh2: ED25519 SHA256:H9L82hiS8gMZOnaYFSoeRDYGRdfp2gkAgu2B1qkrS2M
+2026-11-27T09:40:45.774384+00:00 s114-till-03 CRON[5337]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_9f1fa2ed6dfeb88e4e1c5cd6)
+2026-11-27T09:41:17.456677+00:00 s114-till-03 chronyd[21163]: Selected source 10.13.246.248
+2026-11-27T09:41:26.484179+00:00 s114-till-03 sudo[22164]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-11-27T09:41:38.382506+00:00 s114-till-03 alert-relay[20994]: Page sent to on-call meera.gupta@abc-tech.example via SMS +1-555-0187
+2026-11-27T09:44:09.372020+00:00 s114-till-03 sudo[22164]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-11-27T09:44:31.652459+00:00 s114-till-03 CRON[5337]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_5ee4ae4ac0f78744a66e511e)
+2026-11-27T09:44:47.153980+00:00 s114-till-03 CRON[5337]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-27T09:46:23.634507+00:00 s114-till-03 CRON[5337]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-27T09:46:40.573266+00:00 s114-till-03 alert-relay[20994]: Page sent to on-call kabir.sharma@abc-tech.example via SMS +1-555-0106
+2026-11-27T09:49:30.590769+00:00 s114-till-03 systemd[11683]: Started Session 5009 of User deploy.
+2026-11-27T09:50:35.669177+00:00 s114-till-03 chronyd[21163]: Selected source 10.12.124.20
+2026-11-27T09:51:56.289495+00:00 s114-till-03 chronyd[21163]: Selected source 10.0.149.54
+2026-11-27T09:52:28.194266+00:00 s114-till-03 sshd[13113]: Accepted publickey for deploy from 203.0.113.110 port 55333 ssh2: ED25519 SHA256:1erLiNl2lPCla93scpaeKkbdbz8-sn1_vBsSADIgRKc
+2026-11-27T09:52:51.954603+00:00 s114-till-03 chronyd[21163]: Selected source 10.26.146.54
+2026-11-27T09:56:46.737940+00:00 s114-till-03 sudo[22164]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-11-27T09:57:51.726120+00:00 s114-till-03 chronyd[21163]: Selected source 10.12.165.73
+2026-11-27T09:58:00.507702+00:00 s114-till-03 CRON[5337]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-27T09:59:25.430318+00:00 s114-till-03 CRON[5337]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-27T10:02:59.174076+00:00 s114-till-03 alert-relay[20994]: Page sent to on-call meera.nair@abc-tech.example via SMS +1-555-0199
+2026-11-27T10:04:35.429587+00:00 s114-till-03 CRON[5337]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_59794ff81a70f7090451c0a0)
+2026-11-27T10:05:05.854579+00:00 s114-till-03 printerd[14622]: receipt R-114-03-4102: header width 72mm exceeds paper width 58mm, header truncated
+2026-11-27T10:05:13.113657+00:00 s114-till-03 CRON[5337]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-27T10:05:29.703932+00:00 s114-till-03 chronyd[21163]: Selected source 10.20.137.62
+2026-11-27T10:07:08.236045+00:00 s114-till-03 printerd[14622]: receipt R-114-03-4103: header width 72mm exceeds paper width 58mm, header truncated
+2026-11-27T10:07:14.268243+00:00 s114-till-03 alert-relay[20994]: Page sent to on-call neha.singh@abc-tech.example via SMS +1-555-0177
+2026-11-27T10:08:01.879383+00:00 s114-till-03 CRON[5337]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-27T10:08:26.364259+00:00 s114-till-03 CRON[5337]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_31459a904fcb4a377033347c)
+2026-11-27T10:09:16.540160+00:00 s114-till-03 chronyd[21163]: Selected source 10.8.205.19
+2026-11-27T10:10:39.243651+00:00 s114-till-03 CRON[5337]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-27T10:11:24.361500+00:00 s114-till-03 CRON[5337]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-27T10:11:38.955055+00:00 s114-till-03 CRON[5337]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-27T10:12:17.907953+00:00 s114-till-03 sshd[13113]: Accepted publickey for deploy from 203.0.113.241 port 59507 ssh2: ED25519 SHA256:PcXoXFiHzZqYTSktPcBKLTMbqWIUEgMh7WDBSNz3CCU
+2026-11-27T10:13:32.379235+00:00 s114-till-03 sudo[22164]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-11-27T10:15:43.959971+00:00 s114-till-03 chronyd[21163]: Selected source 10.29.172.68
+2026-11-27T10:16:44.951066+00:00 s114-till-03 printerd[14622]: receipt R-114-03-4104: header width 72mm exceeds paper width 58mm, header truncated
+2026-11-27T10:17:55.647771+00:00 s114-till-03 systemd[11683]: Started Session 9650 of User deploy.
+2026-11-27T10:17:56.852123+00:00 s114-till-03 chronyd[21163]: Selected source 10.21.163.67
+2026-11-27T10:18:37.243324+00:00 s114-till-03 printerd[14622]: receipt R-114-03-4105: header width 72mm exceeds paper width 58mm, header truncated
+2026-11-27T10:19:21.831961+00:00 s114-till-03 CRON[5337]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-27T10:21:34.328866+00:00 s114-till-03 CRON[5337]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_455bdcdecef088fd6a5a6ff2)
+2026-11-27T10:22:24.199939+00:00 s114-till-03 kernel[6104]: [UFW BLOCK] IN=eth0 SRC=198.51.100.51 DST=10.14.168.63 PROTO=TCP DPT=22
+2026-11-27T10:22:41.957921+00:00 s114-till-03 CRON[5337]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-27T10:22:47.185652+00:00 s114-till-03 sshd[13113]: Accepted publickey for deploy from 198.51.100.172 port 44513 ssh2: ED25519 SHA256:L2ylzSr6pxAYeSTujglS6cDyi9uQvKaq0GIs3beYFgQ
+2026-11-27T10:24:40.434318+00:00 s114-till-03 printerd[14622]: receipt R-114-03-4106: header width 72mm exceeds paper width 58mm, header truncated
+2026-11-27T10:25:47.561911+00:00 s114-till-03 CRON[5337]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-27T10:26:00.697662+00:00 s114-till-03 systemd[11683]: Started Session 6873 of User deploy.
+2026-11-27T10:26:52.780430+00:00 s114-till-03 CRON[5337]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-27T10:28:24.710049+00:00 s114-till-03 sudo[22164]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-11-27T10:28:30.444635+00:00 s114-till-03 sudo[22164]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-11-27T10:29:06.277891+00:00 s114-till-03 printerd[14622]: receipt R-114-03-4107: header width 72mm exceeds paper width 58mm, header truncated
+2026-11-27T10:29:48.075588+00:00 s114-till-03 CRON[5337]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-27T10:29:50.710936+00:00 s114-till-03 printerd[14622]: receipt R-114-03-4108: header width 72mm exceeds paper width 58mm, header truncated
+2026-11-27T10:29:59.166517+00:00 s114-till-03 CRON[5337]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_5c8d7a429f8dfc39e6fb4d69)
+2026-11-27T10:30:27.156919+00:00 s114-till-03 CRON[5337]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_30d13e6ee4fdde957de140ab)
+2026-11-27T10:31:05.173268+00:00 s114-till-03 systemd[11683]: Started Session 3539 of User deploy.
+2026-11-27T10:32:12.919659+00:00 s114-till-03 CRON[5337]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-27T10:33:58.359634+00:00 s114-till-03 CRON[5337]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-27T10:35:01.516489+00:00 s114-till-03 alert-relay[20994]: Page sent to on-call daniel.khan@abc-tech.example via SMS +1-555-0163
+2026-11-27T10:35:03.378553+00:00 s114-till-03 sshd[13113]: Accepted publickey for deploy from 198.51.100.66 port 50333 ssh2: ED25519 SHA256:EDJVHuyRPhDLx5BWajPH88Si6pe8pYdc6CiY-l7F6jg
+2026-11-27T10:35:21.849587+00:00 s114-till-03 systemd[11683]: Started Session 2160 of User deploy.
+2026-11-27T10:35:47.578320+00:00 s114-till-03 systemd[11683]: Started Session 1320 of User deploy.
+2026-11-27T10:36:24.464768+00:00 s114-till-03 alert-relay[20994]: Page sent to on-call sara.nair@abc-tech.example via SMS +1-555-0109
+2026-11-27T10:36:30.845971+00:00 s114-till-03 CRON[5337]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_d88e29bd47016126ad44f202)
+2026-11-27T10:36:37.127100+00:00 s114-till-03 alert-relay[20994]: Page sent to on-call rohan.khan@abc-tech.example via SMS +1-555-0178
+2026-11-27T10:37:12.334506+00:00 s114-till-03 sshd[13113]: Accepted publickey for ops from 198.51.100.85 port 49425 ssh2: ED25519 SHA256:x6FSmUQ7Vxodr6W-UKzF6ibLkv_GB_iZ_1Fr2WRPIJA
+2026-11-27T10:38:29.686598+00:00 s114-till-03 alert-relay[20994]: Page sent to on-call fatima.patel@abc-tech.example via SMS +1-555-0163
+2026-11-27T10:39:02.057749+00:00 s114-till-03 CRON[5337]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_b5e55feda6f977c75f58173d)
+2026-11-27T10:39:49.893821+00:00 s114-till-03 systemd[11683]: Started Session 8499 of User deploy.
+2026-11-27T10:41:30.821727+00:00 s114-till-03 CRON[5337]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_e081f3c7756c164499190931)
+2026-11-27T10:42:30.487057+00:00 s114-till-03 sshd[13113]: Accepted publickey for ops from 198.51.100.179 port 56400 ssh2: ED25519 SHA256:KKhSrzk0zHGRSE_RALKCtP8QD1xri_TNOr-suT_m6qg
+2026-11-27T10:43:04.152422+00:00 s114-till-03 CRON[5337]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-27T10:43:19.905582+00:00 s114-till-03 sshd[13113]: Accepted publickey for ops from 198.51.100.135 port 51854 ssh2: ED25519 SHA256:W1vx5FJ4aUnn9EhKr3ShEFTxYejO0khYuFoVBpA8Bss
+2026-11-27T10:44:42.922549+00:00 s114-till-03 alert-relay[20994]: Page sent to on-call kabir.singh@abc-tech.example via SMS +1-555-0195
+2026-11-27T10:45:09.216511+00:00 s114-till-03 CRON[5337]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-27T10:46:47.193875+00:00 s114-till-03 chronyd[21163]: Selected source 10.36.151.135
+2026-11-27T10:46:58.225555+00:00 s114-till-03 systemd[11683]: Started Session 3979 of User deploy.
+2026-11-27T10:49:11.096885+00:00 s114-till-03 sudo[22164]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-11-27T10:50:12.777178+00:00 s114-till-03 CRON[5337]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_8659b92c776b25013148a3ad)
+2026-11-27T10:50:16.583828+00:00 s114-till-03 sshd[13113]: Accepted publickey for deploy from 203.0.113.75 port 52848 ssh2: ED25519 SHA256:EKHzSJXVOIfPytzURgDSObeQuozExkJByII9nm6TTCg
+2026-11-27T10:51:21.477839+00:00 s114-till-03 systemd[11683]: Started Session 3070 of User deploy.
+2026-11-27T10:51:57.303522+00:00 s114-till-03 chronyd[21163]: Selected source 10.35.192.25
+2026-11-27T10:52:07.221613+00:00 s114-till-03 chronyd[21163]: Selected source 10.38.144.51
+2026-11-27T10:53:07.550609+00:00 s114-till-03 alert-relay[20994]: Page sent to on-call rohan.chen@abc-tech.example via SMS +1-555-0198
+2026-11-27T10:53:51.648751+00:00 s114-till-03 CRON[5337]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-27T10:58:07.681383+00:00 s114-till-03 chronyd[21163]: Selected source 10.17.159.24
+2026-11-27T10:58:37.465905+00:00 s114-till-03 sshd[13113]: Accepted publickey for deploy from 198.51.100.233 port 31415 ssh2: ED25519 SHA256:Xw97wpUso8SjEkhfd04J8EdI1gvC2ik9tycRPkOcuiw
+2026-11-27T10:59:06.875807+00:00 s114-till-03 systemd[11683]: Started Session 3479 of User deploy.
+2026-11-27T11:00:13.285344+00:00 s114-till-03 systemd[11683]: Started Session 7516 of User deploy.
+2026-11-27T11:00:39.731778+00:00 s114-till-03 systemd[11683]: Started Session 7646 of User deploy.
+2026-11-27T11:01:24.540936+00:00 s114-till-03 CRON[5337]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-27T11:03:28.485314+00:00 s114-till-03 CRON[5337]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-27T11:04:01.979669+00:00 s114-till-03 sshd[13113]: Accepted publickey for deploy from 203.0.113.20 port 32106 ssh2: ED25519 SHA256:nNcCixDOPVyoNDOvJHUtdsGmqZZAMQiFja7TiLzkOsw
+2026-11-27T11:04:53.778998+00:00 s114-till-03 CRON[5337]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-27T11:05:14.990865+00:00 s114-till-03 sshd[13113]: Accepted publickey for ops from 203.0.113.56 port 32936 ssh2: ED25519 SHA256:KPkx11jhkmXovVrTONK9N3rSYPgEMvDY8MwUIx_1KBU
+2026-11-27T11:06:21.505186+00:00 s114-till-03 printerd[14622]: receipt R-114-03-4109: header width 72mm exceeds paper width 58mm, header truncated
+2026-11-27T11:06:57.438141+00:00 s114-till-03 sshd[13113]: Accepted publickey for deploy from 203.0.113.228 port 57705 ssh2: ED25519 SHA256:i-F0qZnzJHYZXB7kH0KEsMFgcN9BXxCY2Z3tp1TuI_8
+2026-11-27T11:09:05.498228+00:00 s114-till-03 chronyd[21163]: Selected source 10.6.46.10
+2026-11-27T11:10:08.145527+00:00 s114-till-03 CRON[5337]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-27T11:10:41.693746+00:00 s114-till-03 chronyd[21163]: Selected source 10.38.27.223
+2026-11-27T11:12:11.411844+00:00 s114-till-03 CRON[5337]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-27T11:12:13.579951+00:00 s114-till-03 printerd[14622]: receipt R-114-03-4110: header width 72mm exceeds paper width 58mm, header truncated
+2026-11-27T11:12:53.177553+00:00 s114-till-03 sudo[22164]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-11-27T11:13:10.534532+00:00 s114-till-03 sshd[13113]: Accepted publickey for deploy from 198.51.100.15 port 39626 ssh2: ED25519 SHA256:QGm_rS4-TKrcX1l_9aOPEQEyTGWBAiGWOPYDsz-HFDI
+2026-11-27T11:14:08.131386+00:00 s114-till-03 sudo[22164]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-11-27T11:16:12.014365+00:00 s114-till-03 CRON[5337]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-27T11:19:15.039848+00:00 s114-till-03 systemd[11683]: Started Session 9636 of User deploy.
+2026-11-27T11:19:22.402331+00:00 s114-till-03 sshd[13113]: Accepted publickey for ops from 198.51.100.233 port 38874 ssh2: ED25519 SHA256:usrVqoAyBqyL8hkRtmX8Y5P1DKGj0f7iR74okcCO5L4
+2026-11-27T11:25:32.736742+00:00 s114-till-03 printerd[14622]: receipt R-114-03-4111: header width 72mm exceeds paper width 58mm, header truncated
+2026-11-27T11:25:38.913187+00:00 s114-till-03 sshd[13113]: Accepted publickey for deploy from 198.51.100.248 port 40184 ssh2: ED25519 SHA256:5YF8LwBx4i21AD13Rcqgmv0dZUiLled9NcRBrIvn5cU
+2026-11-27T11:28:37.334027+00:00 s114-till-03 sshd[13113]: Accepted publickey for deploy from 198.51.100.119 port 56936 ssh2: ED25519 SHA256:znIh49SuMw3efOqueYyhEZ3Z56H4FlKNt2z0iUZfV3k
+2026-11-27T11:29:17.282026+00:00 s114-till-03 CRON[5337]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-27T11:31:30.568459+00:00 s114-till-03 sshd[13113]: Accepted publickey for deploy from 203.0.113.184 port 45811 ssh2: ED25519 SHA256:58uLQqOu7hbhTjItssUgu7-lau6Bpv-FEGh6u65KcA4
+2026-11-27T11:31:58.267549+00:00 s114-till-03 kernel[6104]: [UFW BLOCK] IN=eth0 SRC=203.0.113.232 DST=10.18.178.185 PROTO=TCP DPT=22
+2026-11-27T11:32:08.980284+00:00 s114-till-03 CRON[5337]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_8be07445e6aafc56f677797b)
+2026-11-27T11:32:46.982211+00:00 s114-till-03 chronyd[21163]: Selected source 10.28.74.81
+2026-11-27T11:33:09.685184+00:00 s114-till-03 sshd[13113]: Accepted publickey for ops from 198.51.100.186 port 55776 ssh2: ED25519 SHA256:28ucOsDX2A8uY1YIIakSNnd85qNKHuv_XOdsso57ogc
+2026-11-27T11:33:48.030836+00:00 s114-till-03 CRON[5337]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-27T11:34:03.618206+00:00 s114-till-03 printerd[14622]: receipt R-114-03-4112: header width 72mm exceeds paper width 58mm, header truncated
+2026-11-27T11:34:37.156884+00:00 s114-till-03 chronyd[21163]: Selected source 10.26.54.71
+2026-11-27T11:36:18.707543+00:00 s114-till-03 CRON[5337]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-27T11:37:33.044314+00:00 s114-till-03 kernel[6104]: [UFW BLOCK] IN=eth0 SRC=198.51.100.197 DST=10.33.216.67 PROTO=TCP DPT=22
+2026-11-27T11:38:30.896885+00:00 s114-till-03 chronyd[21163]: Selected source 10.34.75.8
+2026-11-27T11:38:45.715748+00:00 s114-till-03 sshd[13113]: Accepted publickey for deploy from 203.0.113.124 port 42331 ssh2: ED25519 SHA256:feoTgiiF6zA7lWTx6-Ao1fSFd2o3XkNebQmEJikqjHk
+2026-11-27T11:45:00.267628+00:00 s114-till-03 systemd[11683]: Started Session 7848 of User deploy.
+2026-11-27T11:45:28.432707+00:00 s114-till-03 CRON[5337]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-27T11:45:38.983368+00:00 s114-till-03 chronyd[21163]: Selected source 10.15.227.177
+2026-11-27T11:45:45.994777+00:00 s114-till-03 CRON[5337]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_8cba100ae2f052bf9210ce82)
+2026-11-27T11:47:58.767133+00:00 s114-till-03 printerd[14622]: receipt R-114-03-4113: header width 72mm exceeds paper width 58mm, header truncated
+2026-11-27T11:49:12.224387+00:00 s114-till-03 printerd[14622]: receipt R-114-03-4114: header width 72mm exceeds paper width 58mm, header truncated
+2026-11-27T11:51:07.082581+00:00 s114-till-03 CRON[5337]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-27T11:52:52.260562+00:00 s114-till-03 sshd[13113]: Accepted publickey for deploy from 203.0.113.251 port 45971 ssh2: ED25519 SHA256:jE5ddGAKONohk8dHw5aPag5ssPz2HVpheb9nfXvX7Nk
+2026-11-27T11:53:11.043279+00:00 s114-till-03 CRON[5337]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-27T11:57:35.133512+00:00 s114-till-03 alert-relay[20994]: Page sent to on-call fatima.patel@abc-tech.example via SMS +1-555-0150
+2026-11-27T11:58:19.937391+00:00 s114-till-03 alert-relay[20994]: Page sent to on-call tomas.iyer@abc-tech.example via SMS +1-555-0105
+2026-11-27T11:59:58.138234+00:00 s114-till-03 sshd[13113]: Accepted publickey for ops from 203.0.113.104 port 48984 ssh2: ED25519 SHA256:_2TmBP77TU9MzThDfUlCgAZfcmTCRCcYGM4VW2yVyqw
+2026-11-27T12:00:08.339680+00:00 s114-till-03 CRON[5337]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_dbb0e6e0480cfb15c1ed04a0)
+2026-11-27T12:00:08.375353+00:00 s114-till-03 systemd[11683]: Started Session 8210 of User deploy.
+2026-11-27T12:02:26.883709+00:00 s114-till-03 systemd[11683]: Started Session 6536 of User deploy.
+2026-11-27T12:02:37.530100+00:00 s114-till-03 CRON[5337]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-27T12:03:09.733695+00:00 s114-till-03 CRON[5337]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-27T12:03:17.572835+00:00 s114-till-03 alert-relay[20994]: Page sent to on-call neha.patel@abc-tech.example via SMS +1-555-0165
+2026-11-27T12:03:54.903592+00:00 s114-till-03 CRON[5337]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-27T12:04:25.276424+00:00 s114-till-03 sshd[13113]: Accepted publickey for deploy from 203.0.113.168 port 57573 ssh2: ED25519 SHA256:pP4g_T44mrYm6cb3FZ9Mr5W4HcAMjagyrW6Czz8N1sU
+2026-11-27T12:06:15.732711+00:00 s114-till-03 systemd[11683]: Started Session 9025 of User deploy.
+2026-11-27T12:06:58.446891+00:00 s114-till-03 kernel[6104]: [UFW BLOCK] IN=eth0 SRC=198.51.100.24 DST=10.37.2.31 PROTO=TCP DPT=22
+2026-11-27T12:07:42.500747+00:00 s114-till-03 CRON[5337]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_e6194e809e8cbf517d582f68)
+2026-11-27T12:07:43.006458+00:00 s114-till-03 CRON[5337]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-27T12:08:52.080296+00:00 s114-till-03 chronyd[21163]: Selected source 10.36.244.15

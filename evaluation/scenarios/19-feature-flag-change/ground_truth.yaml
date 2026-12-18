@@ -1,0 +1,25 @@
+# Ground truth for this evaluation scenario (OPS-90). Written by hand; fictional.
+# Format: docs/evaluation.md
+failure_type: feature_flag_change
+root_cause: The new_tax_engine feature flag was raised from 5% to 100%; the new tax engine has no rates
+  for some Canadian regions, so those orders are rejected.
+acceptable_wordings:
+- Turning new_tax_engine on for everyone exposed missing tax rates for Quebec and Nova Scotia
+- The feature flag rollout to 100% broke tax calculation for some regions
+match_terms:
+- - flag
+  - new_tax_engine
+  - rollout
+- - tax
+  - rate
+  - region
+key_evidence:
+- file: feature-flags.jsonl
+  contains: rollout 5% -> 100%
+  why: the flag went to everyone minutes before
+- file: checkout-api.log
+  contains: 'TaxEngineV2: no tax rate for region'
+  why: the new engine fails for those regions
+
+expected_documents: []
+expected_incidents: []

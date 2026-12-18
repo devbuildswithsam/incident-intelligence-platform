@@ -1,0 +1,1426 @@
+:root {
+  --bg: #f6f7f9;
+  --panel: #ffffff;
+  --text: #1c2430;
+  --muted: #6b7686;
+  --border: #dfe3e8;
+  --ok-bg: #e3f6ea;
+  --ok-text: #136c34;
+  --bad-bg: #fde8e8;
+  --bad-text: #a32020;
+  --accent: #2f5bd3;
+
+  color-scheme: light dark;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #11151b;
+    --panel: #1a2029;
+    --text: #e6e9ee;
+    --muted: #97a1b0;
+    --border: #2c3440;
+    --ok-bg: #12351f;
+    --ok-text: #7ee2a0;
+    --bad-bg: #3d1717;
+    --bad-text: #ff9c9c;
+    --accent: #7b9cff;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+/* --- Layout ------------------------------------------------------------- */
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap; /* the user menu moves to a second row on phones */
+  align-items: center;
+  gap: 0.75rem 2rem;
+  padding: 0.75rem 1.5rem;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar a {
+  color: var(--muted);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.topbar a:hover,
+.topbar a.active {
+  color: var(--text);
+}
+
+.topbar__brand {
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.topbar .topbar__brand {
+  color: var(--text);
+}
+
+.topbar nav {
+  display: flex;
+  gap: 1.25rem;
+}
+
+.page {
+  max-width: 78rem;
+  margin: 2rem auto;
+  padding: 0 1.5rem;
+}
+
+.narrow {
+  max-width: 34rem;
+}
+
+h1 {
+  margin: 0 0 1.25rem;
+  font-size: 1.75rem;
+}
+
+a {
+  color: var(--accent);
+}
+
+h2 {
+  margin: 0.25rem 0 1.5rem;
+  font-size: 1.1rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* A card. Its content flows top to bottom and long text wraps inside it. */
+.panel {
+  min-width: 0;
+  margin: 0 0 1.5rem;
+  padding: 1.25rem 1.5rem;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+/* Only a label/value list (<dl class="panel">) is laid out in two columns. */
+dl.panel {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.75rem 1.5rem;
+}
+
+.panel dt {
+  font-weight: 600;
+}
+
+.panel dd {
+  margin: 0;
+}
+
+.panel--error {
+  display: block;
+  border-color: var(--bad-text);
+  color: var(--bad-text);
+}
+
+.panel--error p {
+  margin: 0.25rem 0 0;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.05rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.badge--ok {
+  background: var(--ok-bg);
+  color: var(--ok-text);
+}
+
+.badge--bad {
+  background: var(--bad-bg);
+  color: var(--bad-text);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+button {
+  padding: 0.5rem 1.1rem;
+  border: 1px solid var(--accent);
+  border-radius: 0.5rem;
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.button--secondary {
+  background: transparent;
+  color: var(--accent);
+}
+
+button:disabled.button--secondary {
+  cursor: not-allowed;
+}
+
+code {
+  padding: 0.1rem 0.35rem;
+  border-radius: 0.3rem;
+  background: var(--border);
+  font-size: 0.9em;
+}
+
+/* --- Incident list -------------------------------------------------------- */
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.filters__search {
+  flex: 1 1 16rem;
+}
+
+.filters input,
+.filters select {
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-weight: 400;
+}
+
+.table-wrap,
+.scroll-x {
+  /* A wide table scrolls sideways inside this box, not the whole page. "relative"
+     keeps visually hidden labels (position: absolute) inside the box too; without
+     it they escape the scroll box and widen the page on a phone (OPS-60). */
+  position: relative;
+  overflow-x: auto;
+}
+
+.table-wrap {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+}
+
+.table-wrap[aria-busy='true'] {
+  opacity: 0.6;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.table th,
+.table td {
+  padding: 0.6rem 0.8rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.table th {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+}
+
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.table tbody tr:hover {
+  background: var(--bg);
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.pagination span {
+  margin-right: auto;
+}
+
+.empty {
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  background: var(--panel);
+  border: 1px dashed var(--border);
+  border-radius: 0.75rem;
+}
+
+.empty p {
+  margin: 0 0 1rem;
+}
+
+/* Priority and status badges (text is always shown; colour is extra). */
+.badge--p1 {
+  background: var(--bad-bg);
+  color: var(--bad-text);
+}
+
+.badge--p2 {
+  background: #fdecd8;
+  color: #9a4a00;
+}
+
+.badge--p3 {
+  background: #fdf6d3;
+  color: #7a5b00;
+}
+
+.badge--p4,
+.badge--closed {
+  background: var(--border);
+  color: var(--muted);
+}
+
+.badge--status {
+  white-space: nowrap;
+}
+
+.badge--new {
+  background: #e3ecff;
+  color: #2449a8;
+}
+
+.badge--in-progress {
+  background: #efe5ff;
+  color: #5b2bb5;
+}
+
+.badge--on-hold {
+  background: #fdf6d3;
+  color: #7a5b00;
+}
+
+.badge--resolved {
+  background: var(--ok-bg);
+  color: var(--ok-text);
+}
+
+@media (prefers-color-scheme: dark) {
+  .badge--p2 {
+    background: #3d2610;
+    color: #ffb877;
+  }
+
+  .badge--p3,
+  .badge--on-hold {
+    background: #3a3110;
+    color: #f2d36b;
+  }
+
+  .badge--new {
+    background: #16264d;
+    color: #9db8ff;
+  }
+
+  .badge--in-progress {
+    background: #2a1a4a;
+    color: #c9a8ff;
+  }
+}
+
+/* --- Page header, link buttons ------------------------------------------- */
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.button-link {
+  display: inline-block;
+  padding: 0.5rem 1.1rem;
+  border-radius: 0.5rem;
+  background: var(--accent);
+  color: #fff;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.incident-ref {
+  margin: 0;
+  font-weight: 600;
+}
+
+.page-header h1 {
+  margin-bottom: 0.5rem;
+}
+
+.badges {
+  margin: 0 0 1rem;
+}
+
+/* --- Tabs ------------------------------------------------------------------ */
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap; /* on a phone the tabs go onto a second line instead of off-screen */
+  gap: 0.25rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.tab {
+  margin-bottom: -1px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+}
+
+.tab[aria-selected='true'] {
+  border-bottom-color: var(--accent);
+  color: var(--text);
+  font-weight: 600;
+}
+
+@media (max-width: 30rem) {
+  .tab {
+    padding: 0.5rem 0.6rem;
+  }
+}
+
+/* --- Incident detail ------------------------------------------------------- */
+
+.overview {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 2.5rem;
+}
+
+@media (max-width: 60rem) {
+  .overview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.4rem 1.5rem;
+  margin: 0 0 1.5rem;
+}
+
+.fields dt {
+  font-weight: 600;
+}
+
+.fields dd {
+  margin: 0;
+}
+
+.description {
+  white-space: pre-wrap; /* keep the line breaks the engineer typed */
+}
+
+.status-control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+  padding: 1rem 1.25rem;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+}
+
+.status-control label {
+  font-weight: 600;
+}
+
+.status-control .form-error {
+  flex-basis: 100%;
+}
+
+/* --- Audit timeline -------------------------------------------------------- */
+
+.timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline__item {
+  position: relative;
+  padding: 0 0 1.25rem 1.25rem;
+  border-left: 2px solid var(--border);
+}
+
+.timeline__item::before {
+  content: '';
+  position: absolute;
+  top: 0.45rem;
+  left: -0.4rem;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.timeline__summary,
+.timeline__note {
+  margin: 0.25rem 0 0;
+}
+
+.timeline__note {
+  font-style: italic;
+}
+
+.changes {
+  margin-top: 0.4rem;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.changes th,
+.changes td {
+  padding: 0.15rem 0.5rem 0.15rem 0;
+  text-align: left;
+  vertical-align: top;
+}
+
+.changes th {
+  font-weight: 600;
+}
+
+.changes__before {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+/* --- Forms ----------------------------------------------------------------- */
+
+.narrow-form {
+  max-width: 46rem;
+}
+
+.incident-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 1rem;
+}
+
+.form-field {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.form-field label {
+  font-weight: 600;
+}
+
+.form-field input,
+.form-field select,
+.form-field textarea,
+.status-control select {
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+}
+
+.form-field [aria-invalid='true'] {
+  border-color: var(--bad-text);
+}
+
+.form-error {
+  margin: 0;
+  color: var(--bad-text);
+  font-size: 0.9rem;
+}
+
+.form-actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+/* --- Logs tab -------------------------------------------------------------- */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.mono {
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 0.85rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.button--small {
+  padding: 0.2rem 0.6rem;
+  font-size: 0.85rem;
+}
+
+.logs__files {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.log-upload {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+}
+
+.log-upload label {
+  font-weight: 600;
+}
+
+.log-upload__help,
+.log-upload__progress,
+.log-upload .form-error,
+.log-upload__done {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.log-upload__help {
+  font-size: 0.85rem;
+}
+
+.log-upload__done {
+  color: var(--ok-text);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.row--selected td {
+  background: var(--bg);
+}
+
+.row--selected td:first-child {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.logs__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(18rem, 1fr);
+  gap: 2rem;
+}
+
+@media (max-width: 70rem) {
+  .logs__layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.side-panel + .side-panel {
+  margin-top: 2rem;
+}
+
+.log-filters fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.log-filters legend {
+  margin-bottom: 0.35rem;
+  padding: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.filters .checkbox {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--text);
+  font-weight: 400;
+}
+
+.log-table td {
+  padding: 0.35rem 0.6rem;
+}
+
+.log-table__line {
+  font-variant-numeric: tabular-nums;
+}
+
+.log-table__message {
+  min-width: 20rem;
+}
+
+.log-table details {
+  margin-top: 0.3rem;
+}
+
+.log-table pre {
+  margin: 0.3rem 0 0;
+  max-height: 20rem;
+  overflow: auto;
+}
+
+/* The evidence line: highlighted, also without colour (outline). */
+.log-table tbody tr.row--target td {
+  background: #fff6cc;
+  outline: 2px solid #d9a400;
+  outline-offset: -2px;
+}
+
+.level {
+  font-size: 0.75rem;
+}
+
+.level--error,
+.level--fatal {
+  background: var(--bad-bg);
+  color: var(--bad-text);
+}
+
+.level--warn {
+  background: #fdf6d3;
+  color: #7a5b00;
+}
+
+.level--info {
+  background: #e3ecff;
+  color: #2449a8;
+}
+
+.level--debug {
+  background: var(--border);
+  color: var(--muted);
+}
+
+.badge--spike {
+  background: #5b2bb5;
+  color: #fff;
+}
+
+.groups {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.groups__item {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.groups__item p {
+  margin: 0.2rem 0;
+}
+
+.groups__count {
+  float: right;
+}
+
+.groups__samples,
+.timeline__evidence {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.4rem 0 0;
+}
+
+@media (prefers-color-scheme: dark) {
+  .log-table tbody tr.row--target td {
+    background: #3a3110;
+  }
+
+  .level--warn {
+    background: #3a3110;
+    color: #f2d36b;
+  }
+
+  .level--info {
+    background: #16264d;
+    color: #9db8ff;
+  }
+
+  .badge--spike {
+    background: #c9a8ff;
+    color: #1a1030;
+  }
+}
+
+/* --- Timeline tab ------------------------------------------------------------ */
+
+.timeline-tab {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 60rem;
+}
+
+.timeline-tab .page-header h2 {
+  margin: 0;
+}
+
+.marker-form {
+  margin-top: 1rem;
+}
+
+.timeline__item--marker::before {
+  background: #5b2bb5;
+  border-radius: 0.15rem; /* a square: also visible without colour */
+}
+
+.button--danger {
+  border-color: var(--bad-text);
+  background: var(--bad-text);
+}
+
+/* Investigations (OPS-32) ------------------------------------------------------ */
+
+.investigations__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.investigations__history {
+  max-width: 40rem;
+}
+
+.steps {
+  list-style: none;
+  padding: 0;
+}
+
+.steps__item {
+  padding: 0.25rem 0;
+}
+
+.steps__item--running {
+  font-weight: 600;
+}
+
+.steps__item--failed {
+  color: #b42318;
+}
+
+.steps__item--skipped {
+  color: #667085;
+}
+
+/* A step waiting for the engineer's answer (OPS-64). */
+.steps__item--waiting {
+  color: #b54708;
+  font-weight: 600;
+}
+
+.question {
+  border: 2px solid #f79009;
+  border-radius: 8px;
+  background: #fffaeb;
+  padding: 0.75rem 1rem;
+  margin: 0.75rem 0;
+  overflow-wrap: anywhere;
+}
+
+.question__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+}
+
+.steps__message {
+  margin: 0.1rem 0 0 1.5rem;
+}
+
+.report {
+  border-top: 1px solid #d0d5dd;
+  margin-top: 1rem;
+  padding-top: 0.5rem;
+}
+
+.report__list li,
+.report__causes > li {
+  margin-bottom: 0.5rem;
+}
+
+.report__causes {
+  list-style: none;
+  padding: 0;
+}
+
+.cause {
+  border: 1px solid #d0d5dd;
+  border-radius: 6px;
+  padding: 0.75rem;
+}
+
+.cause__note {
+  font-style: italic;
+}
+
+.cause-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.cause-status .form-field {
+  margin: 0;
+}
+
+.citations {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  font-size: 0.85em;
+}
+
+.citation {
+  font-family: ui-monospace, monospace;
+}
+
+.citation--invalid s {
+  color: #b42318;
+}
+
+/* Buttons that look like links: open a knowledge base passage (OPS-42). */
+.link-button,
+.citation--reference {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--accent);
+  text-decoration: underline;
+  cursor: pointer;
+  font: inherit;
+}
+
+.citation--reference {
+  font-family: inherit;
+}
+
+.knowledge-used h4 {
+  margin: 0.75rem 0 0.25rem;
+}
+
+/* The passage behind an EV-DOC citation, floating over the report. */
+.reference-panel {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 20;
+  width: min(36rem, calc(100vw - 2rem));
+  max-height: 70vh;
+  overflow: auto;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.2);
+}
+
+.reference-panel__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.reference-panel__head p {
+  margin: 0.25rem 0 0;
+}
+
+.reference-panel__text {
+  white-space: pre-wrap;
+  font-family: inherit; /* prose in the normal font; only code blocks are monospace */
+  font-size: 0.9em;
+}
+
+/* A code block inside a passage keeps its lines and scrolls sideways in its own box. */
+.code-block {
+  margin: 0.5rem 0;
+  padding: 0.5rem 0.75rem;
+  overflow-x: auto;
+  white-space: pre;
+  overflow-wrap: normal;
+  font-size: 0.85em;
+  background: #f2f4f7;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+/* Dark mode: the light box made light text unreadable (found in OPS-71). */
+@media (prefers-color-scheme: dark) {
+  .code-block {
+    background: var(--bg);
+  }
+}
+
+.warning {
+  color: #93370d;
+}
+
+.badge--unsupported {
+  background: #fef0c7;
+  color: #93370d;
+}
+
+.badge--cause-suspected {
+  background: #eaecf0;
+  color: #344054;
+}
+
+/* The evidence check's verdict (OPS-62). */
+.badge--evidence-none {
+  background: #fee4e2;
+  color: #912018;
+}
+
+.badge--evidence-thin {
+  background: #fef0c7;
+  color: #93370d;
+}
+
+.badge--evidence-enough {
+  background: #d1fadf;
+  color: #05603a;
+}
+
+.evidence-check h3 {
+  overflow-wrap: anywhere;
+}
+
+/* The second pass of a weak report (OPS-63). */
+.second-pass {
+  border-left: 3px solid #f79009;
+  padding: 0.25rem 0 0.25rem 0.75rem;
+  margin: 0.75rem 0;
+  overflow-wrap: anywhere;
+}
+
+.second-pass details summary {
+  cursor: pointer;
+}
+
+.badge--cause-under_investigation {
+  background: #d1e9ff;
+  color: #1849a9;
+}
+
+.badge--cause-confirmed,
+.badge--action-executed {
+  background: #d1fadf;
+  color: #05603a;
+}
+
+.badge--cause-rejected,
+.badge--action-rejected,
+.badge--action-failed {
+  background: #fee4e2;
+  color: #912018;
+}
+
+.badge--action-draft {
+  background: #eaecf0;
+  color: #344054;
+}
+
+.badge--action-approved {
+  background: #d1e9ff;
+  color: #1849a9;
+}
+
+.actions-panel {
+  border-top: 1px solid #d0d5dd;
+  margin-top: 1.5rem;
+}
+
+/* Not `.actions` (a flex row of buttons, above): the action cards stack. */
+.action-list {
+  list-style: none;
+  padding: 0;
+}
+
+.action {
+  border: 1px solid #d0d5dd;
+  border-radius: 6px;
+  padding: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+/* An executed external tool action's answer (OPS-72): wrap, never widen the page. */
+.tool-result .code-block {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.action__text {
+  white-space: pre-wrap;
+  background: #f9fafb;
+  padding: 0.5rem;
+  max-height: 16rem;
+  overflow: auto;
+}
+
+/* Dark mode: the same light-box problem for drafted actions (found in OPS-72). */
+@media (prefers-color-scheme: dark) {
+  .action__text {
+    background: var(--bg);
+  }
+}
+
+/* Feedback and resolutions (OPS-33) ------------------------------------------- */
+
+.feedback {
+  border-top: 1px solid #d0d5dd;
+  margin-top: 1rem;
+}
+
+.feedback__ratings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  border: none;
+  padding: 0;
+}
+
+.feedback-summary {
+  margin-top: 1.5rem;
+}
+
+.feedback-summary td,
+.feedback-summary th {
+  padding: 0.25rem 0.75rem;
+  text-align: left;
+}
+
+.resolution {
+  margin-top: 1.5rem;
+}
+
+/* Knowledge page (OPS-44) */
+.knowledge-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
+  gap: 1rem 2rem;
+  align-items: start;
+  margin-bottom: 1rem;
+}
+
+/* Grid items may shrink below their content width, so long text wraps instead of widening the page. */
+.knowledge-grid > * {
+  min-width: 0;
+}
+
+.knowledge-box {
+  overflow-wrap: anywhere;
+}
+
+/* Link-style buttons with long titles wrap like text and stay left-aligned. */
+/* A block (not the button's inline-block) keeps the list number next to its first line. */
+.search-results .link-button,
+.answer .link-button {
+  display: block;
+  text-align: left;
+}
+
+/* Wrapping long words is for text, never for button labels ("Clo / se"). */
+.panel button,
+.knowledge-box button {
+  overflow-wrap: normal;
+  flex-shrink: 0;
+}
+
+.query-form__row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+
+.query-form__row input,
+.query-form__row textarea {
+  flex: 1;
+  min-width: 0;
+  /* The same look as the other form fields. */
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+}
+
+.query-form__row textarea {
+  resize: vertical;
+}
+
+.search-results {
+  padding-left: 1.25rem;
+}
+
+.search-results__item {
+  margin: 0.5rem 0;
+}
+
+.search-results__text {
+  margin: 0.2rem 0 0;
+  font-size: 0.9em;
+}
+
+.answer {
+  margin-top: 0.75rem;
+}
+
+.answer__text {
+  white-space: pre-wrap;
+}
+
+.answer__citations {
+  display: inline-flex;
+  gap: 0.25rem;
+  margin: 0 0.15rem;
+  font-size: 0.85em;
+  vertical-align: super;
+}
+
+.table tbody tr.row--selected td {
+  background: var(--ok-bg);
+}
+
+.document-panel {
+  margin: 1rem 0;
+}
+
+.document-panel h2,
+.index-status h2 {
+  margin-top: 0;
+}
+
+.similar-incidents__item {
+  margin-bottom: 0.5rem;
+}
+
+.similar-incidents__detail {
+  margin: 0.15rem 0 0;
+  font-size: 0.9em;
+}
+
+/* External MCP servers on System status (OPS-70) */
+.mcp-servers {
+  margin-top: 2rem;
+}
+
+.mcp-server h3 {
+  margin: 0 0 0.25rem;
+}
+
+.mcp-server__error,
+.mcp-tools__warning {
+  color: var(--bad-text);
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+}
+
+.mcp-tools {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.mcp-tools th,
+.mcp-tools td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.35rem 0.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.mcp-tools code,
+.mcp-tools .badge {
+  white-space: nowrap;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+/* Phones: one block per tool instead of three cramped columns. */
+@media (max-width: 600px) {
+  .mcp-tools thead {
+    display: none;
+  }
+
+  .mcp-tools tr,
+  .mcp-tools td {
+    display: block;
+  }
+
+  .mcp-tools tr {
+    border-top: 1px solid var(--border);
+    padding: 0.5rem 0;
+  }
+
+  .mcp-tools td {
+    border: 0;
+    padding: 0.1rem 0;
+  }
+}
+
+/* Integrations panel (OPS-75) */
+.integration__mode {
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+.integration-operations {
+  margin: 0.5rem 0 0;
+  padding-left: 1.2rem;
+}
+
+/* --- Sign-in and users (OPS-87) --- */
+.topbar__user {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+.topbar__user button {
+  padding: 0.25rem 0.6rem;
+}
+
+.readonly-note {
+  margin: 0;
+  padding: 0.4rem 1.5rem;
+  background: #fff7e0;
+  color: #4d3800;
+  border-bottom: 1px solid #ecd9a0;
+  font-size: 0.9rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  .readonly-note {
+    background: #3a2e0f;
+    color: #f5dc9a;
+    border-bottom-color: #5c4a1a;
+  }
+}
+
+.login {
+  margin-top: 3rem;
+}
+
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+/* The sign-in page's "no users yet" help (OPS-87). */
+.callout {
+  border: 1px solid var(--border, #d0d7de);
+  border-left: 4px solid #0969da;
+  border-radius: 6px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.callout pre {
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+/* "My API tokens" on the Account page (OPS-88). */
+.token-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0 1rem;
+  margin-bottom: 1rem;
+}
+
+.token-form .form-field {
+  flex: 1 1 12rem;
+}
+
+.account-section {
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}

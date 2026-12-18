@@ -1,0 +1,12 @@
+{
+  "external_ref": "INC-90014",
+  "title": "Partner purchases not earning points",
+  "description": "Purchases made through the partner programme have not been credited with points this morning.",
+  "priority": "P3",
+  "status": "In Progress",
+  "category": "application",
+  "affected_system": "Partner bridge service",
+  "environment": "production",
+  "started_at": "2026-12-01T09:00:00Z",
+  "detected_at": "2026-12-01T10:15:00Z"
+}

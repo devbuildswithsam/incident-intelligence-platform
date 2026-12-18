@@ -1,0 +1,12 @@
+{
+  "external_ref": "INC-90002",
+  "title": "Price labels show the wrong currency in staging",
+  "description": "Label previews in staging show prices in the wrong currency for Indian stores.",
+  "priority": "P3",
+  "status": "In Progress",
+  "category": "application",
+  "affected_system": "Label printing service",
+  "environment": "staging",
+  "started_at": "2026-10-06T11:00:00Z",
+  "detected_at": "2026-10-06T11:45:00Z"
+}

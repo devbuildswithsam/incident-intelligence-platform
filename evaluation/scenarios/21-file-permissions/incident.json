@@ -1,0 +1,12 @@
+{
+  "external_ref": "INC-90021",
+  "title": "Invoices not generated",
+  "description": "No invoices have been sent to business customers since this morning.",
+  "priority": "P2",
+  "status": "In Progress",
+  "category": "application",
+  "affected_system": "Invoice service",
+  "environment": "production",
+  "started_at": "2026-12-03T06:00:00Z",
+  "detected_at": "2026-12-03T06:50:00Z"
+}

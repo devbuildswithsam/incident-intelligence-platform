@@ -1,0 +1,34 @@
+# Ground truth for this evaluation scenario (OPS-90). Written by hand; fictional.
+# Format: docs/evaluation.md
+failure_type: cron_overlap
+root_cause: settlement-export runs every 15 minutes but now takes longer than that; cron starts a new run
+  while the previous one is still active (no lock), and the overlapping runs deadlock.
+acceptable_wordings:
+- Two runs of the settlement export overlap and deadlock each other
+- The job outgrew its 15-minute schedule and has no lock
+match_terms:
+- - overlap
+  - concurrent
+  - still running
+  - still active
+  - previous run
+  - two runs
+  - lock
+- - settlement
+  - cron
+  - schedule
+  - job
+  - export
+key_evidence:
+- file: settlement-job.log
+  contains: still running after 15m
+  why: a run takes longer than the schedule interval
+- file: batch-01-syslog.log
+  contains: previous run still active
+  why: cron starts another run without a lock
+- file: settlement-job.log
+  contains: Deadlock detected
+  why: the overlapping runs block each other
+
+expected_documents: []
+expected_incidents: []

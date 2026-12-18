@@ -1,0 +1,316 @@
+# OpsPilot AI – the whole app with one command.
+#
+#   Copy-Item .env.example .env        (Git Bash: cp .env.example .env)
+#   docker compose up --build          then open http://localhost:8080
+#
+#   docker compose up -d db            only the database (for local development)
+#   docker compose ps                  status (wait for "healthy")
+#   docker compose logs -f backend     follow a service's logs (or: worker)
+#   docker compose down                stop everything (data is kept)
+#   docker compose down -v             stop and DELETE all data
+#
+# Values come from .env (optional): the backend and worker get the whole file,
+# so every setting in .env.example works here too. Empty or missing values fall
+# back to the defaults (backend/app/core/config.py, or after ":-" below). All
+# ports are bound to 127.0.0.1, so they're only reachable from this machine.
+# If one is taken, choose another in .env (OPS-94): OPSPILOT_WEB_PORT (8080),
+# OPSPILOT_API_PORT (8000), OPSPILOT_MCP_PORT (8001), OPSPILOT_MONITORING_PORT
+# (8002), POSTGRES_PORT (5432) and GRAFANA_PORT (3000). Only the port on your
+# machine changes; inside the Docker network the services keep their ports.
+
+services:
+  db:
+    # PostgreSQL 16 with the pgvector extension available (used from P4).
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-opspilot}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-opspilot}
+      POSTGRES_DB: ${POSTGRES_DB:-opspilot}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      # Named volume: data survives container restarts and re-creation.
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    # Every backend setting from .env reaches the container (OPS-58): the
+    # whole file is passed in. `required: false` means it still starts with
+    # no .env at all (then the defaults in backend/app/core/config.py apply).
+    env_file: &backend-env-file
+      - path: .env
+        required: false
+    # Docker-specific values. `environment:` wins over `env_file:`, so these
+    # apply even when .env was written for local development.
+    environment: &backend-environment
+      # Connect to the "db" service by its name on the Compose network.
+      # DATABASE_URL is emptied (= not set): in .env it usually points to
+      # 127.0.0.1 for local development, which means "this container" here.
+      DATABASE_URL: ""
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      # Same fallbacks as the db service above, so both always agree.
+      POSTGRES_USER: ${POSTGRES_USER:-opspilot}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-opspilot}
+      POSTGRES_DB: ${POSTGRES_DB:-opspilot}
+      # Paths inside the container (see the volumes below).
+      SAMPLE_DATA_DIR: /sample_data
+      UPLOAD_DIR: /data/uploads
+      # The worker service runs the jobs; never inline in the API container.
+      JOB_EXECUTION: worker
+      # OPS-85: requests reach the backend through nginx, which overwrites
+      # X-Real-IP with the browser's address; the sign-in limit counts by it.
+      AUTH_TRUST_X_REAL_IP: "true"
+      # Used by the worker's healthcheck (python -m app.jobs.healthcheck).
+      WORKER_HEARTBEAT_FILE: /tmp/opspilot-worker-heartbeat
+      # External MCP servers (OPS-70): the mock monitoring server below, by its
+      # service name. Like DATABASE_URL, a value in .env usually points to
+      # 127.0.0.1 (this container here), so Docker sets its own. Edit it here
+      # to add servers; "[]" turns external tools off. investigation_calls
+      # (OPS-71): what every investigation asks it, with the incident's values.
+      MCP_SERVERS: >-
+        [{"name": "monitoring", "url": "http://mcp-monitoring:8002/mcp",
+        "read_tools": ["list_services", "recent_deployments", "service_metrics", "open_alerts"],
+        "write_tools": ["acknowledge_alert"],
+        "investigation_calls": [
+        {"tool": "recent_deployments", "arguments": {"service": "{affected_system}", "around": "{started_at}", "hours": 72}},
+        {"tool": "open_alerts", "arguments": {"service": "{affected_system}", "around": "{started_at}"}},
+        {"tool": "service_metrics", "arguments": {"service": "{affected_system}", "around": "{started_at}", "minutes_before": 60, "minutes_after": 30, "points": false}}]}]
+      # Integrations (P7, ADR 0016): the mocks by default, so the demo has Jira
+      # data without an account. Set JIRA_ADAPTER=real (and the JIRA_ settings)
+      # in .env to use your own Jira Cloud test project.
+      JIRA_ADAPTER: ${JIRA_ADAPTER:-mock}
+      # Grafana (OPS-79): the mock by default. With GRAFANA_ADAPTER=real and
+      # GRAFANA_TOKEN in .env, it reads the local Grafana demo
+      # (--profile grafana) unless GRAFANA_URL points elsewhere.
+      GRAFANA_ADAPTER: ${GRAFANA_ADAPTER:-mock}
+      GRAFANA_URL: ${GRAFANA_URL:-http://grafana:3000}
+      GRAFANA_DASHBOARD_UID: ${GRAFANA_DASHBOARD_UID:-opspilot-demo}
+      # CRM (OPS-81): the mock with fictional customers and orders by default.
+      CRM_ADAPTER: ${CRM_ADAPTER:-mock}
+    # Note: URLs in .env (LLM_BASE_URL, EMBEDDING_BASE_URL) are used as they
+    # are. For a local Ollama use http://host.docker.internal:11434/v1: inside
+    # a container, "localhost" is the container itself.
+    volumes:
+      # Synthetic sample data, read-only, for:
+      #   docker compose exec backend python -m app.scripts.seed
+      - ./sample_data:/sample_data:ro
+      # Uploaded log files and documents, kept across restarts (deleted by `down -v`).
+      - uploads:/data/uploads
+    depends_on:
+      db:
+        condition: service_healthy # start only once Postgres accepts connections
+    ports:
+      - "127.0.0.1:${OPSPILOT_API_PORT:-8000}:8000" # handy for http://localhost:8000/docs
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  # Runs background jobs (log parsing, AI investigations): same image and
+  # settings as the backend, different command (ADR 0009).
+  worker:
+    build: ./backend
+    restart: unless-stopped
+    env_file: *backend-env-file
+    environment: *backend-environment
+    # The backend container applies the migrations; start once it's healthy.
+    entrypoint: ["python", "-m", "app.jobs.worker"]
+    volumes:
+      - uploads:/data/uploads # the uploaded files it parses and ingests
+    depends_on:
+      backend:
+        condition: service_healthy
+    # The worker touches WORKER_HEARTBEAT_FILE each time round its loop; this
+    # check only looks at the file's age (no database, no network). It turns
+    # unhealthy when the heartbeat is older than
+    # WORKER_HEARTBEAT_MAX_AGE_SECONDS (default 900: longer than a long job).
+    healthcheck:
+      test: ["CMD", "python", "-m", "app.jobs.healthcheck"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  # The AI evaluation (OPS-90), run on demand, not started by `up`:
+  #   docker compose run --rm evaluation                # all scenarios, saved
+  #   docker compose run --rm evaluation --scenario 01-disk-full --no-save
+  # Same image and settings as the backend (so the same LLM_PROVIDER from
+  # .env); everything runs in one transaction that is rolled back. Results
+  # are written to ./evaluation/results. On Linux, add
+  # --user "$(id -u):$(id -g)" so the container may write to that folder.
+  evaluation:
+    build: ./backend
+    profiles: ["evaluation"]
+    env_file: *backend-env-file
+    environment:
+      <<: *backend-environment
+      EVALUATION_DIR: /evaluation
+    entrypoint: ["python", "-m", "app.ai.evaluation.run"]
+    volumes:
+      - ./evaluation:/evaluation
+      - ./sample_data:/sample_data:ro
+    depends_on:
+      # The backend applies the migrations; the mock monitoring server answers
+      # the investigation's tool calls (MCP_SERVERS above).
+      backend:
+        condition: service_healthy
+      mcp-monitoring:
+        condition: service_started
+
+  # OpsPilot's own MCP server (OPS-68, ADR 0015): read-only tools for AI
+  # clients over streamable HTTP at http://localhost:8001/mcp. With sign-in
+  # on, every request needs a personal API token (OPS-88). The port is
+  # published on 127.0.0.1 only.
+  mcp:
+    build: ./backend
+    restart: unless-stopped
+    env_file: *backend-env-file
+    environment:
+      <<: *backend-environment
+      MCP_SERVER_HOST: 0.0.0.0 # inside the container; the port mapping keeps it local
+      MCP_SERVER_ALLOWED_HOSTS: "mcp:*" # other containers may call it by name
+    entrypoint: ["python", "-m", "app.mcp.server", "--http"]
+    volumes:
+      - ./sample_data:/sample_data:ro
+      - uploads:/data/uploads
+    depends_on:
+      backend:
+        condition: service_healthy # the backend applies the migrations
+    ports:
+      - "127.0.0.1:${OPSPILOT_MCP_PORT:-8001}:8001"
+    healthcheck:
+      # Is the port open? (A real MCP call needs a handshake.)
+      test:
+        - CMD
+        - python
+        - -c
+        - "import socket; socket.create_connection(('127.0.0.1', 8001), timeout=3).close()"
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  # A mock *external* monitoring system (OPS-69): fictional deployments,
+  # metrics and alerts as an MCP server, for OpsPilot's MCP client (OPS-70) to
+  # call. Not part of OpsPilot: no database, no OpsPilot settings. It reuses
+  # the backend image only to avoid a second build.
+  mcp-monitoring:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      MONITORING_MCP_HOST: 0.0.0.0 # inside the container; the port mapping keeps it local
+      MONITORING_MCP_PORT: "8002"
+      MONITORING_MCP_ALLOWED_HOSTS: "mcp-monitoring:*" # OpsPilot calls it by name
+    entrypoint: ["python", "-m", "mock_servers.monitoring.server", "--http"]
+    ports:
+      - "127.0.0.1:${OPSPILOT_MONITORING_PORT:-8002}:8002"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import socket; socket.create_connection(('127.0.0.1', 8002), timeout=3).close()"
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  # Optional (OPS-78): Grafana OSS with fictional metrics, deployment
+  # annotations, a dashboard and an alert rule, for the Grafana integration
+  # (P7). Not started by default: `docker compose --profile grafana up -d`.
+  # Open http://localhost:3000 (admin / GRAFANA_ADMIN_PASSWORD).
+  grafana:
+    image: grafana/grafana-oss:12.0.0
+    profiles: ["grafana"]
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      # A local demo default: set your own in .env.
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-opspilot-demo}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      # Self-hosted and offline: no usage reports, update checks, news or
+      # plugin downloads.
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      # Read by the data source file (the read-only role grafana-seed creates).
+      GRAFANA_DB_PASSWORD: ${GRAFANA_DB_PASSWORD:-grafana-reader}
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/etc/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:-3000}:3000"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+
+  # Runs once with the grafana profile: fills the demo database and adds the
+  # deployment annotations (mock_servers/grafana_demo/seed.py). Safe to rerun:
+  # `docker compose --profile grafana run --rm grafana-seed`.
+  grafana-seed:
+    build: ./backend
+    profiles: ["grafana"]
+    restart: "no"
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      POSTGRES_USER: ${POSTGRES_USER:-opspilot}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-opspilot}
+      GRAFANA_DB_PASSWORD: ${GRAFANA_DB_PASSWORD:-grafana-reader}
+      GRAFANA_URL: http://grafana:3000
+      GRAFANA_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GRAFANA_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-opspilot-demo}
+      # OPS-80: with a secret in .env, the seed points Grafana's alerts at
+      # OpsPilot's webhook (the backend reads the same secret from .env).
+      GRAFANA_WEBHOOK_SECRET: ${GRAFANA_WEBHOOK_SECRET:-}
+      OPSPILOT_WEBHOOK_URL: ${OPSPILOT_WEBHOOK_URL:-http://backend:8000/api/integrations/grafana/webhook}
+    entrypoint: ["python", "-m", "mock_servers.grafana_demo.seed"]
+    depends_on:
+      db:
+        condition: service_healthy
+      grafana:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    environment:
+      BACKEND_URL: http://backend:8000
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${OPSPILOT_WEB_PORT:-8080}:80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pgdata:
+  uploads:
+  grafana-data:

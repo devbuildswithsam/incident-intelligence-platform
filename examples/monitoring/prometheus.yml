@@ -1,0 +1,21 @@
+# Prometheus scrape config for OpsPilot's metrics (GET /api/metrics, OPS-91).
+#
+# 1. Put a long random value in OpsPilot's .env, METRICS_TOKEN=..., and run
+#    `docker compose up -d`.
+# 2. Write the same value into a file named metrics_token next to this one
+#    (no newline needed; never commit it).
+# 3. Run Prometheus (see README.md) and open http://localhost:9090/targets.
+global:
+  scrape_interval: 30s
+
+scrape_configs:
+  - job_name: opspilot
+    metrics_path: /api/metrics
+    authorization:
+      type: Bearer
+      credentials_file: /etc/prometheus/metrics_token
+    static_configs:
+      # Prometheus in Docker reaches OpsPilot's backend port on your machine
+      # through host.docker.internal. Prometheus installed directly on the
+      # machine: use localhost:8000.
+      - targets: ["host.docker.internal:8000"]

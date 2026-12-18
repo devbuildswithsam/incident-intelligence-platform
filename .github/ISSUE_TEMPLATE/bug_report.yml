@@ -1,0 +1,63 @@
+name: Bug report
+description: Something in OpsPilot AI doesn't work as described.
+title: "Bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! **Security problems:** please don't open an issue; see [SECURITY.md](https://github.com/devbuildswithsam/opspilot-ai/blob/main/SECURITY.md).
+        **Use fictional data only:** remove real names, emails, hostnames, logs and keys before you paste anything.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: With the sample data if you can (for example "open INC-10025, upload its logs, press Investigate").
+      placeholder: |
+        1. …
+        2. …
+        3. …
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: From http://localhost:8080/api/health or the release you installed.
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: setup
+    attributes:
+      label: How do you run it?
+      options:
+        - Docker Compose
+        - Without Docker (uv + npm)
+        - Something else (say below)
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Operating system and browser
+      placeholder: "Windows 11, Docker Desktop 4.x, Edge"
+  - type: input
+    id: provider
+    attributes:
+      label: LLM and embedding provider
+      description: mock (the default), Groq, Gemini, Ollama… Never paste a key.
+      placeholder: "mock"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or error messages
+      description: For example `docker compose logs backend --tail 100`. Include the X-Request-ID of a failing request if you have it. Remove anything real.
+      render: text

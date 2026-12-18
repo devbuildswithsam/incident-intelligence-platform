@@ -1,0 +1,39 @@
+# Ground truth for this evaluation scenario (OPS-34). Written by hand; fictional.
+# Format: docs/evaluation.md
+failure_type: dns_failure
+root_cause: After the staging cluster scaled from 6 to 18 nodes, the 2 CoreDNS pods (no autoscaling, low
+  CPU limit) were overloaded.
+acceptable_wordings:
+- CoreDNS can't keep up after the cluster scaled up
+- Too few, CPU-throttled DNS pods after the node pool scale-up
+match_terms:
+- - dns
+  - coredns
+  - name resolution
+  - resolve
+- - overload
+  - throttl
+  - cpu
+  - scal
+  - replicas
+  - capacity
+key_evidence:
+- file: cluster-dns.log
+  contains: from 6 to 18 nodes
+  why: the cluster tripled in size
+- file: cluster-dns.log
+  contains: no autoscaling configured
+  why: DNS stayed at 2 pods
+- file: cluster-dns.log
+  contains: CPU throttled
+  why: the DNS pods hit their CPU limit
+- file: checkout-service.jsonl
+  contains: name not resolved
+  why: the symptom in checkout
+
+# Retrieval ground truth (OPS-45): what the knowledge search and the similar-incident
+# search should find, judged by reading the sample documents and incidents.
+# INC-10021 is the same DNS failure in the staging cluster. No sample document covers DNS.
+expected_documents: []
+expected_incidents:
+- INC-10021

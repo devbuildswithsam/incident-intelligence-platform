@@ -1,0 +1,28 @@
+# Ground truth for this evaluation scenario (OPS-34). Written by hand; fictional.
+# Format: docs/evaluation.md
+failure_type: rate_limit
+root_cause: The warehouse provider's API rate-limits the sync job (600 requests/hour), made worse by the
+  sync interval change from 15 to 5 minutes.
+acceptable_wordings:
+- The warehouse API returns 429 because the sync now runs three times as often
+- Third-party rate limit hit after the sync interval change
+match_terms:
+- - '429'
+  - rate limit
+  - rate-limit
+  - too many requests
+  - request limit
+key_evidence:
+- file: inventory-sync.jsonl
+  contains: from 15m to 5m
+  why: the sync runs three times as often
+- file: inventory-sync.jsonl
+  contains: 429 Too Many Requests
+  why: the provider rejects requests over its limit
+
+# Retrieval ground truth (OPS-45): what the knowledge search and the similar-incident
+# search should find, judged by reading the sample documents and incidents.
+# INC-10019 is the same rate-limited inventory sync. No sample document covers it.
+expected_documents: []
+expected_incidents:
+- INC-10019

@@ -1,0 +1,225 @@
+{
+  "company": "ABC Technologies (fictional)",
+  "notice": "All incidents, systems, stores and people in this file are fictional and synthetic. Any resemblance to real organisations or events is coincidental.",
+  "incidents": [
+    {
+      "external_ref": "INC-10001",
+      "title": "Disk space exhausted on reporting server",
+      "description": "Nightly sales reports failed because /var/data on rpt-db-02 reached 100%. Old export files had not been rotated since the last upgrade. Cleaned up exports and added a rotation job.",
+      "priority": "P2",
+      "status": "Closed",
+      "category": "infrastructure",
+      "affected_system": "Reporting server (rpt-db-02)",
+      "environment": "production",
+      "started_at": "2026-10-02T03:10:00Z",
+      "detected_at": "2026-10-02T03:25:00Z",
+      "resolved_at": "2026-10-02T05:40:00Z",
+      "root_cause": {
+        "title": "Export file rotation disabled on rpt-db-02",
+        "description": "The rotation job for old export files under /var/data was switched off during the last reporting upgrade and never re-enabled, so the disk filled up and the nightly report jobs failed with 'No space left on device'."
+      },
+      "resolution": "Deleted export files older than 14 days to free /var/data, re-enabled the export rotation job and added a disk usage alert at 80% on rpt-db-02."
+    },
+    {
+      "external_ref": "INC-10003",
+      "title": "Price labels show wrong currency in staging",
+      "description": "Shelf label previews in staging displayed USD instead of INR after a locale configuration change. Reverted the locale setting in the staging config repository.",
+      "priority": "P3",
+      "status": "Closed",
+      "category": "application",
+      "affected_system": "Label printing service",
+      "environment": "staging",
+      "started_at": "2026-10-06T11:00:00Z",
+      "detected_at": "2026-10-06T11:45:00Z",
+      "resolved_at": "2026-10-06T14:10:00Z"
+    },
+    {
+      "external_ref": "INC-10004",
+      "title": "Store network outage in west region",
+      "description": "Twelve stores in the west region lost connectivity to the central data centre. POS terminals switched to offline mode. Root cause was a failed router at the regional hub; traffic was moved to the backup link.",
+      "priority": "P1",
+      "status": "Closed",
+      "category": "network",
+      "affected_system": "Store WAN links (west region)",
+      "environment": "production",
+      "started_at": "2026-10-11T06:42:00Z",
+      "detected_at": "2026-10-11T06:47:00Z",
+      "resolved_at": "2026-10-11T08:15:00Z",
+      "root_cause": {
+        "title": "Linecard failure on router wan-hub-west-01",
+        "description": "A failed linecard on the west region hub router took down the uplink to the data centre. BGP failover to the backup link was slow because the backup route had a low preference."
+      },
+      "resolution": "Moved store traffic to the backup link, replaced the failed linecard with the network vendor and raised the backup route's preference so failover takes seconds, not minutes."
+    },
+    {
+      "external_ref": "INC-10006",
+      "title": "Loyalty points not credited after purchase",
+      "description": "Customers reported missing loyalty points for purchases made after 18:00. A message queue consumer had stopped after a memory error. Restarted the consumer and replayed the backlog.",
+      "priority": "P2",
+      "status": "Closed",
+      "category": "application",
+      "affected_system": "Loyalty service",
+      "environment": "production",
+      "started_at": "2026-10-15T18:05:00Z",
+      "detected_at": "2026-10-16T04:30:00Z",
+      "resolved_at": "2026-10-16T07:20:00Z",
+      "root_cause": {
+        "title": "Loyalty points consumer crashed with OutOfMemoryError",
+        "description": "The loyalty points queue consumer ran out of memory on a large evening batch and was not restarted, so purchase messages piled up in the queue and points were not credited."
+      },
+      "resolution": "Restarted the loyalty consumer with a larger heap, replayed the queued purchase messages to credit the missing points, and added automatic restart and a queue depth alert."
+    },
+    {
+      "external_ref": "INC-10008",
+      "title": "Slow inventory reports after index change",
+      "description": "Stock level reports took over 4 minutes instead of 20 seconds. An index on stock_movements was dropped during a schema clean-up. The index was recreated.",
+      "priority": "P3",
+      "status": "Resolved",
+      "category": "database",
+      "affected_system": "Inventory database",
+      "environment": "production",
+      "started_at": "2026-10-20T09:00:00Z",
+      "detected_at": "2026-10-20T10:15:00Z",
+      "resolved_at": "2026-10-20T12:30:00Z"
+    },
+    {
+      "external_ref": "INC-10011",
+      "title": "Payment gateway timeouts during evening peak",
+      "description": "Card payments timed out for about 8% of transactions between 19:00 and 20:30. The payment-gateway service exhausted its database connection pool under peak load. Resolved by increasing the connection pool from 20 to 50 and adding a pool usage alert.",
+      "priority": "P1",
+      "status": "Closed",
+      "category": "application",
+      "affected_system": "Payment gateway",
+      "environment": "production",
+      "started_at": "2026-10-24T19:02:00Z",
+      "detected_at": "2026-10-24T19:09:00Z",
+      "resolved_at": "2026-10-24T20:35:00Z",
+      "root_cause": {
+        "title": "Payment gateway database connection pool exhausted",
+        "description": "All 20 connections in the payment-gateway database pool were busy during the evening peak, so card payment requests waited for a connection and hit the transaction timeout ('Connection is not available, request timed out')."
+      },
+      "resolution": "Increased the payment-gateway database connection pool from 20 to 50 connections, restarted the gateway nodes one at a time, and added an alert when pool usage stays above 80%. Card payment timeouts stopped within minutes. See SOP-PAY-07."
+    },
+    {
+      "external_ref": "INC-10013",
+      "title": "Staff login failing with SSO error",
+      "description": "Store staff could not sign in to the back-office portal and saw 'invalid signature'. The identity provider's signing key had been rotated, but the portal still cached the old key. Cleared the key cache and shortened its lifetime.",
+      "priority": "P2",
+      "status": "Resolved",
+      "category": "application",
+      "affected_system": "Identity provider (SSO)",
+      "environment": "production",
+      "started_at": "2026-11-02T07:30:00Z",
+      "detected_at": "2026-11-02T07:41:00Z",
+      "resolved_at": "2026-11-02T09:05:00Z",
+      "root_cause": {
+        "title": "Back-office portal cached the old SSO signing key",
+        "description": "The identity provider rotated its signing key, but the back-office portal kept the old key in a 24-hour JWKS cache, so every new login token failed with 'invalid signature'."
+      },
+      "resolution": "Cleared the portal's JWKS key cache so it fetched the new signing key, and shortened the cache lifetime from 24 hours to 15 minutes so future key rotations are picked up quickly."
+    },
+    {
+      "external_ref": "INC-10015",
+      "title": "Expired TLS certificate on internal API gateway",
+      "description": "Internal services failed to call the API gateway with certificate errors. The certificate expired at midnight because the renewal job had been disabled. Renewed the certificate and re-enabled automatic renewal.",
+      "priority": "P2",
+      "status": "Resolved",
+      "category": "infrastructure",
+      "affected_system": "Internal API gateway",
+      "environment": "production",
+      "started_at": "2026-11-07T00:00:00Z",
+      "detected_at": "2026-11-07T00:20:00Z",
+      "resolved_at": "2026-11-07T01:10:00Z",
+      "root_cause": {
+        "title": "TLS certificate renewal job disabled on the internal API gateway",
+        "description": "The automatic renewal job for the internal API gateway's TLS certificate had been disabled during a maintenance window, so the certificate expired at midnight and callers failed the TLS handshake."
+      },
+      "resolution": "Renewed the internal API gateway certificate, re-enabled the automatic renewal job and added an expiry alert 14 days ahead. See SOP-NET-04."
+    },
+    {
+      "external_ref": "INC-10017",
+      "title": "Duplicate order confirmation emails in test",
+      "description": "Each test order produced two confirmation emails. A retry setting in the notification service was too aggressive for the test mail server's slow responses.",
+      "priority": "P4",
+      "status": "Resolved",
+      "category": "application",
+      "affected_system": "Notification service",
+      "environment": "test",
+      "started_at": "2026-11-10T10:00:00Z",
+      "detected_at": "2026-11-10T13:20:00Z",
+      "resolved_at": "2026-11-11T09:00:00Z"
+    },
+    {
+      "external_ref": "INC-10019",
+      "title": "Inventory sync delayed for online store",
+      "description": "Online stock levels lag behind store stock by up to 3 hours, so some items show as available when sold out. The external warehouse provider's API is rate limiting our sync job. Waiting on the vendor to raise our limit.",
+      "priority": "P3",
+      "status": "On Hold",
+      "category": "application",
+      "affected_system": "Inventory sync service",
+      "environment": "production",
+      "started_at": "2026-11-14T06:00:00Z",
+      "detected_at": "2026-11-14T09:30:00Z"
+    },
+    {
+      "external_ref": "INC-10020",
+      "title": "Replication lag on orders database",
+      "description": "The read replica of the orders database is up to 15 minutes behind the primary during the nightly batch window, so order status pages show stale data.",
+      "priority": "P2",
+      "status": "In Progress",
+      "category": "database",
+      "affected_system": "Orders database (replica)",
+      "environment": "production",
+      "started_at": "2026-11-20T01:00:00Z",
+      "detected_at": "2026-11-20T01:40:00Z"
+    },
+    {
+      "external_ref": "INC-10021",
+      "title": "Intermittent DNS failures in staging cluster",
+      "description": "About 2% of service-to-service calls in staging fail with 'name not resolved'. Suspected overloaded DNS pods after the cluster was scaled up.",
+      "priority": "P3",
+      "status": "In Progress",
+      "category": "network",
+      "affected_system": "Staging Kubernetes cluster",
+      "environment": "staging",
+      "started_at": "2026-11-23T08:00:00Z",
+      "detected_at": "2026-11-23T10:10:00Z"
+    },
+    {
+      "external_ref": "INC-10022",
+      "title": "Checkout page errors for mobile app users",
+      "description": "Mobile app users see 'Something went wrong' at checkout. Errors started after the mobile checkout API release 3.8.0. Web checkout is not affected.",
+      "priority": "P1",
+      "status": "In Progress",
+      "category": "application",
+      "affected_system": "Mobile checkout API",
+      "environment": "production",
+      "started_at": "2026-11-26T12:15:00Z",
+      "detected_at": "2026-11-26T12:22:00Z"
+    },
+    {
+      "external_ref": "INC-10024",
+      "title": "Receipt printer misaligned at store 114",
+      "description": "Receipts at store 114 print with the store header cut off. Only one till is affected.",
+      "priority": "P4",
+      "status": "New",
+      "category": "other",
+      "affected_system": "POS receipt printers",
+      "environment": "production",
+      "started_at": "2026-11-27T09:00:00Z",
+      "detected_at": "2026-11-27T11:30:00Z"
+    },
+    {
+      "external_ref": "INC-10025",
+      "title": "POS transactions failing intermittently",
+      "description": "Store staff report that card transactions on POS terminals fail intermittently with a timeout. Failures started shortly after 10:00 and affect multiple stores. Payment gateway v2.4 was deployed at 09:58.",
+      "priority": "P1",
+      "status": "New",
+      "category": "application",
+      "affected_system": "Retail POS application",
+      "environment": "production",
+      "started_at": "2026-11-28T10:02:00Z",
+      "detected_at": "2026-11-28T10:09:00Z"
+    }
+  ]
+}

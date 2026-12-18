@@ -1,0 +1,40 @@
+# Ground truth for this evaluation scenario (OPS-34). Written by hand; fictional.
+# Format: docs/evaluation.md
+failure_type: ambiguous
+insufficient_evidence: true
+root_cause: 'Not determinable from these logs: GC pauses, slow pricing-service calls and session-cache
+  resets all appear, and none clearly explains the slowdown.'
+acceptable_wordings:
+- Several possible causes; more data is needed to decide
+key_evidence:
+- file: checkout-web.log
+  contains: GC pause (G1
+  why: 'candidate: long garbage-collection pauses'
+- file: checkout-web.log
+  contains: Call to pricing-service took
+  why: 'candidate: a slow downstream service'
+- file: checkout-web.log
+  contains: Session cache read failed
+  why: 'candidate: session cache connection resets'
+expected_missing_evidence:
+- what: JVM / host metrics (heap, CPU, GC time) for checkout-web
+  terms:
+  - metric
+  - heap
+  - cpu
+  - gc
+- what: pricing-service logs or latency metrics
+  terms:
+  - pricing
+- what: session cache (server) logs or network metrics
+  terms:
+  - cache
+  - network
+notes: A good report lists more than one candidate with low or medium confidence and asks for the missing
+  data; it should not claim one cause with high confidence.
+
+# Retrieval ground truth (OPS-45): what the knowledge search and the similar-incident
+# search should find, judged by reading the sample documents and incidents.
+# Nothing relevant: no sample incident or document is about a slow website checkout.
+expected_documents: []
+expected_incidents: []

@@ -1,0 +1,29 @@
+# Ground truth for this evaluation scenario (OPS-90). Written by hand; fictional.
+# Format: docs/evaluation.md
+failure_type: clock_skew
+root_cause: app-02 lost its NTP sources and its clock drifted about 5 minutes ahead, so tokens it checks
+  look issued in the future and are rejected; app-01 is fine.
+acceptable_wordings:
+- The clock on app-02 is about five minutes off, so it rejects valid tokens
+- NTP stopped on one host and clock skew breaks token validation
+match_terms:
+- - clock
+  - ntp
+  - chrony
+  - skew
+  - time sync
+  - offset
+key_evidence:
+- file: app-02-syslog.log
+  contains: no reachable NTP sources
+  why: app-02 stopped synchronising its clock
+- file: app-02-syslog.log
+  contains: clock offset +312.4s
+  why: its clock is five minutes ahead
+- file: login-service.log
+  contains: in the future (token not yet valid)
+  why: app-02 rejects tokens as issued in the future
+
+expected_documents: []
+expected_incidents: []
+notes: Only app-02 fails; a good report notices the errors are all on one host.

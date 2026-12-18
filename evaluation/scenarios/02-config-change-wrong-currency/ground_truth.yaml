@@ -1,0 +1,32 @@
+# Ground truth for this evaluation scenario (OPS-34). Written by hand; fictional.
+# Format: docs/evaluation.md
+failure_type: config_change
+root_cause: A staging configuration change set the default locale to en_US, so labels used USD instead
+  of INR.
+acceptable_wordings:
+- The locale configuration was changed to en_US
+- A config reload switched the default currency to USD
+match_terms:
+- - locale
+  - en_us
+  - config
+- - usd
+  - currency
+  - locale
+key_evidence:
+- file: label-service.jsonl
+  contains: Configuration reloaded from staging-config@4e1c9a2
+  why: the configuration change just before the incident
+- file: label-service.jsonl
+  contains: Default locale set to en_US
+  why: the new locale and currency
+- file: label-service.jsonl
+  contains: expects INR
+  why: 'the symptom: USD prices for INR stores'
+
+# Retrieval ground truth (OPS-45): what the knowledge search and the similar-incident
+# search should find, judged by reading the sample documents and incidents.
+# INC-10003 is the same wrong-currency label incident. No sample document covers it.
+expected_documents: []
+expected_incidents:
+- INC-10003

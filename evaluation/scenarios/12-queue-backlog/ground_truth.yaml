@@ -1,0 +1,38 @@
+# Ground truth for this evaluation scenario (OPS-34). Written by hand; fictional.
+# Format: docs/evaluation.md
+failure_type: queue_backlog
+root_cause: max.poll.records was raised from 100 to 2000, so a batch takes longer than max.poll.interval.ms;
+  consumers keep leaving the group, it rebalances in a loop and the orders.created backlog grows.
+acceptable_wordings:
+- 'Batches are too large to finish within max.poll.interval.ms: a rebalance loop'
+- The larger poll batch makes the group rebalance forever, so lag grows
+match_terms:
+- - max.poll
+  - poll interval
+  - batch
+  - '2000'
+- - rebalanc
+  - left group
+  - leaving the group
+  - lag
+  - backlog
+key_evidence:
+- file: fulfilment-consumer.jsonl
+  contains: max.poll.records=2000 (was 100)
+  why: the configuration change before the incident
+- file: fulfilment-consumer.jsonl
+  contains: consumer left group
+  why: a batch takes longer than the poll interval
+- file: broker-01-syslog.log
+  contains: Preparing to rebalance group fulfilment-workers
+  why: the group keeps rebalancing
+- file: broker-01-syslog.log
+  contains: Consumer lag for group
+  why: the backlog grows
+
+# Retrieval ground truth (OPS-45): what the knowledge search and the similar-incident
+# search should find, judged by reading the sample documents and incidents.
+# Nothing relevant: no sample incident or document is about the fulfilment service or consumer
+# rebalancing (INC-10006 is a different system and mechanism).
+expected_documents: []
+expected_incidents: []

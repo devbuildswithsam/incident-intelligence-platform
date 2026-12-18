@@ -1,0 +1,12 @@
+{
+  "external_ref": "INC-90003",
+  "title": "Loyalty points not credited after purchase",
+  "description": "Customers report that points from purchases since yesterday evening are missing.",
+  "priority": "P2",
+  "status": "In Progress",
+  "category": "application",
+  "affected_system": "Loyalty service",
+  "environment": "production",
+  "started_at": "2026-10-15T18:05:00Z",
+  "detected_at": "2026-10-16T04:30:00Z"
+}

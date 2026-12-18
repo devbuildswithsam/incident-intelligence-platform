@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "opspilot": {
+      "command": "uv",
+      "args": ["--directory", "/path/to/opspilot-ai/backend", "run", "python", "-m", "app.mcp.server"]
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "external_ref": "INC-90020",
+  "title": "Monthly report export fails",
+  "description": "Finance can't download the monthly report export: the browser shows 'gateway timeout'. Small reports work.",
+  "priority": "P3",
+  "status": "In Progress",
+  "category": "application",
+  "affected_system": "Reporting API",
+  "environment": "production",
+  "started_at": "2026-12-03T08:00:00Z",
+  "detected_at": "2026-12-03T08:40:00Z"
+}

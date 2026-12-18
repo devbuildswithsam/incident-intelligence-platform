@@ -1,0 +1,12 @@
+{
+  "external_ref": "INC-90023",
+  "title": "Partner orders not confirmed",
+  "description": "Orders placed through the delivery partner stay 'pending': we don't receive their status updates.",
+  "priority": "P2",
+  "status": "In Progress",
+  "category": "application",
+  "affected_system": "Partner webhook receiver",
+  "environment": "production",
+  "started_at": "2026-12-05T08:00:00Z",
+  "detected_at": "2026-12-05T08:25:00Z"
+}

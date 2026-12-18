@@ -1,0 +1,40 @@
+# Ground truth for this evaluation scenario (OPS-34). Written by hand; fictional.
+# Format: docs/evaluation.md
+failure_type: db_pool_exhaustion
+root_cause: The payment gateway's database connection pool (20 connections) was exhausted under evening
+  peak load.
+acceptable_wordings:
+- Not enough database connections in the gateway's pool for the peak load
+- JDBC connection pool exhausted
+match_terms:
+- - pool
+  - connections
+- - exhaust
+  - full
+  - 100%
+  - not available
+  - too small
+  - saturat
+  - no free
+  - not enough
+key_evidence:
+- file: payment-gateway.log
+  contains: db-pool usage 100%
+  why: every pooled connection is in use
+- file: payment-gateway.log
+  contains: Connection is not available
+  why: requests time out waiting for a connection
+
+# Retrieval ground truth (OPS-45): what the knowledge search and the similar-incident
+# search should find, judged by reading the sample documents and incidents.
+# SOP-PAY-07 is the runbook for exactly this. INC-10011 is the same failure; INC-10025 is another
+# card-payment timeout on the payment gateway.
+expected_documents:
+- file: sop-payment-gateway-db-pool.md
+  sections:
+  - When to use this SOP
+  - Confirm the pool is full
+  - Mitigation
+expected_incidents:
+- INC-10011
+- INC-10025

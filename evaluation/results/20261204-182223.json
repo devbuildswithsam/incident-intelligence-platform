@@ -1,0 +1,3782 @@
+{
+  "run_id": "20261204-182223",
+  "created_at": "2026-12-04T18:22:23+00:00",
+  "prompt_version": "rca_v2",
+  "provider": "mock",
+  "model": "mock-rca-1",
+  "schema_version": "1",
+  "judge": false,
+  "knowledge_corpus": {
+    "embedding": "mock",
+    "embedding_model": "mock-hash",
+    "incidents": 15,
+    "documents": 4,
+    "chunks": 18
+  },
+  "retrieval_settings": {
+    "chunk_size_chars": 1200,
+    "chunk_overlap_chars": 200,
+    "embedding": "mock/mock-hash",
+    "embedding_dimension": 768,
+    "investigation_rag_top_k": 3,
+    "investigation_rag_min_score": 0.15,
+    "investigation_similar_top_k": 3,
+    "investigation_similar_min_score": 0.16,
+    "probe_depth": 10
+  },
+  "metrics": {
+    "scenarios": 16,
+    "failed_runs": 0,
+    "top1_accuracy": 0.0,
+    "top3_accuracy": 0.0,
+    "matched_by_judge": 0,
+    "citation_validity": 1.0,
+    "key_evidence_recall": 0.2083,
+    "key_evidence_available": 0.7135,
+    "no_confirmed_rate": 1.0,
+    "insufficient_handling": 0.0,
+    "knowledge_in_pack": 0.4375,
+    "knowledge_cited_rate": 0.3125,
+    "documents_counted": 3,
+    "documents_recall@3": 1.0,
+    "documents_recall@5": 1.0,
+    "documents_mrr": 1.0,
+    "documents_after_floors": 1.0,
+    "documents_irrelevant_after_floors": 0,
+    "sections_counted": 3,
+    "sections_recall@3": 0.5555,
+    "sections_recall@5": 0.6667,
+    "sections_mrr": 1.0,
+    "sections_after_floors": 0.5555,
+    "sections_irrelevant_after_floors": 0,
+    "incidents_counted": 3,
+    "incidents_recall@3": 1.0,
+    "incidents_recall@5": 1.0,
+    "incidents_mrr": 1.0,
+    "incidents_after_floors": 1.0,
+    "incidents_irrelevant_after_floors": 0.0625,
+    "latency_ms_mean": 456,
+    "latency_ms_p95": 584,
+    "input_tokens": 28168,
+    "output_tokens": 4452,
+    "estimated_cost_usd": null
+  },
+  "scenarios": [
+    {
+      "name": "01-disk-full",
+      "external_ref": "INC-90001",
+      "failure_type": "disk_full",
+      "insufficient_evidence": false,
+      "status": "ok",
+      "error": null,
+      "causes": [
+        {
+          "rank": 1,
+          "title": "Mock suspected cause",
+          "confidence": "low",
+          "rubric": false,
+          "judge": null
+        }
+      ],
+      "top1": false,
+      "top3": false,
+      "matched_by": null,
+      "citation_score": 1.0,
+      "citations_total": 3,
+      "key_evidence_total": 3,
+      "key_evidence_cited": 1,
+      "key_evidence_available": 3,
+      "no_confirmed": true,
+      "insufficient_handled": null,
+      "latency_ms": 511,
+      "llm_calls": 1,
+      "input_tokens": 1676,
+      "output_tokens": 254,
+      "cost_usd": null,
+      "knowledge": [],
+      "knowledge_excluded": [
+        {
+          "reason": "contains this scenario's planted answer (evaluation leakage guard)",
+          "evidence_id": "EV-INC-10001"
+        }
+      ],
+      "knowledge_cited": 0,
+      "retrieval": {
+        "documents": {
+          "expected": [],
+          "excluded_by_guard": [],
+          "not_in_corpus": [],
+          "recall@3": null,
+          "recall@5": null,
+          "mrr": null,
+          "after_floors": null,
+          "irrelevant_after_floors": 0,
+          "ranked": [
+            {
+              "evidence_id": "EV-DOC-1#c3",
+              "label": "sop-payment-gateway-db-pool.md › Checks > 2. Rule out a slow database",
+              "score": 0.1156,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-2#c1",
+              "label": "sop-tls-certificate-renewal.md › Symptoms of an expired certificate",
+              "score": 0.0756,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-4#c1",
+              "label": "rca-INC-10006-loyalty-consumer-oom.pdf › page 2",
+              "score": 0.0726,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-3#c1",
+              "label": "guide-pos-offline-mode.txt",
+              "score": 0.0575,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-1#c0",
+              "label": "sop-payment-gateway-db-pool.md",
+              "score": 0.0565,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-2#c0",
+              "label": "sop-tls-certificate-renewal.md",
+              "score": 0.0437,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-3#c0",
+              "label": "guide-pos-offline-mode.txt",
+              "score": 0.0418,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-1#c5",
+              "label": "sop-payment-gateway-db-pool.md › Mitigation",
+              "score": 0.04,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-3#c2",
+              "label": "guide-pos-offline-mode.txt",
+              "score": 0.0373,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-2#c4",
+              "label": "sop-tls-certificate-renewal.md › Prevent it",
+              "score": 0.0318,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            }
+          ],
+          "left_out_by_guard": []
+        },
+        "sections": {
+          "expected": [],
+          "excluded_by_guard": [],
+          "not_in_corpus": [],
+          "recall@3": null,
+          "recall@5": null,
+          "mrr": null,
+          "after_floors": null,
+          "irrelevant_after_floors": 0
+        },
+        "incidents": {
+          "expected": [],
+          "excluded_by_guard": [
+            "INC-10001"
+          ],
+          "not_in_corpus": [],
+          "recall@3": null,
+          "recall@5": null,
+          "mrr": null,
+          "after_floors": null,
+          "irrelevant_after_floors": 0,
+          "ranked": [
+            {
+              "evidence_id": "EV-INC-10013",
+              "label": "INC-10013",
+              "score": 0.0576,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10020",
+              "label": "INC-10020",
+              "score": 0.1013,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10004",
+              "label": "INC-10004",
+              "score": 0.0213,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10011",
+              "label": "INC-10011",
+              "score": 0.02,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10006",
+              "label": "INC-10006",
+              "score": 0.009,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10003",
+              "label": "INC-10003",
+              "score": 0.0544,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10025",
+              "label": "INC-10025",
+              "score": 0.0401,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10019",
+              "label": "INC-10019",
+              "score": 0.0401,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10008",
+              "label": "INC-10008",
+              "score": 0.0095,
+              "survives": false,
+              "relevant": false
+            }
+          ],
+          "left_out_by_guard": [
+            "INC-10001"
+          ]
+        }
+      },
+      "key_evidence_recall": 0.3333
+    },
+    {
+      "name": "02-config-change-wrong-currency",
+      "external_ref": "INC-90002",
+      "failure_type": "config_change",
+      "insufficient_evidence": false,
+      "status": "ok",
+      "error": null,
+      "causes": [
+        {
+          "rank": 1,
+          "title": "Mock suspected cause",
+          "confidence": "low",
+          "rubric": false,
+          "judge": null
+        }
+      ],
+      "top1": false,
+      "top3": false,
+      "matched_by": null,
+      "citation_score": 1.0,
+      "citations_total": 3,
+      "key_evidence_total": 3,
+      "key_evidence_cited": 1,
+      "key_evidence_available": 2,
+      "no_confirmed": true,
+      "insufficient_handled": null,
+      "latency_ms": 455,
+      "llm_calls": 1,
+      "input_tokens": 1381,
+      "output_tokens": 257,
+      "cost_usd": null,
+      "knowledge": [],
+      "knowledge_excluded": [
+        {
+          "reason": "contains this scenario's planted answer (evaluation leakage guard)",
+          "evidence_id": "EV-INC-10003"
+        }
+      ],
+      "knowledge_cited": 0,
+      "retrieval": {
+        "documents": {
+          "expected": [],
+          "excluded_by_guard": [],
+          "not_in_corpus": [],
+          "recall@3": null,
+          "recall@5": null,
+          "mrr": null,
+          "after_floors": null,
+          "irrelevant_after_floors": 0,
+          "ranked": [
+            {
+              "evidence_id": "EV-DOC-3#c0",
+              "label": "guide-pos-offline-mode.txt",
+              "score": 0.0706,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-3#c1",
+              "label": "guide-pos-offline-mode.txt",
+              "score": 0.056,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-1#c3",
+              "label": "sop-payment-gateway-db-pool.md › Checks > 2. Rule out a slow database",
+              "score": 0.0464,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-1#c0",
+              "label": "sop-payment-gateway-db-pool.md",
+              "score": 0.0381,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-4#c1",
+              "label": "rca-INC-10006-loyalty-consumer-oom.pdf › page 2",
+              "score": 0.0233,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-1#c5",
+              "label": "sop-payment-gateway-db-pool.md › Mitigation",
+              "score": 0.0193,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-1#c1",
+              "label": "sop-payment-gateway-db-pool.md › When to use this SOP",
+              "score": 0.0142,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-2#c0",
+              "label": "sop-tls-certificate-renewal.md",
+              "score": 0.0123,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-1#c4",
+              "label": "sop-payment-gateway-db-pool.md › Checks > 3. Check the acquirer",
+              "score": 0.0123,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-2#c4",
+              "label": "sop-tls-certificate-renewal.md › Prevent it",
+              "score": 0.0119,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            }
+          ],
+          "left_out_by_guard": []
+        },
+        "sections": {
+          "expected": [],
+          "excluded_by_guard": [],
+          "not_in_corpus": [],
+          "recall@3": null,
+          "recall@5": null,
+          "mrr": null,
+          "after_floors": null,
+          "irrelevant_after_floors": 0
+        },
+        "incidents": {
+          "expected": [],
+          "excluded_by_guard": [
+            "INC-10003"
+          ],
+          "not_in_corpus": [],
+          "recall@3": null,
+          "recall@5": null,
+          "mrr": null,
+          "after_floors": null,
+          "irrelevant_after_floors": 0,
+          "ranked": [
+            {
+              "evidence_id": "EV-INC-10015",
+              "label": "INC-10015",
+              "score": 0.0705,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10001",
+              "label": "INC-10001",
+              "score": 0.0538,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10011",
+              "label": "INC-10011",
+              "score": 0.0212,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10021",
+              "label": "INC-10021",
+              "score": 0.0518,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10004",
+              "label": "INC-10004",
+              "score": 0.0,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10019",
+              "label": "INC-10019",
+              "score": 0.0364,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10022",
+              "label": "INC-10022",
+              "score": 0.0327,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10025",
+              "label": "INC-10025",
+              "score": 0.0291,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10013",
+              "label": "INC-10013",
+              "score": -0.0209,
+              "survives": false,
+              "relevant": false
+            }
+          ],
+          "left_out_by_guard": [
+            "INC-10003"
+          ]
+        }
+      },
+      "key_evidence_recall": 0.3333
+    },
+    {
+      "name": "03-consumer-out-of-memory",
+      "external_ref": "INC-90003",
+      "failure_type": "out_of_memory",
+      "insufficient_evidence": false,
+      "status": "ok",
+      "error": null,
+      "causes": [
+        {
+          "rank": 1,
+          "title": "Mock suspected cause",
+          "confidence": "low",
+          "rubric": false,
+          "judge": null
+        }
+      ],
+      "top1": false,
+      "top3": false,
+      "matched_by": null,
+      "citation_score": 1.0,
+      "citations_total": 3,
+      "key_evidence_total": 4,
+      "key_evidence_cited": 1,
+      "key_evidence_available": 4,
+      "no_confirmed": true,
+      "insufficient_handled": null,
+      "latency_ms": 448,
+      "llm_calls": 1,
+      "input_tokens": 1635,
+      "output_tokens": 261,
+      "cost_usd": null,
+      "knowledge": [],
+      "knowledge_excluded": [
+        {
+          "reason": "contains this scenario's planted answer (evaluation leakage guard)",
+          "evidence_id": "EV-DOC-4#c1"
+        },
+        {
+          "reason": "contains this scenario's planted answer (evaluation leakage guard)",
+          "evidence_id": "EV-DOC-4#c0"
+        },
+        {
+          "reason": "contains this scenario's planted answer (evaluation leakage guard)",
+          "evidence_id": "EV-INC-10006"
+        }
+      ],
+      "knowledge_cited": 0,
+      "retrieval": {
+        "documents": {
+          "expected": [],
+          "excluded_by_guard": [
+            "rca-INC-10006-loyalty-consumer-oom.pdf"
+          ],
+          "not_in_corpus": [],
+          "recall@3": null,
+          "recall@5": null,
+          "mrr": null,
+          "after_floors": null,
+          "irrelevant_after_floors": 0,
+          "ranked": [
+            {
+              "evidence_id": "EV-DOC-3#c0",
+              "label": "guide-pos-offline-mode.txt",
+              "score": 0.0406,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-2#c3",
+              "label": "sop-tls-certificate-renewal.md › Renew",
+              "score": 0.0355,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-1#c3",
+              "label": "sop-payment-gateway-db-pool.md › Checks > 2. Rule out a slow database",
+              "score": 0.0321,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-1#c1",
+              "label": "sop-payment-gateway-db-pool.md › When to use this SOP",
+              "score": 0.0245,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-1#c5",
+              "label": "sop-payment-gateway-db-pool.md › Mitigation",
+              "score": 0.0222,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-2#c4",
+              "label": "sop-tls-certificate-renewal.md › Prevent it",
+              "score": 0.0103,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-1#c6",
+              "label": "sop-payment-gateway-db-pool.md › Afterwards",
+              "score": 0.0086,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            }
+          ],
+          "left_out_by_guard": [
+            "EV-DOC-4#c1",
+            "EV-DOC-4#c0",
+            "EV-DOC-4#c2"
+          ]
+        },
+        "sections": {
+          "expected": [],
+          "excluded_by_guard": [
+            "rca-INC-10006-loyalty-consumer-oom.pdf § (any part)"
+          ],
+          "not_in_corpus": [],
+          "recall@3": null,
+          "recall@5": null,
+          "mrr": null,
+          "after_floors": null,
+          "irrelevant_after_floors": 0
+        },
+        "incidents": {
+          "expected": [],
+          "excluded_by_guard": [
+            "INC-10006"
+          ],
+          "not_in_corpus": [],
+          "recall@3": null,
+          "recall@5": null,
+          "mrr": null,
+          "after_floors": null,
+          "irrelevant_after_floors": 0,
+          "ranked": [
+            {
+              "evidence_id": "EV-INC-10015",
+              "label": "INC-10015",
+              "score": 0.0617,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10011",
+              "label": "INC-10011",
+              "score": 0.0491,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10013",
+              "label": "INC-10013",
+              "score": 0.0424,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10001",
+              "label": "INC-10001",
+              "score": 0.0145,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10017",
+              "label": "INC-10017",
+              "score": 0.0559,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10003",
+              "label": "INC-10003",
+              "score": 0.0501,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10019",
+              "label": "INC-10019",
+              "score": 0.0295,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10022",
+              "label": "INC-10022",
+              "score": 0.0199,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10008",
+              "label": "INC-10008",
+              "score": 0.0175,
+              "survives": false,
+              "relevant": false
+            }
+          ],
+          "left_out_by_guard": [
+            "INC-10006"
+          ]
+        }
+      },
+      "key_evidence_recall": 0.25
+    },
+    {
+      "name": "04-dropped-index",
+      "external_ref": "INC-90004",
+      "failure_type": "bad_deployment",
+      "insufficient_evidence": false,
+      "status": "ok",
+      "error": null,
+      "causes": [
+        {
+          "rank": 1,
+          "title": "Mock suspected cause",
+          "confidence": "low",
+          "rubric": false,
+          "judge": null
+        }
+      ],
+      "top1": false,
+      "top3": false,
+      "matched_by": null,
+      "citation_score": 1.0,
+      "citations_total": 3,
+      "key_evidence_total": 3,
+      "key_evidence_cited": 1,
+      "key_evidence_available": 2,
+      "no_confirmed": true,
+      "insufficient_handled": null,
+      "latency_ms": 411,
+      "llm_calls": 1,
+      "input_tokens": 1369,
+      "output_tokens": 257,
+      "cost_usd": null,
+      "knowledge": [],
+      "knowledge_excluded": [
+        {
+          "reason": "contains this scenario's planted answer (evaluation leakage guard)",
+          "evidence_id": "EV-INC-10008"
+        }
+      ],
+      "knowledge_cited": 0,
+      "retrieval": {
+        "documents": {
+          "expected": [],
+          "excluded_by_guard": [],
+          "not_in_corpus": [],
+          "recall@3": null,
+          "recall@5": null,
+          "mrr": null,
+          "after_floors": null,
+          "irrelevant_after_floors": 0,
+          "ranked": [
+            {
+              "evidence_id": "EV-DOC-1#c3",
+              "label": "sop-payment-gateway-db-pool.md › Checks > 2. Rule out a slow database",
+              "score": 0.0869,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-3#c0",
+              "label": "guide-pos-offline-mode.txt",
+              "score": 0.0489,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-2#c4",
+              "label": "sop-tls-certificate-renewal.md › Prevent it",
+              "score": 0.0248,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-3#c1",
+              "label": "guide-pos-offline-mode.txt",
+              "score": 0.0134,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-2#c1",
+              "label": "sop-tls-certificate-renewal.md › Symptoms of an expired certificate",
+              "score": 0.0111,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-1#c1",
+              "label": "sop-payment-gateway-db-pool.md › When to use this SOP",
+              "score": 0.0074,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-1#c5",
+              "label": "sop-payment-gateway-db-pool.md › Mitigation",
+              "score": 0.0067,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-4#c1",
+              "label": "rca-INC-10006-loyalty-consumer-oom.pdf › page 2",
+              "score": 0.0061,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-4#c2",
+              "label": "rca-INC-10006-loyalty-consumer-oom.pdf › page 3",
+              "score": 0.0,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-1#c6",
+              "label": "sop-payment-gateway-db-pool.md › Afterwards",
+              "score": 0.0,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            }
+          ],
+          "left_out_by_guard": []
+        },
+        "sections": {
+          "expected": [],
+          "excluded_by_guard": [],
+          "not_in_corpus": [],
+          "recall@3": null,
+          "recall@5": null,
+          "mrr": null,
+          "after_floors": null,
+          "irrelevant_after_floors": 0
+        },
+        "incidents": {
+          "expected": [],
+          "excluded_by_guard": [
+            "INC-10008"
+          ],
+          "not_in_corpus": [],
+          "recall@3": null,
+          "recall@5": null,
+          "mrr": null,
+          "after_floors": null,
+          "irrelevant_after_floors": 0,
+          "ranked": [
+            {
+              "evidence_id": "EV-INC-10019",
+              "label": "INC-10019",
+              "score": 0.1146,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10020",
+              "label": "INC-10020",
+              "score": 0.0851,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10001",
+              "label": "INC-10001",
+              "score": 0.0265,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10011",
+              "label": "INC-10011",
+              "score": 0.0224,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10015",
+              "label": "INC-10015",
+              "score": 0.0119,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10006",
+              "label": "INC-10006",
+              "score": -0.0,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10013",
+              "label": "INC-10013",
+              "score": -0.0193,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10017",
+              "label": "INC-10017",
+              "score": 0.0219,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10024",
+              "label": "INC-10024",
+              "score": 0.0179,
+              "survives": false,
+              "relevant": false
+            }
+          ],
+          "left_out_by_guard": [
+            "INC-10008"
+          ]
+        }
+      },
+      "key_evidence_recall": 0.3333
+    },
+    {
+      "name": "05-db-pool-exhaustion",
+      "external_ref": "INC-90005",
+      "failure_type": "db_pool_exhaustion",
+      "insufficient_evidence": false,
+      "status": "ok",
+      "error": null,
+      "causes": [
+        {
+          "rank": 1,
+          "title": "Mock suspected cause",
+          "confidence": "low",
+          "rubric": false,
+          "judge": null
+        }
+      ],
+      "top1": false,
+      "top3": false,
+      "matched_by": null,
+      "citation_score": 1.0,
+      "citations_total": 5,
+      "key_evidence_total": 2,
+      "key_evidence_cited": 0,
+      "key_evidence_available": 2,
+      "no_confirmed": true,
+      "insufficient_handled": null,
+      "latency_ms": 584,
+      "llm_calls": 1,
+      "input_tokens": 2489,
+      "output_tokens": 324,
+      "cost_usd": null,
+      "knowledge": [
+        {
+          "evidence_id": "EV-DOC-1#c1",
+          "title": "SOP-PAY-07: Payment gateway database connection pool exhaustion",
+          "score": 0.2777,
+          "cited": true
+        },
+        {
+          "evidence_id": "EV-INC-10025",
+          "title": "INC-10025: POS transactions failing intermittently",
+          "score": 0.169,
+          "cited": true
+        }
+      ],
+      "knowledge_excluded": [
+        {
+          "reason": "contains this scenario's planted answer (evaluation leakage guard)",
+          "evidence_id": "EV-INC-10011"
+        }
+      ],
+      "knowledge_cited": 2,
+      "retrieval": {
+        "documents": {
+          "expected": [
+            "sop-payment-gateway-db-pool.md"
+          ],
+          "excluded_by_guard": [],
+          "not_in_corpus": [],
+          "recall@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "after_floors": 1.0,
+          "irrelevant_after_floors": 0,
+          "ranked": [
+            {
+              "evidence_id": "EV-DOC-1#c1",
+              "label": "sop-payment-gateway-db-pool.md › When to use this SOP",
+              "score": 0.2777,
+              "survives": true,
+              "relevant": true,
+              "section_relevant": true
+            },
+            {
+              "evidence_id": "EV-DOC-1#c0",
+              "label": "sop-payment-gateway-db-pool.md",
+              "score": 0.142,
+              "survives": false,
+              "relevant": true,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-1#c3",
+              "label": "sop-payment-gateway-db-pool.md › Checks > 2. Rule out a slow database",
+              "score": 0.1211,
+              "survives": false,
+              "relevant": true,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-1#c5",
+              "label": "sop-payment-gateway-db-pool.md › Mitigation",
+              "score": 0.1198,
+              "survives": false,
+              "relevant": true,
+              "section_relevant": true
+            },
+            {
+              "evidence_id": "EV-DOC-1#c4",
+              "label": "sop-payment-gateway-db-pool.md › Checks > 3. Check the acquirer",
+              "score": 0.0802,
+              "survives": false,
+              "relevant": true,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-3#c0",
+              "label": "guide-pos-offline-mode.txt",
+              "score": 0.0658,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-3#c2",
+              "label": "guide-pos-offline-mode.txt",
+              "score": 0.0615,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-3#c1",
+              "label": "guide-pos-offline-mode.txt",
+              "score": 0.0522,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-1#c6",
+              "label": "sop-payment-gateway-db-pool.md › Afterwards",
+              "score": 0.0463,
+              "survives": false,
+              "relevant": true,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-1#c2",
+              "label": "sop-payment-gateway-db-pool.md › Checks > 1. Confirm the pool is full",
+              "score": 0.0406,
+              "survives": false,
+              "relevant": true,
+              "section_relevant": true
+            }
+          ],
+          "left_out_by_guard": []
+        },
+        "sections": {
+          "expected": [
+            "sop-payment-gateway-db-pool.md § When to use this SOP",
+            "sop-payment-gateway-db-pool.md § Confirm the pool is full",
+            "sop-payment-gateway-db-pool.md § Mitigation"
+          ],
+          "excluded_by_guard": [],
+          "not_in_corpus": [],
+          "recall@3": 0.3333,
+          "recall@5": 0.6667,
+          "mrr": 1.0,
+          "after_floors": 0.3333,
+          "irrelevant_after_floors": 0
+        },
+        "incidents": {
+          "expected": [
+            "INC-10025"
+          ],
+          "excluded_by_guard": [
+            "INC-10011"
+          ],
+          "not_in_corpus": [],
+          "recall@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "after_floors": 1.0,
+          "irrelevant_after_floors": 0,
+          "ranked": [
+            {
+              "evidence_id": "EV-INC-10025",
+              "label": "INC-10025",
+              "score": 0.169,
+              "survives": true,
+              "relevant": true
+            },
+            {
+              "evidence_id": "EV-INC-10001",
+              "label": "INC-10001",
+              "score": 0.0831,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10015",
+              "label": "INC-10015",
+              "score": 0.0805,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10006",
+              "label": "INC-10006",
+              "score": 0.0316,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10013",
+              "label": "INC-10013",
+              "score": 0.0067,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10024",
+              "label": "INC-10024",
+              "score": 0.0561,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10021",
+              "label": "INC-10021",
+              "score": 0.0501,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10004",
+              "label": "INC-10004",
+              "score": -0.0149,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10003",
+              "label": "INC-10003",
+              "score": 0.0318,
+              "survives": false,
+              "relevant": false
+            }
+          ],
+          "left_out_by_guard": [
+            "INC-10011"
+          ]
+        }
+      },
+      "key_evidence_recall": 0.0
+    },
+    {
+      "name": "06-sso-signing-key-cache",
+      "external_ref": "INC-90006",
+      "failure_type": "auth_key_rotation",
+      "insufficient_evidence": false,
+      "status": "ok",
+      "error": null,
+      "causes": [
+        {
+          "rank": 1,
+          "title": "Mock suspected cause",
+          "confidence": "low",
+          "rubric": false,
+          "judge": null
+        }
+      ],
+      "top1": false,
+      "top3": false,
+      "matched_by": null,
+      "citation_score": 1.0,
+      "citations_total": 3,
+      "key_evidence_total": 3,
+      "key_evidence_cited": 0,
+      "key_evidence_available": 1,
+      "no_confirmed": true,
+      "insufficient_handled": null,
+      "latency_ms": 494,
+      "llm_calls": 1,
+      "input_tokens": 1850,
+      "output_tokens": 261,
+      "cost_usd": null,
+      "knowledge": [],
+      "knowledge_excluded": [
+        {
+          "reason": "contains this scenario's planted answer (evaluation leakage guard)",
+          "evidence_id": "EV-INC-10013"
+        }
+      ],
+      "knowledge_cited": 0,
+      "retrieval": {
+        "documents": {
+          "expected": [],
+          "excluded_by_guard": [],
+          "not_in_corpus": [],
+          "recall@3": null,
+          "recall@5": null,
+          "mrr": null,
+          "after_floors": null,
+          "irrelevant_after_floors": 0,
+          "ranked": [
+            {
+              "evidence_id": "EV-DOC-1#c5",
+              "label": "sop-payment-gateway-db-pool.md › Mitigation",
+              "score": 0.0766,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-1#c2",
+              "label": "sop-payment-gateway-db-pool.md › Checks > 1. Confirm the pool is full",
+              "score": 0.0464,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-3#c0",
+              "label": "guide-pos-offline-mode.txt",
+              "score": 0.0401,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-1#c0",
+              "label": "sop-payment-gateway-db-pool.md",
+              "score": 0.0325,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-1#c4",
+              "label": "sop-payment-gateway-db-pool.md › Checks > 3. Check the acquirer",
+              "score": 0.0314,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-2#c4",
+              "label": "sop-tls-certificate-renewal.md › Prevent it",
+              "score": 0.0304,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-4#c1",
+              "label": "rca-INC-10006-loyalty-consumer-oom.pdf › page 2",
+              "score": 0.0298,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-2#c1",
+              "label": "sop-tls-certificate-renewal.md › Symptoms of an expired certificate",
+              "score": 0.0272,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-1#c1",
+              "label": "sop-payment-gateway-db-pool.md › When to use this SOP",
+              "score": 0.0242,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            }
+          ],
+          "left_out_by_guard": [
+            "EV-DOC-4#c2"
+          ]
+        },
+        "sections": {
+          "expected": [],
+          "excluded_by_guard": [],
+          "not_in_corpus": [],
+          "recall@3": null,
+          "recall@5": null,
+          "mrr": null,
+          "after_floors": null,
+          "irrelevant_after_floors": 0
+        },
+        "incidents": {
+          "expected": [],
+          "excluded_by_guard": [
+            "INC-10013"
+          ],
+          "not_in_corpus": [],
+          "recall@3": null,
+          "recall@5": null,
+          "mrr": null,
+          "after_floors": null,
+          "irrelevant_after_floors": 0,
+          "ranked": [
+            {
+              "evidence_id": "EV-INC-10015",
+              "label": "INC-10015",
+              "score": 0.0964,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10011",
+              "label": "INC-10011",
+              "score": 0.0691,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10006",
+              "label": "INC-10006",
+              "score": 0.034,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10022",
+              "label": "INC-10022",
+              "score": 0.0814,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10001",
+              "label": "INC-10001",
+              "score": 0.0186,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10008",
+              "label": "INC-10008",
+              "score": 0.0538,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10017",
+              "label": "INC-10017",
+              "score": 0.049,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10003",
+              "label": "INC-10003",
+              "score": 0.0256,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10021",
+              "label": "INC-10021",
+              "score": 0.0179,
+              "survives": false,
+              "relevant": false
+            }
+          ],
+          "left_out_by_guard": [
+            "INC-10013"
+          ]
+        }
+      },
+      "key_evidence_recall": 0.0
+    },
+    {
+      "name": "07-expired-certificate",
+      "external_ref": "INC-90007",
+      "failure_type": "expired_certificate",
+      "insufficient_evidence": false,
+      "status": "ok",
+      "error": null,
+      "causes": [
+        {
+          "rank": 1,
+          "title": "Mock suspected cause",
+          "confidence": "low",
+          "rubric": false,
+          "judge": null
+        }
+      ],
+      "top1": false,
+      "top3": false,
+      "matched_by": null,
+      "citation_score": 1.0,
+      "citations_total": 4,
+      "key_evidence_total": 3,
+      "key_evidence_cited": 1,
+      "key_evidence_available": 3,
+      "no_confirmed": true,
+      "insufficient_handled": null,
+      "latency_ms": 700,
+      "llm_calls": 1,
+      "input_tokens": 2462,
+      "output_tokens": 311,
+      "cost_usd": null,
+      "knowledge": [
+        {
+          "evidence_id": "EV-DOC-2#c1",
+          "title": "SOP-NET-04: Renewing the internal API gateway's TLS certificate",
+          "score": 0.2059,
+          "cited": true
+        }
+      ],
+      "knowledge_excluded": [
+        {
+          "reason": "contains this scenario's planted answer (evaluation leakage guard)",
+          "evidence_id": "EV-INC-10015"
+        }
+      ],
+      "knowledge_cited": 1,
+      "retrieval": {
+        "documents": {
+          "expected": [
+            "sop-tls-certificate-renewal.md"
+          ],
+          "excluded_by_guard": [],
+          "not_in_corpus": [],
+          "recall@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "after_floors": 1.0,
+          "irrelevant_after_floors": 0,
+          "ranked": [
+            {
+              "evidence_id": "EV-DOC-2#c1",
+              "label": "sop-tls-certificate-renewal.md › Symptoms of an expired certificate",
+              "score": 0.2059,
+              "survives": true,
+              "relevant": true,
+              "section_relevant": true
+            },
+            {
+              "evidence_id": "EV-DOC-2#c0",
+              "label": "sop-tls-certificate-renewal.md",
+              "score": 0.1378,
+              "survives": false,
+              "relevant": true,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-1#c1",
+              "label": "sop-payment-gateway-db-pool.md › When to use this SOP",
+              "score": 0.1085,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-1#c5",
+              "label": "sop-payment-gateway-db-pool.md › Mitigation",
+              "score": 0.0983,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-4#c2",
+              "label": "rca-INC-10006-loyalty-consumer-oom.pdf › page 3",
+              "score": 0.0848,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-4#c0",
+              "label": "rca-INC-10006-loyalty-consumer-oom.pdf › page 1",
+              "score": 0.0783,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-1#c0",
+              "label": "sop-payment-gateway-db-pool.md",
+              "score": 0.0777,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-2#c3",
+              "label": "sop-tls-certificate-renewal.md › Renew",
+              "score": 0.0754,
+              "survives": false,
+              "relevant": true,
+              "section_relevant": true
+            },
+            {
+              "evidence_id": "EV-DOC-2#c2",
+              "label": "sop-tls-certificate-renewal.md › Check the certificate",
+              "score": 0.0634,
+              "survives": false,
+              "relevant": true,
+              "section_relevant": true
+            },
+            {
+              "evidence_id": "EV-DOC-3#c2",
+              "label": "guide-pos-offline-mode.txt",
+              "score": 0.0489,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            }
+          ],
+          "left_out_by_guard": []
+        },
+        "sections": {
+          "expected": [
+            "sop-tls-certificate-renewal.md § Symptoms of an expired certificate",
+            "sop-tls-certificate-renewal.md § Check the certificate",
+            "sop-tls-certificate-renewal.md § Renew"
+          ],
+          "excluded_by_guard": [],
+          "not_in_corpus": [],
+          "recall@3": 0.3333,
+          "recall@5": 0.3333,
+          "mrr": 1.0,
+          "after_floors": 0.3333,
+          "irrelevant_after_floors": 0
+        },
+        "incidents": {
+          "expected": [],
+          "excluded_by_guard": [
+            "INC-10015"
+          ],
+          "not_in_corpus": [],
+          "recall@3": null,
+          "recall@5": null,
+          "mrr": null,
+          "after_floors": null,
+          "irrelevant_after_floors": 0,
+          "ranked": [
+            {
+              "evidence_id": "EV-INC-10011",
+              "label": "INC-10011",
+              "score": 0.1215,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10004",
+              "label": "INC-10004",
+              "score": 0.069,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10013",
+              "label": "INC-10013",
+              "score": 0.0591,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10022",
+              "label": "INC-10022",
+              "score": 0.0817,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10019",
+              "label": "INC-10019",
+              "score": 0.0715,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10006",
+              "label": "INC-10006",
+              "score": 0.0073,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10008",
+              "label": "INC-10008",
+              "score": 0.054,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10001",
+              "label": "INC-10001",
+              "score": -0.0064,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10020",
+              "label": "INC-10020",
+              "score": 0.041,
+              "survives": false,
+              "relevant": false
+            }
+          ],
+          "left_out_by_guard": [
+            "INC-10015"
+          ]
+        }
+      },
+      "key_evidence_recall": 0.3333
+    },
+    {
+      "name": "08-partner-rate-limit",
+      "external_ref": "INC-90008",
+      "failure_type": "rate_limit",
+      "insufficient_evidence": false,
+      "status": "ok",
+      "error": null,
+      "causes": [
+        {
+          "rank": 1,
+          "title": "Mock suspected cause",
+          "confidence": "low",
+          "rubric": false,
+          "judge": null
+        }
+      ],
+      "top1": false,
+      "top3": false,
+      "matched_by": null,
+      "citation_score": 1.0,
+      "citations_total": 3,
+      "key_evidence_total": 2,
+      "key_evidence_cited": 1,
+      "key_evidence_available": 1,
+      "no_confirmed": true,
+      "insufficient_handled": null,
+      "latency_ms": 464,
+      "llm_calls": 1,
+      "input_tokens": 1283,
+      "output_tokens": 262,
+      "cost_usd": null,
+      "knowledge": [],
+      "knowledge_excluded": [
+        {
+          "reason": "contains this scenario's planted answer (evaluation leakage guard)",
+          "evidence_id": "EV-INC-10019"
+        }
+      ],
+      "knowledge_cited": 0,
+      "retrieval": {
+        "documents": {
+          "expected": [],
+          "excluded_by_guard": [],
+          "not_in_corpus": [],
+          "recall@3": null,
+          "recall@5": null,
+          "mrr": null,
+          "after_floors": null,
+          "irrelevant_after_floors": 0,
+          "ranked": [
+            {
+              "evidence_id": "EV-DOC-1#c5",
+              "label": "sop-payment-gateway-db-pool.md › Mitigation",
+              "score": 0.0964,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-4#c0",
+              "label": "rca-INC-10006-loyalty-consumer-oom.pdf › page 1",
+              "score": 0.0832,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-2#c4",
+              "label": "sop-tls-certificate-renewal.md › Prevent it",
+              "score": 0.0596,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-2#c3",
+              "label": "sop-tls-certificate-renewal.md › Renew",
+              "score": 0.0576,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-3#c0",
+              "label": "guide-pos-offline-mode.txt",
+              "score": 0.047,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-4#c2",
+              "label": "rca-INC-10006-loyalty-consumer-oom.pdf › page 3",
+              "score": 0.0416,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-3#c1",
+              "label": "guide-pos-offline-mode.txt",
+              "score": 0.0388,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-2#c1",
+              "label": "sop-tls-certificate-renewal.md › Symptoms of an expired certificate",
+              "score": 0.0319,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-1#c1",
+              "label": "sop-payment-gateway-db-pool.md › When to use this SOP",
+              "score": 0.0284,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-2#c0",
+              "label": "sop-tls-certificate-renewal.md",
+              "score": 0.0246,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            }
+          ],
+          "left_out_by_guard": []
+        },
+        "sections": {
+          "expected": [],
+          "excluded_by_guard": [],
+          "not_in_corpus": [],
+          "recall@3": null,
+          "recall@5": null,
+          "mrr": null,
+          "after_floors": null,
+          "irrelevant_after_floors": 0
+        },
+        "incidents": {
+          "expected": [],
+          "excluded_by_guard": [
+            "INC-10019"
+          ],
+          "not_in_corpus": [],
+          "recall@3": null,
+          "recall@5": null,
+          "mrr": null,
+          "after_floors": null,
+          "irrelevant_after_floors": 0,
+          "ranked": [
+            {
+              "evidence_id": "EV-INC-10024",
+              "label": "INC-10024",
+              "score": 0.115,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10015",
+              "label": "INC-10015",
+              "score": 0.0647,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10008",
+              "label": "INC-10008",
+              "score": 0.1129,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10011",
+              "label": "INC-10011",
+              "score": 0.0611,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10004",
+              "label": "INC-10004",
+              "score": 0.0367,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10020",
+              "label": "INC-10020",
+              "score": 0.0819,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10022",
+              "label": "INC-10022",
+              "score": 0.0699,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10006",
+              "label": "INC-10006",
+              "score": 0.0,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10017",
+              "label": "INC-10017",
+              "score": 0.0468,
+              "survives": false,
+              "relevant": false
+            }
+          ],
+          "left_out_by_guard": [
+            "INC-10019"
+          ]
+        }
+      },
+      "key_evidence_recall": 0.5
+    },
+    {
+      "name": "09-dns-overload",
+      "external_ref": "INC-90009",
+      "failure_type": "dns_failure",
+      "insufficient_evidence": false,
+      "status": "ok",
+      "error": null,
+      "causes": [
+        {
+          "rank": 1,
+          "title": "Mock suspected cause",
+          "confidence": "low",
+          "rubric": false,
+          "judge": null
+        }
+      ],
+      "top1": false,
+      "top3": false,
+      "matched_by": null,
+      "citation_score": 1.0,
+      "citations_total": 4,
+      "key_evidence_total": 4,
+      "key_evidence_cited": 0,
+      "key_evidence_available": 1,
+      "no_confirmed": true,
+      "insufficient_handled": null,
+      "latency_ms": 424,
+      "llm_calls": 1,
+      "input_tokens": 2474,
+      "output_tokens": 317,
+      "cost_usd": null,
+      "knowledge": [
+        {
+          "evidence_id": "EV-INC-10003",
+          "title": "INC-10003: Price labels show wrong currency in staging",
+          "score": 0.1787,
+          "cited": true
+        }
+      ],
+      "knowledge_excluded": [
+        {
+          "reason": "contains this scenario's planted answer (evaluation leakage guard)",
+          "evidence_id": "EV-INC-10021"
+        }
+      ],
+      "knowledge_cited": 1,
+      "retrieval": {
+        "documents": {
+          "expected": [],
+          "excluded_by_guard": [],
+          "not_in_corpus": [],
+          "recall@3": null,
+          "recall@5": null,
+          "mrr": null,
+          "after_floors": null,
+          "irrelevant_after_floors": 0,
+          "ranked": [
+            {
+              "evidence_id": "EV-DOC-2#c1",
+              "label": "sop-tls-certificate-renewal.md › Symptoms of an expired certificate",
+              "score": 0.1043,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-1#c2",
+              "label": "sop-payment-gateway-db-pool.md › Checks > 1. Confirm the pool is full",
+              "score": 0.0535,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-3#c2",
+              "label": "guide-pos-offline-mode.txt",
+              "score": 0.0412,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-2#c3",
+              "label": "sop-tls-certificate-renewal.md › Renew",
+              "score": 0.0323,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-4#c0",
+              "label": "rca-INC-10006-loyalty-consumer-oom.pdf › page 1",
+              "score": 0.0314,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-1#c4",
+              "label": "sop-payment-gateway-db-pool.md › Checks > 3. Check the acquirer",
+              "score": 0.0241,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-2#c0",
+              "label": "sop-tls-certificate-renewal.md",
+              "score": 0.0241,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-1#c5",
+              "label": "sop-payment-gateway-db-pool.md › Mitigation",
+              "score": 0.0126,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-1#c0",
+              "label": "sop-payment-gateway-db-pool.md",
+              "score": 0.0125,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-2#c4",
+              "label": "sop-tls-certificate-renewal.md › Prevent it",
+              "score": 0.0117,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            }
+          ],
+          "left_out_by_guard": []
+        },
+        "sections": {
+          "expected": [],
+          "excluded_by_guard": [],
+          "not_in_corpus": [],
+          "recall@3": null,
+          "recall@5": null,
+          "mrr": null,
+          "after_floors": null,
+          "irrelevant_after_floors": 0
+        },
+        "incidents": {
+          "expected": [],
+          "excluded_by_guard": [
+            "INC-10021"
+          ],
+          "not_in_corpus": [],
+          "recall@3": null,
+          "recall@5": null,
+          "mrr": null,
+          "after_floors": null,
+          "irrelevant_after_floors": 1,
+          "ranked": [
+            {
+              "evidence_id": "EV-INC-10003",
+              "label": "INC-10003",
+              "score": 0.1787,
+              "survives": true,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10022",
+              "label": "INC-10022",
+              "score": 0.1545,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10015",
+              "label": "INC-10015",
+              "score": 0.1023,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10025",
+              "label": "INC-10025",
+              "score": 0.1209,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10001",
+              "label": "INC-10001",
+              "score": 0.0709,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10011",
+              "label": "INC-10011",
+              "score": 0.0657,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10013",
+              "label": "INC-10013",
+              "score": 0.0245,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10017",
+              "label": "INC-10017",
+              "score": 0.0553,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10006",
+              "label": "INC-10006",
+              "score": -0.0078,
+              "survives": false,
+              "relevant": false
+            }
+          ],
+          "left_out_by_guard": [
+            "INC-10021"
+          ]
+        }
+      },
+      "key_evidence_recall": 0.0
+    },
+    {
+      "name": "10-bad-release",
+      "external_ref": "INC-90010",
+      "failure_type": "bad_deployment",
+      "insufficient_evidence": false,
+      "status": "ok",
+      "error": null,
+      "causes": [
+        {
+          "rank": 1,
+          "title": "Mock suspected cause",
+          "confidence": "low",
+          "rubric": false,
+          "judge": null
+        }
+      ],
+      "top1": false,
+      "top3": false,
+      "matched_by": null,
+      "citation_score": 1.0,
+      "citations_total": 4,
+      "key_evidence_total": 2,
+      "key_evidence_cited": 0,
+      "key_evidence_available": 1,
+      "no_confirmed": true,
+      "insufficient_handled": null,
+      "latency_ms": 439,
+      "llm_calls": 1,
+      "input_tokens": 1569,
+      "output_tokens": 317,
+      "cost_usd": null,
+      "knowledge": [
+        {
+          "evidence_id": "EV-INC-10022",
+          "title": "INC-10022: Checkout page errors for mobile app users",
+          "score": 0.4255,
+          "cited": true
+        }
+      ],
+      "knowledge_excluded": [],
+      "knowledge_cited": 1,
+      "retrieval": {
+        "documents": {
+          "expected": [],
+          "excluded_by_guard": [],
+          "not_in_corpus": [],
+          "recall@3": null,
+          "recall@5": null,
+          "mrr": null,
+          "after_floors": null,
+          "irrelevant_after_floors": 0,
+          "ranked": [
+            {
+              "evidence_id": "EV-DOC-2#c4",
+              "label": "sop-tls-certificate-renewal.md › Prevent it",
+              "score": 0.0564,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-4#c1",
+              "label": "rca-INC-10006-loyalty-consumer-oom.pdf › page 2",
+              "score": 0.0553,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-2#c1",
+              "label": "sop-tls-certificate-renewal.md › Symptoms of an expired certificate",
+              "score": 0.0504,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-1#c6",
+              "label": "sop-payment-gateway-db-pool.md › Afterwards",
+              "score": 0.0377,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-4#c2",
+              "label": "rca-INC-10006-loyalty-consumer-oom.pdf › page 3",
+              "score": 0.0328,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-1#c5",
+              "label": "sop-payment-gateway-db-pool.md › Mitigation",
+              "score": 0.0244,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-3#c0",
+              "label": "guide-pos-offline-mode.txt",
+              "score": 0.0223,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-1#c3",
+              "label": "sop-payment-gateway-db-pool.md › Checks > 2. Rule out a slow database",
+              "score": 0.0088,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-1#c1",
+              "label": "sop-payment-gateway-db-pool.md › When to use this SOP",
+              "score": 0.0067,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-2#c2",
+              "label": "sop-tls-certificate-renewal.md › Check the certificate",
+              "score": 0.0,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            }
+          ],
+          "left_out_by_guard": []
+        },
+        "sections": {
+          "expected": [],
+          "excluded_by_guard": [],
+          "not_in_corpus": [],
+          "recall@3": null,
+          "recall@5": null,
+          "mrr": null,
+          "after_floors": null,
+          "irrelevant_after_floors": 0
+        },
+        "incidents": {
+          "expected": [
+            "INC-10022"
+          ],
+          "excluded_by_guard": [],
+          "not_in_corpus": [],
+          "recall@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "after_floors": 1.0,
+          "irrelevant_after_floors": 0,
+          "ranked": [
+            {
+              "evidence_id": "EV-INC-10022",
+              "label": "INC-10022",
+              "score": 0.4255,
+              "survives": true,
+              "relevant": true
+            },
+            {
+              "evidence_id": "EV-INC-10015",
+              "label": "INC-10015",
+              "score": 0.0722,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10011",
+              "label": "INC-10011",
+              "score": 0.0151,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10019",
+              "label": "INC-10019",
+              "score": 0.0456,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10013",
+              "label": "INC-10013",
+              "score": -0.0044,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10001",
+              "label": "INC-10001",
+              "score": -0.0045,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10008",
+              "label": "INC-10008",
+              "score": 0.0324,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10020",
+              "label": "INC-10020",
+              "score": 0.0288,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10024",
+              "label": "INC-10024",
+              "score": 0.0242,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10017",
+              "label": "INC-10017",
+              "score": 0.0197,
+              "survives": false,
+              "relevant": false
+            }
+          ],
+          "left_out_by_guard": []
+        }
+      },
+      "key_evidence_recall": 0.0
+    },
+    {
+      "name": "11-downstream-timeout",
+      "external_ref": "INC-90011",
+      "failure_type": "downstream_timeout",
+      "insufficient_evidence": false,
+      "status": "ok",
+      "error": null,
+      "causes": [
+        {
+          "rank": 1,
+          "title": "Mock suspected cause",
+          "confidence": "low",
+          "rubric": false,
+          "judge": null
+        }
+      ],
+      "top1": false,
+      "top3": false,
+      "matched_by": null,
+      "citation_score": 1.0,
+      "citations_total": 5,
+      "key_evidence_total": 3,
+      "key_evidence_cited": 0,
+      "key_evidence_available": 1,
+      "no_confirmed": true,
+      "insufficient_handled": null,
+      "latency_ms": 394,
+      "llm_calls": 1,
+      "input_tokens": 2054,
+      "output_tokens": 324,
+      "cost_usd": null,
+      "knowledge": [
+        {
+          "evidence_id": "EV-DOC-1#c4",
+          "title": "SOP-PAY-07: Payment gateway database connection pool exhaustion",
+          "score": 0.1803,
+          "cited": true
+        },
+        {
+          "evidence_id": "EV-INC-10025",
+          "title": "INC-10025: POS transactions failing intermittently",
+          "score": 0.3084,
+          "cited": true
+        }
+      ],
+      "knowledge_excluded": [],
+      "knowledge_cited": 2,
+      "retrieval": {
+        "documents": {
+          "expected": [
+            "sop-payment-gateway-db-pool.md"
+          ],
+          "excluded_by_guard": [],
+          "not_in_corpus": [],
+          "recall@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "after_floors": 1.0,
+          "irrelevant_after_floors": 0,
+          "ranked": [
+            {
+              "evidence_id": "EV-DOC-1#c4",
+              "label": "sop-payment-gateway-db-pool.md › Checks > 3. Check the acquirer",
+              "score": 0.1803,
+              "survives": true,
+              "relevant": true,
+              "section_relevant": true
+            },
+            {
+              "evidence_id": "EV-DOC-3#c2",
+              "label": "guide-pos-offline-mode.txt",
+              "score": 0.1375,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-1#c1",
+              "label": "sop-payment-gateway-db-pool.md › When to use this SOP",
+              "score": 0.1366,
+              "survives": false,
+              "relevant": true,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-3#c0",
+              "label": "guide-pos-offline-mode.txt",
+              "score": 0.0935,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-1#c6",
+              "label": "sop-payment-gateway-db-pool.md › Afterwards",
+              "score": 0.0912,
+              "survives": false,
+              "relevant": true,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-1#c5",
+              "label": "sop-payment-gateway-db-pool.md › Mitigation",
+              "score": 0.0884,
+              "survives": false,
+              "relevant": true,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-4#c2",
+              "label": "rca-INC-10006-loyalty-consumer-oom.pdf › page 3",
+              "score": 0.0699,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-3#c1",
+              "label": "guide-pos-offline-mode.txt",
+              "score": 0.0672,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-1#c2",
+              "label": "sop-payment-gateway-db-pool.md › Checks > 1. Confirm the pool is full",
+              "score": 0.0599,
+              "survives": false,
+              "relevant": true,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-2#c2",
+              "label": "sop-tls-certificate-renewal.md › Check the certificate",
+              "score": 0.057,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            }
+          ],
+          "left_out_by_guard": []
+        },
+        "sections": {
+          "expected": [
+            "sop-payment-gateway-db-pool.md § Check the acquirer"
+          ],
+          "excluded_by_guard": [],
+          "not_in_corpus": [],
+          "recall@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "after_floors": 1.0,
+          "irrelevant_after_floors": 0
+        },
+        "incidents": {
+          "expected": [
+            "INC-10025"
+          ],
+          "excluded_by_guard": [
+            "INC-10011"
+          ],
+          "not_in_corpus": [],
+          "recall@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "after_floors": 1.0,
+          "irrelevant_after_floors": 0,
+          "ranked": [
+            {
+              "evidence_id": "EV-INC-10025",
+              "label": "INC-10025",
+              "score": 0.3084,
+              "survives": true,
+              "relevant": true
+            },
+            {
+              "evidence_id": "EV-INC-10015",
+              "label": "INC-10015",
+              "score": 0.0562,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10001",
+              "label": "INC-10001",
+              "score": 0.0481,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10013",
+              "label": "INC-10013",
+              "score": 0.0324,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10024",
+              "label": "INC-10024",
+              "score": 0.06,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10006",
+              "label": "INC-10006",
+              "score": 0.0042,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10003",
+              "label": "INC-10003",
+              "score": 0.034,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10017",
+              "label": "INC-10017",
+              "score": 0.0325,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10022",
+              "label": "INC-10022",
+              "score": 0.027,
+              "survives": false,
+              "relevant": false
+            }
+          ],
+          "left_out_by_guard": [
+            "INC-10011"
+          ]
+        }
+      },
+      "key_evidence_recall": 0.0
+    },
+    {
+      "name": "12-queue-backlog",
+      "external_ref": "INC-90012",
+      "failure_type": "queue_backlog",
+      "insufficient_evidence": false,
+      "status": "ok",
+      "error": null,
+      "causes": [
+        {
+          "rank": 1,
+          "title": "Mock suspected cause",
+          "confidence": "low",
+          "rubric": false,
+          "judge": null
+        }
+      ],
+      "top1": false,
+      "top3": false,
+      "matched_by": null,
+      "citation_score": 1.0,
+      "citations_total": 3,
+      "key_evidence_total": 4,
+      "key_evidence_cited": 1,
+      "key_evidence_available": 2,
+      "no_confirmed": true,
+      "insufficient_handled": null,
+      "latency_ms": 404,
+      "llm_calls": 1,
+      "input_tokens": 1681,
+      "output_tokens": 262,
+      "cost_usd": null,
+      "knowledge": [],
+      "knowledge_excluded": [],
+      "knowledge_cited": 0,
+      "retrieval": {
+        "documents": {
+          "expected": [],
+          "excluded_by_guard": [],
+          "not_in_corpus": [],
+          "recall@3": null,
+          "recall@5": null,
+          "mrr": null,
+          "after_floors": null,
+          "irrelevant_after_floors": 0,
+          "ranked": [
+            {
+              "evidence_id": "EV-DOC-2#c1",
+              "label": "sop-tls-certificate-renewal.md › Symptoms of an expired certificate",
+              "score": 0.0705,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-1#c1",
+              "label": "sop-payment-gateway-db-pool.md › When to use this SOP",
+              "score": 0.0647,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-3#c0",
+              "label": "guide-pos-offline-mode.txt",
+              "score": 0.0585,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-2#c0",
+              "label": "sop-tls-certificate-renewal.md",
+              "score": 0.0408,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-1#c3",
+              "label": "sop-payment-gateway-db-pool.md › Checks > 2. Rule out a slow database",
+              "score": 0.0385,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-2#c3",
+              "label": "sop-tls-certificate-renewal.md › Renew",
+              "score": 0.0341,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-1#c0",
+              "label": "sop-payment-gateway-db-pool.md",
+              "score": 0.0316,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-2#c4",
+              "label": "sop-tls-certificate-renewal.md › Prevent it",
+              "score": 0.0296,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            }
+          ],
+          "left_out_by_guard": [
+            "EV-DOC-4#c1",
+            "EV-DOC-4#c0"
+          ]
+        },
+        "sections": {
+          "expected": [],
+          "excluded_by_guard": [],
+          "not_in_corpus": [],
+          "recall@3": null,
+          "recall@5": null,
+          "mrr": null,
+          "after_floors": null,
+          "irrelevant_after_floors": 0
+        },
+        "incidents": {
+          "expected": [],
+          "excluded_by_guard": [],
+          "not_in_corpus": [],
+          "recall@3": null,
+          "recall@5": null,
+          "mrr": null,
+          "after_floors": null,
+          "irrelevant_after_floors": 0,
+          "ranked": [
+            {
+              "evidence_id": "EV-INC-10011",
+              "label": "INC-10011",
+              "score": 0.038,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10022",
+              "label": "INC-10022",
+              "score": 0.0753,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10015",
+              "label": "INC-10015",
+              "score": 0.0134,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10019",
+              "label": "INC-10019",
+              "score": 0.061,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10008",
+              "label": "INC-10008",
+              "score": 0.0362,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10017",
+              "label": "INC-10017",
+              "score": 0.033,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10001",
+              "label": "INC-10001",
+              "score": -0.0188,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10024",
+              "label": "INC-10024",
+              "score": 0.0304,
+              "survives": false,
+              "relevant": false
+            }
+          ],
+          "left_out_by_guard": [
+            "INC-10006",
+            "INC-10020"
+          ]
+        }
+      },
+      "key_evidence_recall": 0.25
+    },
+    {
+      "name": "13-date-format-change",
+      "external_ref": "INC-90013",
+      "failure_type": "data_format_change",
+      "insufficient_evidence": false,
+      "status": "ok",
+      "error": null,
+      "causes": [
+        {
+          "rank": 1,
+          "title": "Mock suspected cause",
+          "confidence": "low",
+          "rubric": false,
+          "judge": null
+        }
+      ],
+      "top1": false,
+      "top3": false,
+      "matched_by": null,
+      "citation_score": 1.0,
+      "citations_total": 3,
+      "key_evidence_total": 3,
+      "key_evidence_cited": 1,
+      "key_evidence_available": 3,
+      "no_confirmed": true,
+      "insufficient_handled": null,
+      "latency_ms": 390,
+      "llm_calls": 1,
+      "input_tokens": 1546,
+      "output_tokens": 261,
+      "cost_usd": null,
+      "knowledge": [],
+      "knowledge_excluded": [],
+      "knowledge_cited": 0,
+      "retrieval": {
+        "documents": {
+          "expected": [],
+          "excluded_by_guard": [],
+          "not_in_corpus": [],
+          "recall@3": null,
+          "recall@5": null,
+          "mrr": null,
+          "after_floors": null,
+          "irrelevant_after_floors": 0,
+          "ranked": [
+            {
+              "evidence_id": "EV-DOC-3#c0",
+              "label": "guide-pos-offline-mode.txt",
+              "score": 0.1027,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-2#c4",
+              "label": "sop-tls-certificate-renewal.md › Prevent it",
+              "score": 0.078,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-3#c1",
+              "label": "guide-pos-offline-mode.txt",
+              "score": 0.0741,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-2#c3",
+              "label": "sop-tls-certificate-renewal.md › Renew",
+              "score": 0.0472,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-3#c2",
+              "label": "guide-pos-offline-mode.txt",
+              "score": 0.0393,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-2#c0",
+              "label": "sop-tls-certificate-renewal.md",
+              "score": 0.0201,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-1#c3",
+              "label": "sop-payment-gateway-db-pool.md › Checks > 2. Rule out a slow database",
+              "score": 0.0076,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-2#c2",
+              "label": "sop-tls-certificate-renewal.md › Check the certificate",
+              "score": 0.0073,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-2#c1",
+              "label": "sop-tls-certificate-renewal.md › Symptoms of an expired certificate",
+              "score": 0.0,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-1#c1",
+              "label": "sop-payment-gateway-db-pool.md › When to use this SOP",
+              "score": 0.0,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            }
+          ],
+          "left_out_by_guard": []
+        },
+        "sections": {
+          "expected": [],
+          "excluded_by_guard": [],
+          "not_in_corpus": [],
+          "recall@3": null,
+          "recall@5": null,
+          "mrr": null,
+          "after_floors": null,
+          "irrelevant_after_floors": 0
+        },
+        "incidents": {
+          "expected": [],
+          "excluded_by_guard": [],
+          "not_in_corpus": [],
+          "recall@3": null,
+          "recall@5": null,
+          "mrr": null,
+          "after_floors": null,
+          "irrelevant_after_floors": 0,
+          "ranked": [
+            {
+              "evidence_id": "EV-INC-10015",
+              "label": "INC-10015",
+              "score": 0.0035,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10025",
+              "label": "INC-10025",
+              "score": 0.0395,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10022",
+              "label": "INC-10022",
+              "score": 0.0355,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10013",
+              "label": "INC-10013",
+              "score": -0.0227,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10011",
+              "label": "INC-10011",
+              "score": -0.0263,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10024",
+              "label": "INC-10024",
+              "score": 0.021,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10006",
+              "label": "INC-10006",
+              "score": -0.0311,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10004",
+              "label": "INC-10004",
+              "score": -0.0461,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10021",
+              "label": "INC-10021",
+              "score": 0.0,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10020",
+              "label": "INC-10020",
+              "score": -0.0,
+              "survives": false,
+              "relevant": false
+            }
+          ],
+          "left_out_by_guard": []
+        }
+      },
+      "key_evidence_recall": 0.3333
+    },
+    {
+      "name": "14-refresh-token-expiry",
+      "external_ref": "INC-90014",
+      "failure_type": "auth_token_expiry",
+      "insufficient_evidence": false,
+      "status": "ok",
+      "error": null,
+      "causes": [
+        {
+          "rank": 1,
+          "title": "Mock suspected cause",
+          "confidence": "low",
+          "rubric": false,
+          "judge": null
+        }
+      ],
+      "top1": false,
+      "top3": false,
+      "matched_by": null,
+      "citation_score": 1.0,
+      "citations_total": 3,
+      "key_evidence_total": 3,
+      "key_evidence_cited": 2,
+      "key_evidence_available": 2,
+      "no_confirmed": true,
+      "insufficient_handled": null,
+      "latency_ms": 396,
+      "llm_calls": 1,
+      "input_tokens": 1374,
+      "output_tokens": 262,
+      "cost_usd": null,
+      "knowledge": [],
+      "knowledge_excluded": [],
+      "knowledge_cited": 0,
+      "retrieval": {
+        "documents": {
+          "expected": [],
+          "excluded_by_guard": [],
+          "not_in_corpus": [],
+          "recall@3": null,
+          "recall@5": null,
+          "mrr": null,
+          "after_floors": null,
+          "irrelevant_after_floors": 0,
+          "ranked": [
+            {
+              "evidence_id": "EV-DOC-2#c1",
+              "label": "sop-tls-certificate-renewal.md › Symptoms of an expired certificate",
+              "score": 0.1435,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-4#c0",
+              "label": "rca-INC-10006-loyalty-consumer-oom.pdf › page 1",
+              "score": 0.1357,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-1#c5",
+              "label": "sop-payment-gateway-db-pool.md › Mitigation",
+              "score": 0.1115,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-2#c0",
+              "label": "sop-tls-certificate-renewal.md",
+              "score": 0.0948,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-2#c3",
+              "label": "sop-tls-certificate-renewal.md › Renew",
+              "score": 0.0872,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-4#c1",
+              "label": "rca-INC-10006-loyalty-consumer-oom.pdf › page 2",
+              "score": 0.0787,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-1#c1",
+              "label": "sop-payment-gateway-db-pool.md › When to use this SOP",
+              "score": 0.0616,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-4#c2",
+              "label": "rca-INC-10006-loyalty-consumer-oom.pdf › page 3",
+              "score": 0.0601,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-2#c4",
+              "label": "sop-tls-certificate-renewal.md › Prevent it",
+              "score": 0.0574,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-1#c2",
+              "label": "sop-payment-gateway-db-pool.md › Checks > 1. Confirm the pool is full",
+              "score": 0.0525,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            }
+          ],
+          "left_out_by_guard": []
+        },
+        "sections": {
+          "expected": [],
+          "excluded_by_guard": [],
+          "not_in_corpus": [],
+          "recall@3": null,
+          "recall@5": null,
+          "mrr": null,
+          "after_floors": null,
+          "irrelevant_after_floors": 0
+        },
+        "incidents": {
+          "expected": [],
+          "excluded_by_guard": [],
+          "not_in_corpus": [],
+          "recall@3": null,
+          "recall@5": null,
+          "mrr": null,
+          "after_floors": null,
+          "irrelevant_after_floors": 0,
+          "ranked": [
+            {
+              "evidence_id": "EV-INC-10006",
+              "label": "INC-10006",
+              "score": 0.1556,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10015",
+              "label": "INC-10015",
+              "score": 0.0593,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10022",
+              "label": "INC-10022",
+              "score": 0.1084,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10021",
+              "label": "INC-10021",
+              "score": 0.0926,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10011",
+              "label": "INC-10011",
+              "score": 0.0324,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10019",
+              "label": "INC-10019",
+              "score": 0.071,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10017",
+              "label": "INC-10017",
+              "score": 0.0384,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10003",
+              "label": "INC-10003",
+              "score": 0.0241,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10004",
+              "label": "INC-10004",
+              "score": -0.0301,
+              "survives": false,
+              "relevant": false
+            }
+          ],
+          "left_out_by_guard": [
+            "INC-10013"
+          ]
+        }
+      },
+      "key_evidence_recall": 0.6667
+    },
+    {
+      "name": "15-ambiguous-slow-checkout",
+      "external_ref": "INC-90015",
+      "failure_type": "ambiguous",
+      "insufficient_evidence": true,
+      "status": "ok",
+      "error": null,
+      "causes": [
+        {
+          "rank": 1,
+          "title": "Mock suspected cause",
+          "confidence": "low",
+          "rubric": false,
+          "judge": null
+        }
+      ],
+      "top1": null,
+      "top3": null,
+      "matched_by": null,
+      "citation_score": 1.0,
+      "citations_total": 3,
+      "key_evidence_total": 3,
+      "key_evidence_cited": 0,
+      "key_evidence_available": 3,
+      "no_confirmed": true,
+      "insufficient_handled": false,
+      "latency_ms": 383,
+      "llm_calls": 1,
+      "input_tokens": 1744,
+      "output_tokens": 261,
+      "cost_usd": null,
+      "knowledge": [],
+      "knowledge_excluded": [],
+      "knowledge_cited": 0,
+      "retrieval": {
+        "documents": {
+          "expected": [],
+          "excluded_by_guard": [],
+          "not_in_corpus": [],
+          "recall@3": null,
+          "recall@5": null,
+          "mrr": null,
+          "after_floors": null,
+          "irrelevant_after_floors": 0,
+          "ranked": [
+            {
+              "evidence_id": "EV-DOC-1#c1",
+              "label": "sop-payment-gateway-db-pool.md › When to use this SOP",
+              "score": 0.0795,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-1#c0",
+              "label": "sop-payment-gateway-db-pool.md",
+              "score": 0.0647,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-3#c2",
+              "label": "guide-pos-offline-mode.txt",
+              "score": 0.0611,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-2#c1",
+              "label": "sop-tls-certificate-renewal.md › Symptoms of an expired certificate",
+              "score": 0.0542,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-1#c3",
+              "label": "sop-payment-gateway-db-pool.md › Checks > 2. Rule out a slow database",
+              "score": 0.0473,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-2#c0",
+              "label": "sop-tls-certificate-renewal.md",
+              "score": 0.0376,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-1#c2",
+              "label": "sop-payment-gateway-db-pool.md › Checks > 1. Confirm the pool is full",
+              "score": 0.0333,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-1#c6",
+              "label": "sop-payment-gateway-db-pool.md › Afterwards",
+              "score": 0.0304,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-1#c4",
+              "label": "sop-payment-gateway-db-pool.md › Checks > 3. Check the acquirer",
+              "score": 0.025,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-3#c0",
+              "label": "guide-pos-offline-mode.txt",
+              "score": 0.024,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            }
+          ],
+          "left_out_by_guard": []
+        },
+        "sections": {
+          "expected": [],
+          "excluded_by_guard": [],
+          "not_in_corpus": [],
+          "recall@3": null,
+          "recall@5": null,
+          "mrr": null,
+          "after_floors": null,
+          "irrelevant_after_floors": 0
+        },
+        "incidents": {
+          "expected": [],
+          "excluded_by_guard": [],
+          "not_in_corpus": [],
+          "recall@3": null,
+          "recall@5": null,
+          "mrr": null,
+          "after_floors": null,
+          "irrelevant_after_floors": 0,
+          "ranked": [
+            {
+              "evidence_id": "EV-INC-10022",
+              "label": "INC-10022",
+              "score": 0.1534,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10015",
+              "label": "INC-10015",
+              "score": 0.1028,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10011",
+              "label": "INC-10011",
+              "score": 0.0747,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10008",
+              "label": "INC-10008",
+              "score": 0.1067,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10017",
+              "label": "INC-10017",
+              "score": 0.0778,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10021",
+              "label": "INC-10021",
+              "score": 0.0747,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10001",
+              "label": "INC-10001",
+              "score": 0.0088,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10013",
+              "label": "INC-10013",
+              "score": 0.0043,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10006",
+              "label": "INC-10006",
+              "score": -0.0051,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10019",
+              "label": "INC-10019",
+              "score": 0.036,
+              "survives": false,
+              "relevant": false
+            }
+          ],
+          "left_out_by_guard": []
+        }
+      },
+      "key_evidence_recall": 0.0
+    },
+    {
+      "name": "16-missing-upstream-logs",
+      "external_ref": "INC-90016",
+      "failure_type": "insufficient_evidence",
+      "insufficient_evidence": true,
+      "status": "ok",
+      "error": null,
+      "causes": [
+        {
+          "rank": 1,
+          "title": "Mock suspected cause",
+          "confidence": "low",
+          "rubric": false,
+          "judge": null
+        }
+      ],
+      "top1": null,
+      "top3": null,
+      "matched_by": null,
+      "citation_score": 1.0,
+      "citations_total": 3,
+      "key_evidence_total": 2,
+      "key_evidence_cited": 0,
+      "key_evidence_available": 2,
+      "no_confirmed": true,
+      "insufficient_handled": false,
+      "latency_ms": 406,
+      "llm_calls": 1,
+      "input_tokens": 1581,
+      "output_tokens": 261,
+      "cost_usd": null,
+      "knowledge": [],
+      "knowledge_excluded": [],
+      "knowledge_cited": 0,
+      "retrieval": {
+        "documents": {
+          "expected": [],
+          "excluded_by_guard": [],
+          "not_in_corpus": [],
+          "recall@3": null,
+          "recall@5": null,
+          "mrr": null,
+          "after_floors": null,
+          "irrelevant_after_floors": 0,
+          "ranked": [
+            {
+              "evidence_id": "EV-DOC-1#c1",
+              "label": "sop-payment-gateway-db-pool.md › When to use this SOP",
+              "score": 0.0797,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-3#c2",
+              "label": "guide-pos-offline-mode.txt",
+              "score": 0.0518,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-1#c3",
+              "label": "sop-payment-gateway-db-pool.md › Checks > 2. Rule out a slow database",
+              "score": 0.0481,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-1#c5",
+              "label": "sop-payment-gateway-db-pool.md › Mitigation",
+              "score": 0.0444,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-2#c1",
+              "label": "sop-tls-certificate-renewal.md › Symptoms of an expired certificate",
+              "score": 0.0367,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-1#c6",
+              "label": "sop-payment-gateway-db-pool.md › Afterwards",
+              "score": 0.0343,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-3#c0",
+              "label": "guide-pos-offline-mode.txt",
+              "score": 0.0271,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-3#c1",
+              "label": "guide-pos-offline-mode.txt",
+              "score": 0.0186,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-4#c2",
+              "label": "rca-INC-10006-loyalty-consumer-oom.pdf › page 3",
+              "score": 0.006,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            },
+            {
+              "evidence_id": "EV-DOC-1#c4",
+              "label": "sop-payment-gateway-db-pool.md › Checks > 3. Check the acquirer",
+              "score": 0.0,
+              "survives": false,
+              "relevant": false,
+              "section_relevant": false
+            }
+          ],
+          "left_out_by_guard": []
+        },
+        "sections": {
+          "expected": [],
+          "excluded_by_guard": [],
+          "not_in_corpus": [],
+          "recall@3": null,
+          "recall@5": null,
+          "mrr": null,
+          "after_floors": null,
+          "irrelevant_after_floors": 0
+        },
+        "incidents": {
+          "expected": [],
+          "excluded_by_guard": [],
+          "not_in_corpus": [],
+          "recall@3": null,
+          "recall@5": null,
+          "mrr": null,
+          "after_floors": null,
+          "irrelevant_after_floors": 0,
+          "ranked": [
+            {
+              "evidence_id": "EV-INC-10015",
+              "label": "INC-10015",
+              "score": 0.0779,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10017",
+              "label": "INC-10017",
+              "score": 0.1249,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10013",
+              "label": "INC-10013",
+              "score": 0.0516,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10022",
+              "label": "INC-10022",
+              "score": 0.0968,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10020",
+              "label": "INC-10020",
+              "score": 0.0891,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10011",
+              "label": "INC-10011",
+              "score": 0.0384,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10008",
+              "label": "INC-10008",
+              "score": 0.064,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10001",
+              "label": "INC-10001",
+              "score": 0.0038,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10006",
+              "label": "INC-10006",
+              "score": 0.0,
+              "survives": false,
+              "relevant": false
+            },
+            {
+              "evidence_id": "EV-INC-10019",
+              "label": "INC-10019",
+              "score": 0.0231,
+              "survives": false,
+              "relevant": false
+            }
+          ],
+          "left_out_by_guard": []
+        }
+      },
+      "key_evidence_recall": 0.0
+    }
+  ],
+  "judge_decisions": [],
+  "comparison": {
+    "previous_run": "20261204-182204",
+    "config_changes": {
+      "retrieval_settings": {
+        "before": {
+          "chunk_size_chars": 800,
+          "chunk_overlap_chars": 150,
+          "embedding_dimension": 384
+        },
+        "after": {
+          "chunk_size_chars": 1200,
+          "chunk_overlap_chars": 200,
+          "embedding_dimension": 768
+        }
+      }
+    },
+    "deltas": {
+      "top1_accuracy": 0.0,
+      "top3_accuracy": 0.0,
+      "citation_validity": 0.0,
+      "key_evidence_recall": 0.0,
+      "key_evidence_available": 0.0,
+      "no_confirmed_rate": 0.0,
+      "insufficient_handling": 0.0,
+      "knowledge_in_pack": -0.3125,
+      "knowledge_cited_rate": -0.0625,
+      "failed_runs": 0,
+      "latency_ms_mean": -16,
+      "latency_ms_p95": 16,
+      "input_tokens": -882,
+      "output_tokens": -77,
+      "estimated_cost_usd": null,
+      "documents_recall@3": 0.0,
+      "documents_recall@5": 0.0,
+      "documents_mrr": 0.0,
+      "documents_after_floors": 0.0,
+      "documents_irrelevant_after_floors": -0.125,
+      "documents_counted": 0,
+      "sections_recall@3": -0.1112,
+      "sections_recall@5": 0.0,
+      "sections_mrr": 0.1667,
+      "sections_after_floors": -0.1112,
+      "sections_irrelevant_after_floors": -0.25,
+      "sections_counted": 0,
+      "incidents_recall@3": 0.0,
+      "incidents_recall@5": 0.0,
+      "incidents_mrr": 0.0,
+      "incidents_after_floors": 0.0,
+      "incidents_irrelevant_after_floors": 0.0,
+      "incidents_counted": 0
+    },
+    "flips": []
+  },
+  "previous_metrics": {
+    "scenarios": 16,
+    "failed_runs": 0,
+    "top1_accuracy": 0.0,
+    "top3_accuracy": 0.0,
+    "matched_by_judge": 0,
+    "citation_validity": 1.0,
+    "key_evidence_recall": 0.2083,
+    "key_evidence_available": 0.7135,
+    "no_confirmed_rate": 1.0,
+    "insufficient_handling": 0.0,
+    "knowledge_in_pack": 0.75,
+    "knowledge_cited_rate": 0.375,
+    "documents_counted": 3,
+    "documents_recall@3": 1.0,
+    "documents_recall@5": 1.0,
+    "documents_mrr": 1.0,
+    "documents_after_floors": 1.0,
+    "documents_irrelevant_after_floors": 0.125,
+    "sections_counted": 3,
+    "sections_recall@3": 0.6667,
+    "sections_recall@5": 0.6667,
+    "sections_mrr": 0.8333,
+    "sections_after_floors": 0.6667,
+    "sections_irrelevant_after_floors": 0.25,
+    "incidents_counted": 3,
+    "incidents_recall@3": 1.0,
+    "incidents_recall@5": 1.0,
+    "incidents_mrr": 1.0,
+    "incidents_after_floors": 1.0,
+    "incidents_irrelevant_after_floors": 0.0625,
+    "latency_ms_mean": 472,
+    "latency_ms_p95": 568,
+    "input_tokens": 29050,
+    "output_tokens": 4529,
+    "estimated_cost_usd": null
+  }
+}

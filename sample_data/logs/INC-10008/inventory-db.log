@@ -1,0 +1,217 @@
+2026-10-20T08:15:18.354018+00:00 inv-db-01 postgres[26327]: LOG:  duration: 20.784 ms  statement: SELECT * FROM customers WHERE email = 'rahul.sharma@example.com'
+2026-10-20T08:16:10.858355+00:00 inv-db-01 postgres[26327]: [25-1] LOG:  duration: 11.838 ms  statement: SELECT id, status FROM inventory_items WHERE id = 278840
+2026-10-20T08:19:19.229998+00:00 inv-db-01 postgres[26327]: [15-1] LOG:  duration: 30.779 ms  statement: SELECT id, status FROM inventory_items WHERE id = 745503
+2026-10-20T08:23:12.110009+00:00 inv-db-01 postgres[26327]: [89-1] LOG:  duration: 7.667 ms  statement: SELECT id, status FROM inventory_items WHERE id = 885395
+2026-10-20T08:25:30.395403+00:00 inv-db-01 postgres[26327]: [70-1] LOG:  duration: 37.597 ms  statement: SELECT id, status FROM inventory_items WHERE id = 276315
+2026-10-20T08:25:33.189772+00:00 inv-db-01 postgres[26327]: [75-1] LOG:  duration: 31.287 ms  statement: SELECT id, status FROM inventory_items WHERE id = 303799
+2026-10-20T08:25:48.949931+00:00 inv-db-01 postgres[26327]: [13-1] LOG:  duration: 40.637 ms  statement: SELECT id, status FROM inventory_items WHERE id = 196383
+2026-10-20T08:26:44.402037+00:00 inv-db-01 postgres[26327]: [60-1] LOG:  duration: 34.182 ms  statement: SELECT id, status FROM inventory_items WHERE id = 832292
+2026-10-20T08:26:54.888104+00:00 inv-db-01 postgres[26327]: [69-1] LOG:  duration: 32.461 ms  statement: SELECT id, status FROM inventory_items WHERE id = 499549
+2026-10-20T08:28:20.068210+00:00 inv-db-01 postgres[26327]: [87-1] LOG:  duration: 32.871 ms  statement: SELECT id, status FROM inventory_items WHERE id = 578268
+2026-10-20T08:30:09.479247+00:00 inv-db-01 postgres[26327]: LOG:  automatic vacuum of table "inventory.public.audit": index scans: 1
+2026-10-20T08:30:39.989188+00:00 inv-db-01 postgres[26327]: LOG:  connection authorized: user=app database=inventory application_name=worker
+2026-10-20T08:31:05.902733+00:00 inv-db-01 postgres[26327]: LOG:  duration: 24.202 ms  statement: SELECT * FROM customers WHERE email = 'kabir.rao13@example.com'
+2026-10-20T08:32:17.737718+00:00 inv-db-01 postgres[26327]: [79-1] LOG:  duration: 4.751 ms  statement: SELECT id, status FROM inventory_items WHERE id = 599156
+2026-10-20T08:32:22.530735+00:00 inv-db-01 postgres[26327]: LOG:  connection authorized: user=app database=inventory application_name=reports
+2026-10-20T08:32:32.274384+00:00 inv-db-01 postgres[26327]: LOG:  duration: 24.636 ms  statement: UPDATE customers SET phone = '+1-555-0198' WHERE id = 17354
+2026-10-20T08:32:41.069707+00:00 inv-db-01 postgres[26327]: LOG:  duration: 2.629 ms  statement: SELECT * FROM customers WHERE email = 'priya.khan@example.com'
+2026-10-20T08:35:42.509830+00:00 inv-db-01 postgres[26327]: LOG:  connection authorized: user=app database=inventory application_name=reports
+2026-10-20T08:36:23.617619+00:00 inv-db-01 postgres[26327]: [1-1] LOG:  duration: 25.713 ms  statement: SELECT id, status FROM inventory_items WHERE id = 273804
+2026-10-20T08:37:55.554086+00:00 inv-db-01 postgres[26327]: LOG:  automatic vacuum of table "inventory.public.audit": index scans: 1
+2026-10-20T08:38:33.955917+00:00 inv-db-01 postgres[26327]: [73-1] LOG:  duration: 19.584 ms  statement: SELECT id, status FROM inventory_items WHERE id = 385146
+2026-10-20T08:39:12.952699+00:00 inv-db-01 postgres[26327]: LOG:  duration: 25.833 ms  statement: SELECT * FROM customers WHERE email = 'rohan.iyer6@example.com'
+2026-10-20T08:42:43.253725+00:00 inv-db-01 postgres[26327]: LOG:  connection authorized: user=app database=inventory application_name=worker
+2026-10-20T08:42:53.167402+00:00 inv-db-01 postgres[26327]: [87-1] LOG:  duration: 39.505 ms  statement: SELECT id, status FROM inventory_items WHERE id = 408600
+2026-10-20T08:42:55.621139+00:00 inv-db-01 postgres[26327]: [82-1] LOG:  duration: 38.588 ms  statement: SELECT id, status FROM inventory_items WHERE id = 771513
+2026-10-20T08:44:04.164624+00:00 inv-db-01 postgres[26327]: [39-1] LOG:  duration: 22.552 ms  statement: SELECT id, status FROM inventory_items WHERE id = 510318
+2026-10-20T08:44:13.508296+00:00 inv-db-01 postgres[26327]: LOG:  connection authorized: user=app database=inventory application_name=reports
+2026-10-20T08:44:17.251968+00:00 inv-db-01 postgres[26327]: [93-1] LOG:  duration: 32.884 ms  statement: SELECT id, status FROM inventory_items WHERE id = 465051
+2026-10-20T08:45:27.645399+00:00 inv-db-01 postgres[26327]: [10-1] LOG:  duration: 23.334 ms  statement: SELECT id, status FROM inventory_items WHERE id = 53179
+2026-10-20T08:46:28.075119+00:00 inv-db-01 postgres[26327]: [9-1] LOG:  duration: 16.431 ms  statement: SELECT id, status FROM inventory_items WHERE id = 797056
+2026-10-20T08:47:35.758736+00:00 inv-db-01 postgres[26327]: LOG:  connection authorized: user=app database=inventory application_name=worker
+2026-10-20T08:47:42.956764+00:00 inv-db-01 postgres[26327]: LOG:  duration: 25.894 ms  statement: SELECT * FROM customers WHERE email = 'rahul.singh4@example.com'
+2026-10-20T08:48:00.820000+00:00 inv-db-01 postgres[26327]: LOG:  statement: DROP INDEX IF EXISTS idx_stock_movements_item_date;
+2026-10-20T08:48:00.965000+00:00 inv-db-01 migrate[22881]: Applied migration 2026_10_20_0848_cleanup_unused_indexes
+2026-10-20T08:49:57.669419+00:00 inv-db-01 postgres[26327]: [53-1] LOG:  duration: 38.924 ms  statement: SELECT id, status FROM inventory_items WHERE id = 952298
+2026-10-20T08:51:37.322433+00:00 inv-db-01 postgres[26327]: LOG:  checkpoint complete: wrote 1982 buffers
+2026-10-20T08:52:40.044841+00:00 inv-db-01 CRON[5076]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_e1abb17553502f138d1e82f4)
+2026-10-20T08:53:29.127817+00:00 inv-db-01 postgres[26327]: LOG:  automatic vacuum of table "inventory.public.audit": index scans: 1
+2026-10-20T08:56:26.358829+00:00 inv-db-01 postgres[26327]: LOG:  duration: 26.335 ms  statement: SELECT * FROM customers WHERE email = 'fatima.verma@example.com'
+2026-10-20T08:56:29.877278+00:00 inv-db-01 postgres[26327]: [11-1] LOG:  duration: 17.580 ms  statement: SELECT id, status FROM inventory_items WHERE id = 456094
+2026-10-20T08:56:57.785430+00:00 inv-db-01 postgres[26327]: [2-1] LOG:  duration: 10.224 ms  statement: SELECT id, status FROM inventory_items WHERE id = 712013
+2026-10-20T09:00:01.445744+00:00 inv-db-01 postgres[26327]: [45-1] LOG:  duration: 8.132 ms  statement: SELECT id, status FROM inventory_items WHERE id = 835982
+2026-10-20T09:04:04.836957+00:00 inv-db-01 postgres[26327]: [16-1] LOG:  duration: 36.164 ms  statement: SELECT id, status FROM inventory_items WHERE id = 392345
+2026-10-20T09:04:06.212760+00:00 inv-db-01 postgres[26327]: LOG:  duration: 17.993 ms  statement: SELECT * FROM customers WHERE email = 'sara.mehta63@example.com'
+2026-10-20T09:07:02.420103+00:00 inv-db-01 postgres[26327]: [52-1] LOG:  duration: 29.564 ms  statement: SELECT id, status FROM inventory_items WHERE id = 955992
+2026-10-20T09:07:05.337931+00:00 inv-db-01 postgres[26327]: [87-1] LOG:  duration: 20.802 ms  statement: SELECT id, status FROM inventory_items WHERE id = 655862
+2026-10-20T09:07:55.786748+00:00 inv-db-01 postgres[26327]: LOG:  duration: 250151.424 ms  statement: SELECT item_id, SUM(quantity) FROM stock_movements WHERE movement_date >= '2026-10-01' GROUP BY item_id
+2026-10-20T09:11:23.486835+00:00 inv-db-01 postgres[26327]: LOG:  connection authorized: user=app database=inventory application_name=worker
+2026-10-20T09:11:44.363639+00:00 inv-db-01 postgres[26327]: LOG:  connection authorized: user=app database=inventory application_name=api
+2026-10-20T09:15:03.291696+00:00 inv-db-01 postgres[26327]: [57-1] LOG:  duration: 37.738 ms  statement: SELECT id, status FROM inventory_items WHERE id = 315141
+2026-10-20T09:15:10.921795+00:00 inv-db-01 postgres[26327]: LOG:  duration: 254642.708 ms  statement: SELECT item_id, SUM(quantity) FROM stock_movements WHERE movement_date >= '2026-10-01' GROUP BY item_id
+2026-10-20T09:15:51.294139+00:00 inv-db-01 postgres[26327]: [23-1] LOG:  duration: 5.233 ms  statement: SELECT id, status FROM inventory_items WHERE id = 401764
+2026-10-20T09:16:09.714341+00:00 inv-db-01 postgres[26327]: LOG:  connection authorized: user=app database=inventory application_name=worker
+2026-10-20T09:17:27.093701+00:00 inv-db-01 postgres[26327]: LOG:  duration: 259297.813 ms  statement: SELECT item_id, SUM(quantity) FROM stock_movements WHERE movement_date >= '2026-10-01' GROUP BY item_id
+2026-10-20T09:22:06.848452+00:00 inv-db-01 postgres[26327]: [43-1] LOG:  duration: 13.454 ms  statement: SELECT id, status FROM inventory_items WHERE id = 382139
+2026-10-20T09:22:26.677531+00:00 inv-db-01 postgres[26327]: LOG:  duration: 235468.318 ms  statement: SELECT item_id, SUM(quantity) FROM stock_movements WHERE movement_date >= '2026-10-01' GROUP BY item_id
+2026-10-20T09:22:55.432593+00:00 inv-db-01 postgres[26327]: [20-1] LOG:  duration: 20.389 ms  statement: SELECT id, status FROM inventory_items WHERE id = 235654
+2026-10-20T09:24:30.230131+00:00 inv-db-01 postgres[26327]: LOG:  duration: 19.252 ms  statement: SELECT * FROM customers WHERE email = 'kavya.gupta99@example.com'
+2026-10-20T09:25:56.089386+00:00 inv-db-01 postgres[26327]: [1-1] LOG:  duration: 6.389 ms  statement: SELECT id, status FROM inventory_items WHERE id = 966833
+2026-10-20T09:27:50.448401+00:00 inv-db-01 postgres[26327]: [96-1] LOG:  duration: 28.430 ms  statement: SELECT id, status FROM inventory_items WHERE id = 196371
+2026-10-20T09:27:53.759738+00:00 inv-db-01 postgres[26327]: LOG:  duration: 7.484 ms  statement: SELECT * FROM customers WHERE email = 'kabir.iyer69@example.com'
+2026-10-20T09:29:46.288981+00:00 inv-db-01 postgres[26327]: [10-1] LOG:  duration: 12.700 ms  statement: SELECT id, status FROM inventory_items WHERE id = 942981
+2026-10-20T09:30:45.510275+00:00 inv-db-01 postgres[26327]: LOG:  checkpoint complete: wrote 3002 buffers
+2026-10-20T09:32:05.890218+00:00 inv-db-01 postgres[26327]: [68-1] LOG:  duration: 11.259 ms  statement: SELECT id, status FROM inventory_items WHERE id = 409649
+2026-10-20T09:32:15.495569+00:00 inv-db-01 postgres[26327]: [73-1] LOG:  duration: 22.504 ms  statement: SELECT id, status FROM inventory_items WHERE id = 430878
+2026-10-20T09:32:53.681507+00:00 inv-db-01 postgres[26327]: [26-1] LOG:  duration: 39.462 ms  statement: SELECT id, status FROM inventory_items WHERE id = 614761
+2026-10-20T09:33:37.960277+00:00 inv-db-01 postgres[26327]: [83-1] LOG:  duration: 32.125 ms  statement: SELECT id, status FROM inventory_items WHERE id = 331022
+2026-10-20T09:35:20.943283+00:00 inv-db-01 postgres[26327]: [56-1] LOG:  duration: 10.117 ms  statement: SELECT id, status FROM inventory_items WHERE id = 972981
+2026-10-20T09:36:38.030005+00:00 inv-db-01 postgres[26327]: LOG:  duration: 12.911 ms  statement: SELECT * FROM customers WHERE email = 'li.khan@example.com'
+2026-10-20T09:38:54.647143+00:00 inv-db-01 postgres[26327]: LOG:  connection authorized: user=app database=inventory application_name=reports
+2026-10-20T09:39:53.435645+00:00 inv-db-01 postgres[26327]: LOG:  checkpoint complete: wrote 2123 buffers
+2026-10-20T09:39:56.253765+00:00 inv-db-01 postgres[26327]: [2-1] LOG:  duration: 36.562 ms  statement: SELECT id, status FROM inventory_items WHERE id = 453395
+2026-10-20T09:41:45.182562+00:00 inv-db-01 postgres[26327]: LOG:  connection authorized: user=app database=inventory application_name=worker
+2026-10-20T09:42:01.899553+00:00 inv-db-01 postgres[26327]: [52-1] LOG:  duration: 34.701 ms  statement: SELECT id, status FROM inventory_items WHERE id = 173764
+2026-10-20T09:42:37.832127+00:00 inv-db-01 postgres[26327]: [96-1] LOG:  duration: 6.191 ms  statement: SELECT id, status FROM inventory_items WHERE id = 546162
+2026-10-20T09:42:57.753950+00:00 inv-db-01 postgres[26327]: [30-1] LOG:  duration: 28.161 ms  statement: SELECT id, status FROM inventory_items WHERE id = 484224
+2026-10-20T09:43:17.122513+00:00 inv-db-01 postgres[26327]: LOG:  checkpoint complete: wrote 972 buffers
+2026-10-20T09:48:05.291978+00:00 inv-db-01 CRON[5076]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_4a9287fa92fedf3d02f0e681)
+2026-10-20T09:48:53.354750+00:00 inv-db-01 postgres[26327]: LOG:  checkpoint complete: wrote 2943 buffers
+2026-10-20T09:49:04.872671+00:00 inv-db-01 postgres[26327]: [39-1] LOG:  duration: 33.371 ms  statement: SELECT id, status FROM inventory_items WHERE id = 392623
+2026-10-20T09:49:08.930209+00:00 inv-db-01 postgres[26327]: [30-1] LOG:  duration: 5.326 ms  statement: SELECT id, status FROM inventory_items WHERE id = 659317
+2026-10-20T09:49:41.663633+00:00 inv-db-01 postgres[26327]: [46-1] LOG:  duration: 26.608 ms  statement: SELECT id, status FROM inventory_items WHERE id = 200352
+2026-10-20T09:49:43.636443+00:00 inv-db-01 postgres[26327]: LOG:  duration: 252423.373 ms  statement: SELECT item_id, SUM(quantity) FROM stock_movements WHERE movement_date >= '2026-10-01' GROUP BY item_id
+2026-10-20T09:50:00.439894+00:00 inv-db-01 postgres[26327]: LOG:  duration: 15.182 ms  statement: SELECT * FROM customers WHERE email = 'li.iyer@example.com'
+2026-10-20T09:50:16.045541+00:00 inv-db-01 CRON[5076]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_6f220f7d09a0c908f4b8a068)
+2026-10-20T09:51:41.376528+00:00 inv-db-01 postgres[26327]: LOG:  duration: 6.410 ms  statement: UPDATE customers SET phone = '+1-555-0166' WHERE id = 19475
+2026-10-20T09:54:53.167121+00:00 inv-db-01 CRON[5076]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_d18b6e701ed5e12ae152b3be)
+2026-10-20T09:56:00.001562+00:00 inv-db-01 postgres[26327]: [36-1] LOG:  duration: 22.667 ms  statement: SELECT id, status FROM inventory_items WHERE id = 372636
+2026-10-20T10:01:19.530028+00:00 inv-db-01 postgres[26327]: [15-1] LOG:  duration: 22.870 ms  statement: SELECT id, status FROM inventory_items WHERE id = 699061
+2026-10-20T10:02:46.447183+00:00 inv-db-01 postgres[26327]: [46-1] LOG:  duration: 19.205 ms  statement: SELECT id, status FROM inventory_items WHERE id = 333733
+2026-10-20T10:04:55.938557+00:00 inv-db-01 postgres[26327]: [1-1] LOG:  duration: 33.302 ms  statement: SELECT id, status FROM inventory_items WHERE id = 883967
+2026-10-20T10:06:07.732140+00:00 inv-db-01 postgres[26327]: [72-1] LOG:  duration: 11.466 ms  statement: SELECT id, status FROM inventory_items WHERE id = 276926
+2026-10-20T10:06:48.250264+00:00 inv-db-01 postgres[26327]: LOG:  connection authorized: user=app database=inventory application_name=reports
+2026-10-20T10:09:10.132030+00:00 inv-db-01 postgres[26327]: LOG:  duration: 3.368 ms  statement: SELECT * FROM customers WHERE email = 'kabir.fernandes@example.com'
+2026-10-20T10:10:59.303484+00:00 inv-db-01 postgres[26327]: LOG:  duration: 5.475 ms  statement: SELECT * FROM customers WHERE email = 'arjun.chen@example.com'
+2026-10-20T10:11:22.370572+00:00 inv-db-01 postgres[26327]: LOG:  duration: 258171.676 ms  statement: SELECT item_id, SUM(quantity) FROM stock_movements WHERE movement_date >= '2026-10-01' GROUP BY item_id
+2026-10-20T10:11:38.871545+00:00 inv-db-01 postgres[26327]: LOG:  duration: 236613.130 ms  statement: SELECT item_id, SUM(quantity) FROM stock_movements WHERE movement_date >= '2026-10-01' GROUP BY item_id
+2026-10-20T10:14:38.183651+00:00 inv-db-01 postgres[26327]: LOG:  connection authorized: user=app database=inventory application_name=api
+2026-10-20T10:16:56.645406+00:00 inv-db-01 postgres[26327]: LOG:  duration: 232223.973 ms  statement: SELECT item_id, SUM(quantity) FROM stock_movements WHERE movement_date >= '2026-10-01' GROUP BY item_id
+2026-10-20T10:18:04.146134+00:00 inv-db-01 postgres[26327]: LOG:  duration: 7.386 ms  statement: SELECT * FROM customers WHERE email = 'sara.khan26@example.com'
+2026-10-20T10:18:39.447852+00:00 inv-db-01 postgres[26327]: [64-1] LOG:  duration: 29.992 ms  statement: SELECT id, status FROM inventory_items WHERE id = 793930
+2026-10-20T10:18:46.873255+00:00 inv-db-01 postgres[26327]: LOG:  checkpoint complete: wrote 1459 buffers
+2026-10-20T10:18:50.083818+00:00 inv-db-01 postgres[26327]: LOG:  connection authorized: user=app database=inventory application_name=worker
+2026-10-20T10:20:35.213749+00:00 inv-db-01 postgres[26327]: [47-1] LOG:  duration: 38.326 ms  statement: SELECT id, status FROM inventory_items WHERE id = 29392
+2026-10-20T10:23:22.802028+00:00 inv-db-01 postgres[26327]: LOG:  duration: 24.103 ms  statement: UPDATE customers SET phone = '+1-555-0178' WHERE id = 99426
+2026-10-20T10:23:38.095348+00:00 inv-db-01 postgres[26327]: LOG:  connection authorized: user=app database=inventory application_name=reports
+2026-10-20T10:24:24.760037+00:00 inv-db-01 postgres[26327]: [24-1] LOG:  duration: 35.958 ms  statement: SELECT id, status FROM inventory_items WHERE id = 867801
+2026-10-20T10:27:34.951578+00:00 inv-db-01 postgres[26327]: LOG:  checkpoint complete: wrote 2041 buffers
+2026-10-20T10:31:13.506267+00:00 inv-db-01 postgres[26327]: [22-1] LOG:  duration: 39.641 ms  statement: SELECT id, status FROM inventory_items WHERE id = 287679
+2026-10-20T10:31:35.655934+00:00 inv-db-01 postgres[26327]: [59-1] LOG:  duration: 16.398 ms  statement: SELECT id, status FROM inventory_items WHERE id = 187596
+2026-10-20T10:34:09.429390+00:00 inv-db-01 postgres[26327]: LOG:  duration: 23.228 ms  statement: UPDATE customers SET phone = '+1-555-0149' WHERE id = 98437
+2026-10-20T10:34:48.770591+00:00 inv-db-01 postgres[26327]: [26-1] LOG:  duration: 37.699 ms  statement: SELECT id, status FROM inventory_items WHERE id = 113023
+2026-10-20T10:40:30.462962+00:00 inv-db-01 postgres[26327]: [71-1] LOG:  duration: 12.554 ms  statement: SELECT id, status FROM inventory_items WHERE id = 588498
+2026-10-20T10:40:39.139520+00:00 inv-db-01 CRON[5076]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_75a61333fc2d560d35d3fb50)
+2026-10-20T10:42:01.361903+00:00 inv-db-01 postgres[26327]: LOG:  connection authorized: user=app database=inventory application_name=worker
+2026-10-20T10:43:51.742801+00:00 inv-db-01 postgres[26327]: [25-1] LOG:  duration: 18.166 ms  statement: SELECT id, status FROM inventory_items WHERE id = 276012
+2026-10-20T10:44:29.021583+00:00 inv-db-01 postgres[26327]: [18-1] LOG:  duration: 40.321 ms  statement: SELECT id, status FROM inventory_items WHERE id = 323106
+2026-10-20T10:44:51.759656+00:00 inv-db-01 postgres[26327]: LOG:  checkpoint complete: wrote 2934 buffers
+2026-10-20T10:45:02.918884+00:00 inv-db-01 postgres[26327]: [76-1] LOG:  duration: 10.572 ms  statement: SELECT id, status FROM inventory_items WHERE id = 97842
+2026-10-20T10:45:58.651845+00:00 inv-db-01 CRON[5076]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_13ab9b2cb0c1b6111717b273)
+2026-10-20T10:46:07.634363+00:00 inv-db-01 postgres[26327]: LOG:  connection authorized: user=app database=inventory application_name=api
+2026-10-20T10:46:37.156940+00:00 inv-db-01 CRON[5076]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_3848d953fb275e8cc43ede18)
+2026-10-20T10:49:01.339772+00:00 inv-db-01 postgres[26327]: [9-1] LOG:  duration: 14.433 ms  statement: SELECT id, status FROM inventory_items WHERE id = 867613
+2026-10-20T10:50:45.263177+00:00 inv-db-01 postgres[26327]: LOG:  duration: 255272.971 ms  statement: SELECT item_id, SUM(quantity) FROM stock_movements WHERE movement_date >= '2026-10-01' GROUP BY item_id
+2026-10-20T10:53:00.102067+00:00 inv-db-01 postgres[26327]: LOG:  duration: 240689.617 ms  statement: SELECT item_id, SUM(quantity) FROM stock_movements WHERE movement_date >= '2026-10-01' GROUP BY item_id
+2026-10-20T10:53:29.108363+00:00 inv-db-01 postgres[26327]: LOG:  duration: 234226.175 ms  statement: SELECT item_id, SUM(quantity) FROM stock_movements WHERE movement_date >= '2026-10-01' GROUP BY item_id
+2026-10-20T10:54:04.223172+00:00 inv-db-01 postgres[26327]: [59-1] LOG:  duration: 20.877 ms  statement: SELECT id, status FROM inventory_items WHERE id = 669975
+2026-10-20T10:56:32.915979+00:00 inv-db-01 CRON[5076]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_0bb412f75d1a5807989794d9)
+2026-10-20T10:56:36.119012+00:00 inv-db-01 CRON[5076]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_bf5f238926e3499d5d9c1da9)
+2026-10-20T10:56:50.403494+00:00 inv-db-01 postgres[26327]: LOG:  duration: 27.451 ms  statement: SELECT * FROM customers WHERE email = 'meera.iyer@example.com'
+2026-10-20T10:57:45.346321+00:00 inv-db-01 postgres[26327]: LOG:  checkpoint complete: wrote 3426 buffers
+2026-10-20T10:59:24.926118+00:00 inv-db-01 postgres[26327]: LOG:  duration: 246939.660 ms  statement: SELECT item_id, SUM(quantity) FROM stock_movements WHERE movement_date >= '2026-10-01' GROUP BY item_id
+2026-10-20T11:00:17.763042+00:00 inv-db-01 CRON[5076]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_1fcbec1da64958e37da80029)
+2026-10-20T11:02:04.258401+00:00 inv-db-01 postgres[26327]: [40-1] LOG:  duration: 5.191 ms  statement: SELECT id, status FROM inventory_items WHERE id = 481446
+2026-10-20T11:03:58.456503+00:00 inv-db-01 postgres[26327]: [12-1] LOG:  duration: 27.510 ms  statement: SELECT id, status FROM inventory_items WHERE id = 957375
+2026-10-20T11:06:07.705714+00:00 inv-db-01 postgres[26327]: LOG:  connection authorized: user=app database=inventory application_name=worker
+2026-10-20T11:06:15.722419+00:00 inv-db-01 postgres[26327]: LOG:  duration: 24.344 ms  statement: SELECT * FROM customers WHERE email = 'fatima.patel1@example.com'
+2026-10-20T11:07:16.659535+00:00 inv-db-01 postgres[26327]: [38-1] LOG:  duration: 7.252 ms  statement: SELECT id, status FROM inventory_items WHERE id = 527498
+2026-10-20T11:08:02.232093+00:00 inv-db-01 postgres[26327]: LOG:  connection authorized: user=app database=inventory application_name=worker
+2026-10-20T11:10:07.722900+00:00 inv-db-01 postgres[26327]: [28-1] LOG:  duration: 36.571 ms  statement: SELECT id, status FROM inventory_items WHERE id = 157345
+2026-10-20T11:10:23.516839+00:00 inv-db-01 postgres[26327]: [20-1] LOG:  duration: 39.356 ms  statement: SELECT id, status FROM inventory_items WHERE id = 541001
+2026-10-20T11:10:53.067001+00:00 inv-db-01 postgres[26327]: [29-1] LOG:  duration: 14.774 ms  statement: SELECT id, status FROM inventory_items WHERE id = 787495
+2026-10-20T11:12:40.799720+00:00 inv-db-01 postgres[26327]: [85-1] LOG:  duration: 1.284 ms  statement: SELECT id, status FROM inventory_items WHERE id = 100183
+2026-10-20T11:13:30.103995+00:00 inv-db-01 CRON[5076]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_995b869c504afccae5d045e9)
+2026-10-20T11:14:34.738421+00:00 inv-db-01 postgres[26327]: LOG:  duration: 9.789 ms  statement: UPDATE customers SET phone = '+1-555-0140' WHERE id = 33774
+2026-10-20T11:16:20.380512+00:00 inv-db-01 postgres[26327]: [92-1] LOG:  duration: 30.227 ms  statement: SELECT id, status FROM inventory_items WHERE id = 370265
+2026-10-20T11:16:27.755473+00:00 inv-db-01 postgres[26327]: LOG:  duration: 2.710 ms  statement: SELECT * FROM customers WHERE email = 'rahul.novak@example.com'
+2026-10-20T11:17:37.696742+00:00 inv-db-01 postgres[26327]: LOG:  connection authorized: user=app database=inventory application_name=worker
+2026-10-20T11:17:50.465921+00:00 inv-db-01 postgres[26327]: LOG:  connection authorized: user=app database=inventory application_name=reports
+2026-10-20T11:18:44.063621+00:00 inv-db-01 postgres[26327]: [52-1] LOG:  duration: 17.384 ms  statement: SELECT id, status FROM inventory_items WHERE id = 434680
+2026-10-20T11:20:13.353856+00:00 inv-db-01 postgres[26327]: [86-1] LOG:  duration: 40.757 ms  statement: SELECT id, status FROM inventory_items WHERE id = 479592
+2026-10-20T11:20:13.405152+00:00 inv-db-01 postgres[26327]: LOG:  duration: 249029.403 ms  statement: SELECT item_id, SUM(quantity) FROM stock_movements WHERE movement_date >= '2026-10-01' GROUP BY item_id
+2026-10-20T11:20:19.660847+00:00 inv-db-01 postgres[26327]: [67-1] LOG:  duration: 31.445 ms  statement: SELECT id, status FROM inventory_items WHERE id = 413295
+2026-10-20T11:20:52.476414+00:00 inv-db-01 postgres[26327]: LOG:  duration: 5.774 ms  statement: UPDATE customers SET phone = '+1-555-0139' WHERE id = 62330
+2026-10-20T11:23:31.777593+00:00 inv-db-01 postgres[26327]: LOG:  connection authorized: user=app database=inventory application_name=reports
+2026-10-20T11:24:07.699375+00:00 inv-db-01 postgres[26327]: LOG:  duration: 29.452 ms  statement: UPDATE customers SET phone = '+1-555-0133' WHERE id = 88275
+2026-10-20T11:24:08.106753+00:00 inv-db-01 postgres[26327]: LOG:  checkpoint complete: wrote 2360 buffers
+2026-10-20T11:24:24.560674+00:00 inv-db-01 postgres[26327]: LOG:  connection authorized: user=app database=inventory application_name=reports
+2026-10-20T11:24:40.085034+00:00 inv-db-01 postgres[26327]: LOG:  checkpoint complete: wrote 971 buffers
+2026-10-20T11:24:47.048533+00:00 inv-db-01 postgres[26327]: [79-1] LOG:  duration: 27.628 ms  statement: SELECT id, status FROM inventory_items WHERE id = 727959
+2026-10-20T11:25:39.255962+00:00 inv-db-01 postgres[26327]: LOG:  connection authorized: user=app database=inventory application_name=api
+2026-10-20T11:25:48.196027+00:00 inv-db-01 postgres[26327]: [78-1] LOG:  duration: 18.653 ms  statement: SELECT id, status FROM inventory_items WHERE id = 996992
+2026-10-20T11:26:18.460166+00:00 inv-db-01 postgres[26327]: LOG:  connection authorized: user=app database=inventory application_name=worker
+2026-10-20T11:29:18.992612+00:00 inv-db-01 postgres[26327]: [15-1] LOG:  duration: 12.717 ms  statement: SELECT id, status FROM inventory_items WHERE id = 150205
+2026-10-20T11:33:30.674935+00:00 inv-db-01 postgres[26327]: LOG:  duration: 13.927 ms  statement: UPDATE customers SET phone = '+1-555-0135' WHERE id = 36745
+2026-10-20T11:36:30.492217+00:00 inv-db-01 postgres[26327]: [24-1] LOG:  duration: 39.552 ms  statement: SELECT id, status FROM inventory_items WHERE id = 729871
+2026-10-20T11:36:42.044272+00:00 inv-db-01 postgres[26327]: LOG:  duration: 27.216 ms  statement: SELECT * FROM customers WHERE email = 'ananya.patel@example.com'
+2026-10-20T11:36:47.832149+00:00 inv-db-01 postgres[26327]: [85-1] LOG:  duration: 27.430 ms  statement: SELECT id, status FROM inventory_items WHERE id = 436534
+2026-10-20T11:37:12.783860+00:00 inv-db-01 CRON[5076]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_bd9b2b071e17edf9d919b7f2)
+2026-10-20T11:39:20.202232+00:00 inv-db-01 CRON[5076]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_c681c25e6a51f5d1ed78ac37)
+2026-10-20T11:42:00.182007+00:00 inv-db-01 postgres[26327]: [69-1] LOG:  duration: 5.778 ms  statement: SELECT id, status FROM inventory_items WHERE id = 811714
+2026-10-20T11:44:41.674437+00:00 inv-db-01 postgres[26327]: LOG:  automatic vacuum of table "inventory.public.audit": index scans: 1
+2026-10-20T11:44:46.646269+00:00 inv-db-01 postgres[26327]: [28-1] LOG:  duration: 20.109 ms  statement: SELECT id, status FROM inventory_items WHERE id = 195118
+2026-10-20T11:45:48.331307+00:00 inv-db-01 postgres[26327]: [65-1] LOG:  duration: 26.454 ms  statement: SELECT id, status FROM inventory_items WHERE id = 752474
+2026-10-20T11:48:12.017393+00:00 inv-db-01 CRON[5076]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_20b117a7cd64f0c080fee09e)
+2026-10-20T11:50:42.600043+00:00 inv-db-01 postgres[26327]: [19-1] LOG:  duration: 25.308 ms  statement: SELECT id, status FROM inventory_items WHERE id = 561794
+2026-10-20T11:51:07.537418+00:00 inv-db-01 postgres[26327]: LOG:  automatic vacuum of table "inventory.public.audit": index scans: 1
+2026-10-20T11:51:33.873106+00:00 inv-db-01 postgres[26327]: [48-1] LOG:  duration: 38.896 ms  statement: SELECT id, status FROM inventory_items WHERE id = 545128
+2026-10-20T11:52:32.673651+00:00 inv-db-01 postgres[26327]: LOG:  connection authorized: user=app database=inventory application_name=reports
+2026-10-20T11:55:29.959763+00:00 inv-db-01 postgres[26327]: [73-1] LOG:  duration: 28.720 ms  statement: SELECT id, status FROM inventory_items WHERE id = 156682
+2026-10-20T11:55:53.072596+00:00 inv-db-01 postgres[26327]: [60-1] LOG:  duration: 39.810 ms  statement: SELECT id, status FROM inventory_items WHERE id = 704899
+2026-10-20T11:57:03.653571+00:00 inv-db-01 postgres[26327]: [13-1] LOG:  duration: 29.719 ms  statement: SELECT id, status FROM inventory_items WHERE id = 318146
+2026-10-20T11:57:49.017276+00:00 inv-db-01 postgres[26327]: [24-1] LOG:  duration: 4.599 ms  statement: SELECT id, status FROM inventory_items WHERE id = 348925
+2026-10-20T11:59:05.250795+00:00 inv-db-01 postgres[26327]: LOG:  duration: 248614.317 ms  statement: SELECT item_id, SUM(quantity) FROM stock_movements WHERE movement_date >= '2026-10-01' GROUP BY item_id
+2026-10-20T12:01:21.491867+00:00 inv-db-01 postgres[26327]: LOG:  duration: 16.718 ms  statement: SELECT * FROM customers WHERE email = 'vikram.chen@example.com'
+2026-10-20T12:02:03.725421+00:00 inv-db-01 postgres[26327]: [28-1] LOG:  duration: 27.234 ms  statement: SELECT id, status FROM inventory_items WHERE id = 326083
+2026-10-20T12:03:29.732539+00:00 inv-db-01 postgres[26327]: [45-1] LOG:  duration: 14.812 ms  statement: SELECT id, status FROM inventory_items WHERE id = 636404
+2026-10-20T12:04:14.219705+00:00 inv-db-01 CRON[5076]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_bd55c7afd6e8cb134b929f1c)
+2026-10-20T12:05:10.132960+00:00 inv-db-01 postgres[26327]: LOG:  connection authorized: user=app database=inventory application_name=worker
+2026-10-20T12:06:11.857642+00:00 inv-db-01 postgres[26327]: LOG:  duration: 27.720 ms  statement: SELECT * FROM customers WHERE email = 'daniel.sharma@example.com'
+2026-10-20T12:08:41.346425+00:00 inv-db-01 postgres[26327]: [69-1] LOG:  duration: 26.888 ms  statement: SELECT id, status FROM inventory_items WHERE id = 408716
+2026-10-20T12:12:40.520539+00:00 inv-db-01 postgres[26327]: [88-1] LOG:  duration: 40.195 ms  statement: SELECT id, status FROM inventory_items WHERE id = 226096
+2026-10-20T12:15:12.836695+00:00 inv-db-01 postgres[26327]: LOG:  duration: 23.865 ms  statement: UPDATE customers SET phone = '+1-555-0142' WHERE id = 20294
+2026-10-20T12:15:31.155016+00:00 inv-db-01 postgres[26327]: [26-1] LOG:  duration: 7.988 ms  statement: SELECT id, status FROM inventory_items WHERE id = 781072
+2026-10-20T12:15:51.071333+00:00 inv-db-01 CRON[5076]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_b8859c30fc2418a2cb50ad43)
+2026-10-20T12:17:46.935565+00:00 inv-db-01 postgres[26327]: [3-1] LOG:  duration: 7.925 ms  statement: SELECT id, status FROM inventory_items WHERE id = 343173
+2026-10-20T12:19:08.486660+00:00 inv-db-01 postgres[26327]: [51-1] LOG:  duration: 21.118 ms  statement: SELECT id, status FROM inventory_items WHERE id = 949463
+2026-10-20T12:20:12.115310+00:00 inv-db-01 postgres[26327]: [96-1] LOG:  duration: 6.783 ms  statement: SELECT id, status FROM inventory_items WHERE id = 202287
+2026-10-20T12:21:28.548890+00:00 inv-db-01 postgres[26327]: LOG:  automatic vacuum of table "inventory.public.audit": index scans: 1
+2026-10-20T12:21:39.505305+00:00 inv-db-01 postgres[26327]: [46-1] LOG:  duration: 9.843 ms  statement: SELECT id, status FROM inventory_items WHERE id = 81386
+2026-10-20T12:24:16.178127+00:00 inv-db-01 CRON[5076]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_d057ea01c2744dd5e532e333)
+2026-10-20T12:25:00.310000+00:00 inv-db-01 postgres[26327]: LOG:  statement: CREATE INDEX CONCURRENTLY idx_stock_movements_item_date ON stock_movements (item_id, movement_date);
+2026-10-20T12:26:41.618279+00:00 inv-db-01 CRON[5076]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_89b1da1ef94192e77317eb23)
+2026-10-20T12:27:07.798523+00:00 inv-db-01 postgres[26327]: [53-1] LOG:  duration: 5.818 ms  statement: SELECT id, status FROM inventory_items WHERE id = 490830
+2026-10-20T12:31:39.240755+00:00 inv-db-01 postgres[26327]: LOG:  duration: 3.979 ms  statement: UPDATE customers SET phone = '+1-555-0104' WHERE id = 80196
+2026-10-20T12:32:54.495154+00:00 inv-db-01 CRON[5076]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_6d7d572f47c6296201875766)
+2026-10-20T12:35:47.063247+00:00 inv-db-01 postgres[26327]: [25-1] LOG:  duration: 10.114 ms  statement: SELECT id, status FROM inventory_items WHERE id = 874318
+2026-10-20T12:36:40.586969+00:00 inv-db-01 postgres[26327]: [75-1] LOG:  duration: 30.283 ms  statement: SELECT id, status FROM inventory_items WHERE id = 96459
+2026-10-20T12:38:11.329684+00:00 inv-db-01 CRON[5076]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_d724a2fd75627ef25cfbad3c)
+2026-10-20T12:39:04.160497+00:00 inv-db-01 postgres[26327]: [69-1] LOG:  duration: 3.141 ms  statement: SELECT id, status FROM inventory_items WHERE id = 253491
+2026-10-20T12:39:17.915348+00:00 inv-db-01 CRON[5076]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_c05436b2b35742822ef24885)
+2026-10-20T12:41:43.925084+00:00 inv-db-01 postgres[26327]: [58-1] LOG:  duration: 11.441 ms  statement: SELECT id, status FROM inventory_items WHERE id = 932592
+2026-10-20T12:42:33.881661+00:00 inv-db-01 postgres[26327]: LOG:  checkpoint complete: wrote 1557 buffers
+2026-10-20T12:43:50.898866+00:00 inv-db-01 postgres[26327]: [79-1] LOG:  duration: 14.442 ms  statement: SELECT id, status FROM inventory_items WHERE id = 229471
+2026-10-20T12:44:33.538034+00:00 inv-db-01 CRON[5076]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_dd6649382fdfd99789ff3362)
+2026-10-20T12:47:00.738680+00:00 inv-db-01 postgres[26327]: LOG:  duration: 28.773 ms  statement: UPDATE customers SET phone = '+1-555-0173' WHERE id = 76796
+2026-10-20T12:49:39.523517+00:00 inv-db-01 postgres[26327]: [96-1] LOG:  duration: 25.414 ms  statement: SELECT id, status FROM inventory_items WHERE id = 931043

@@ -1,0 +1,42 @@
+name: Feature request
+description: Suggest an idea or an improvement.
+title: "Feature: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea! Please check the [roadmap](https://github.com/devbuildswithsam/opspilot-ai#roadmap) and the open issues first.
+        OpsPilot keeps a few safety rules (see [CONTRIBUTING.md](https://github.com/devbuildswithsam/opspilot-ai/blob/main/CONTRIBUTING.md#the-rules-a-pr-must-keep)): the AI only suggests, writes need an approved action, and nothing unredacted reaches a model.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would it solve?
+      description: The situation during an incident or in support work, not the solution yet.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Safety rules
+      options:
+        - label: The idea keeps engineers in control (no automatic confirmation, no external write without approval).
+          required: true
+  - type: dropdown
+    id: help
+    attributes:
+      label: Would you like to build it?
+      options:
+        - "Yes, with some guidance"
+        - "Maybe"
+        - "No"

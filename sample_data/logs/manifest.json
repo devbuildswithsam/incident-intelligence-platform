@@ -1,0 +1,500 @@
+{
+  "notice": "Synthetic logs for fictional incidents. All names, emails, phone numbers, card numbers (public test numbers), IP addresses and tokens are fake.",
+  "generator": "python -m app.scripts.generate_logs",
+  "seed": 42,
+  "incidents": {
+    "INC-10001": {
+      "planted_root_cause": "Disk /var/data on rpt-db-02 filled up because log rotation of old export files was disabled.",
+      "signature": "No space left on device",
+      "window": {
+        "from": "2026-10-02T02:25:00.000Z",
+        "to": "2026-10-02T06:00:00.000Z"
+      },
+      "files": [
+        {
+          "path": "INC-10001/report-jobs.log",
+          "format": "text",
+          "service": "report-scheduler",
+          "hosts": [
+            "rpt-app-01"
+          ],
+          "lines": 225,
+          "key_lines": [
+            47
+          ]
+        },
+        {
+          "path": "INC-10001/rpt-db-02-syslog.log",
+          "format": "syslog",
+          "service": "rpt-db-02",
+          "hosts": [
+            "rpt-db-02"
+          ],
+          "lines": 218,
+          "key_lines": [
+            9,
+            14,
+            29,
+            46,
+            53
+          ]
+        }
+      ]
+    },
+    "INC-10003": {
+      "planted_root_cause": "A staging configuration change set the default locale to en_US, so labels used USD.",
+      "signature": "expects INR",
+      "window": {
+        "from": "2026-10-06T10:15:00.000Z",
+        "to": "2026-10-06T14:30:00.000Z"
+      },
+      "files": [
+        {
+          "path": "INC-10003/label-service.jsonl",
+          "format": "jsonl",
+          "service": "label-printing",
+          "hosts": [
+            "lbl-stg-01"
+          ],
+          "lines": 229,
+          "key_lines": [
+            35,
+            36,
+            41
+          ]
+        }
+      ]
+    },
+    "INC-10004": {
+      "planted_root_cause": "A linecard failure on router wan-hub-west-01 took down the uplink to the data centre; BGP failed over to the backup link.",
+      "signature": "hold time expired",
+      "window": {
+        "from": "2026-10-11T05:57:00.000Z",
+        "to": "2026-10-11T08:35:00.000Z"
+      },
+      "files": [
+        {
+          "path": "INC-10004/wan-hub-west-01.log",
+          "format": "syslog",
+          "service": "wan-hub-west-01",
+          "hosts": [
+            "wan-hub-west-01"
+          ],
+          "lines": 205,
+          "key_lines": [
+            55,
+            61,
+            62,
+            65
+          ]
+        },
+        {
+          "path": "INC-10004/store-connectivity.jsonl",
+          "format": "jsonl",
+          "service": "store-connectivity-monitor",
+          "hosts": [
+            "mon-app-01"
+          ],
+          "lines": 225,
+          "key_lines": [
+            64,
+            83
+          ]
+        }
+      ]
+    },
+    "INC-10006": {
+      "planted_root_cause": "The loyalty points consumer crashed with OutOfMemoryError and was not restarted, so purchase messages piled up in the queue.",
+      "signature": "OutOfMemoryError",
+      "window": {
+        "from": "2026-10-15T17:20:00.000Z",
+        "to": "2026-10-16T07:40:00.000Z"
+      },
+      "files": [
+        {
+          "path": "INC-10006/loyalty-consumer.log",
+          "format": "text",
+          "service": "loyalty-consumer",
+          "hosts": [
+            "loy-wrk-01"
+          ],
+          "lines": 28,
+          "key_lines": [
+            6,
+            10,
+            12,
+            18
+          ]
+        },
+        {
+          "path": "INC-10006/loyalty-api.jsonl",
+          "format": "jsonl",
+          "service": "loyalty-api",
+          "hosts": [
+            "loy-api-01",
+            "loy-api-02"
+          ],
+          "lines": 217,
+          "key_lines": [
+            23
+          ]
+        }
+      ]
+    },
+    "INC-10008": {
+      "planted_root_cause": "A schema clean-up migration dropped idx_stock_movements_item_date, so stock reports scanned the whole table.",
+      "signature": "DROP INDEX",
+      "window": {
+        "from": "2026-10-20T08:15:00.000Z",
+        "to": "2026-10-20T12:50:00.000Z"
+      },
+      "files": [
+        {
+          "path": "INC-10008/inventory-db.log",
+          "format": "syslog",
+          "service": "inventory-db",
+          "hosts": [
+            "inv-db-01"
+          ],
+          "lines": 217,
+          "key_lines": [
+            33,
+            34,
+            47
+          ]
+        },
+        {
+          "path": "INC-10008/inventory-reports.jsonl",
+          "format": "jsonl",
+          "service": "inventory-reports",
+          "hosts": [
+            "inv-rpt-01"
+          ],
+          "lines": 211,
+          "key_lines": [
+            53
+          ]
+        }
+      ]
+    },
+    "INC-10011": {
+      "planted_root_cause": "The payment gateway's database connection pool (20 connections) was exhausted under evening peak load.",
+      "signature": "Connection is not available",
+      "window": {
+        "from": "2026-10-24T18:17:00.000Z",
+        "to": "2026-10-24T20:55:00.000Z"
+      },
+      "files": [
+        {
+          "path": "INC-10011/payment-gateway.log",
+          "format": "text",
+          "service": "payment-gateway",
+          "hosts": [
+            "pgw-app-01",
+            "pgw-app-02"
+          ],
+          "lines": 260,
+          "key_lines": [
+            45,
+            55,
+            58
+          ]
+        },
+        {
+          "path": "INC-10011/pos-transactions.jsonl",
+          "format": "jsonl",
+          "service": "pos-app",
+          "hosts": [
+            "pos-api-01"
+          ],
+          "lines": 230,
+          "key_lines": [
+            52
+          ]
+        }
+      ]
+    },
+    "INC-10013": {
+      "planted_root_cause": "The identity provider rotated its signing key, but the back-office portal kept the old key in a 24-hour JWKS cache.",
+      "signature": "invalid signature",
+      "window": {
+        "from": "2026-11-02T06:45:00.000Z",
+        "to": "2026-11-02T09:25:00.000Z"
+      },
+      "files": [
+        {
+          "path": "INC-10013/identity-provider.jsonl",
+          "format": "jsonl",
+          "service": "identity-provider",
+          "hosts": [
+            "idp-01"
+          ],
+          "lines": 201,
+          "key_lines": [
+            50
+          ]
+        },
+        {
+          "path": "INC-10013/backoffice-portal.log",
+          "format": "text",
+          "service": "backoffice-portal",
+          "hosts": [
+            "bo-web-01",
+            "bo-web-02"
+          ],
+          "lines": 239,
+          "key_lines": [
+            1,
+            72
+          ]
+        }
+      ]
+    },
+    "INC-10015": {
+      "planted_root_cause": "The internal API gateway's TLS certificate expired at midnight because its renewal job had been disabled.",
+      "signature": "certificate expired",
+      "window": {
+        "from": "2026-11-06T23:15:00.000Z",
+        "to": "2026-11-07T01:30:00.000Z"
+      },
+      "files": [
+        {
+          "path": "INC-10015/api-gateway.log",
+          "format": "text",
+          "service": "internal-api-gateway",
+          "hosts": [
+            "apigw-01"
+          ],
+          "lines": 253,
+          "key_lines": [
+            20,
+            55
+          ]
+        },
+        {
+          "path": "INC-10015/ops-cron-01-syslog.log",
+          "format": "syslog",
+          "service": "ops-cron-01",
+          "hosts": [
+            "ops-cron-01"
+          ],
+          "lines": 203,
+          "key_lines": [
+            12
+          ]
+        }
+      ]
+    },
+    "INC-10017": {
+      "planted_root_cause": "The notification service retried after a 2-second SMTP timeout, but the slow test mail server had already accepted the first message.",
+      "signature": "retrying",
+      "window": {
+        "from": "2026-11-10T09:15:00.000Z",
+        "to": "2026-11-11T09:20:00.000Z"
+      },
+      "files": [
+        {
+          "path": "INC-10017/notification-service.jsonl",
+          "format": "jsonl",
+          "service": "notification-service",
+          "hosts": [
+            "ntf-test-01"
+          ],
+          "lines": 282,
+          "key_lines": [
+            3,
+            35,
+            37
+          ]
+        }
+      ]
+    },
+    "INC-10019": {
+      "planted_root_cause": "The warehouse provider's API rate-limits the sync job (600 requests/hour), made worse by the sync interval change from 15 to 5 minutes.",
+      "signature": "429 Too Many Requests",
+      "window": {
+        "from": "2026-11-14T05:15:00.000Z",
+        "to": "2026-11-14T10:10:00.000Z"
+      },
+      "files": [
+        {
+          "path": "INC-10019/inventory-sync.jsonl",
+          "format": "jsonl",
+          "service": "inventory-sync",
+          "hosts": [
+            "inv-sync-01"
+          ],
+          "lines": 240,
+          "key_lines": [
+            12,
+            47,
+            53
+          ]
+        }
+      ]
+    },
+    "INC-10020": {
+      "planted_root_cause": "The nightly order-archive batch runs as one huge transaction, so the replica falls behind while replaying it.",
+      "signature": "replay lag",
+      "window": {
+        "from": "2026-11-20T00:15:00.000Z",
+        "to": "2026-11-20T02:20:00.000Z"
+      },
+      "files": [
+        {
+          "path": "INC-10020/orders-db-replica.log",
+          "format": "syslog",
+          "service": "orders-db-replica",
+          "hosts": [
+            "ord-db-02"
+          ],
+          "lines": 213,
+          "key_lines": [
+            88
+          ]
+        },
+        {
+          "path": "INC-10020/order-batch.log",
+          "format": "text",
+          "service": "order-batch",
+          "hosts": [
+            "ord-batch-01"
+          ],
+          "lines": 202,
+          "key_lines": [
+            78,
+            202
+          ]
+        }
+      ]
+    },
+    "INC-10021": {
+      "planted_root_cause": "After the staging cluster scaled from 6 to 18 nodes, the 2 CoreDNS pods (no autoscaling, low CPU limit) were overloaded.",
+      "signature": "i/o timeout",
+      "window": {
+        "from": "2026-11-23T07:15:00.000Z",
+        "to": "2026-11-23T10:50:00.000Z"
+      },
+      "files": [
+        {
+          "path": "INC-10021/cluster-dns.log",
+          "format": "syslog",
+          "service": "staging-cluster",
+          "hosts": [
+            "stg-node-03",
+            "stg-node-07"
+          ],
+          "lines": 223,
+          "key_lines": [
+            11,
+            16,
+            43,
+            51
+          ]
+        },
+        {
+          "path": "INC-10021/checkout-service.jsonl",
+          "format": "jsonl",
+          "service": "checkout-service",
+          "hosts": [
+            "checkout-7c9f8-x2k4p",
+            "checkout-7c9f8-m8q1z"
+          ],
+          "lines": 225,
+          "key_lines": [
+            39
+          ]
+        }
+      ]
+    },
+    "INC-10022": {
+      "planted_root_cause": "Release 3.8.0 of the mobile checkout API dereferences deliverySlot, which the mobile apps don't send (NullPointerException).",
+      "signature": "NullPointerException",
+      "window": {
+        "from": "2026-11-26T11:30:00.000Z",
+        "to": "2026-11-26T13:25:00.000Z"
+      },
+      "files": [
+        {
+          "path": "INC-10022/mobile-checkout-api.log",
+          "format": "text",
+          "service": "mobile-checkout-api",
+          "hosts": [
+            "mco-api-01",
+            "mco-api-02",
+            "mco-api-03"
+          ],
+          "lines": 283,
+          "key_lines": [
+            70,
+            71,
+            72,
+            95
+          ]
+        }
+      ]
+    },
+    "INC-10024": {
+      "planted_root_cause": "A configuration push set till S114-T03's printer profile to 58mm paper, but the receipt header is 72mm wide.",
+      "signature": "header truncated",
+      "window": {
+        "from": "2026-11-27T08:15:00.000Z",
+        "to": "2026-11-27T12:10:00.000Z"
+      },
+      "files": [
+        {
+          "path": "INC-10024/s114-till-03-syslog.log",
+          "format": "syslog",
+          "service": "pos-till",
+          "hosts": [
+            "s114-till-03"
+          ],
+          "lines": 216,
+          "key_lines": [
+            29,
+            45
+          ]
+        }
+      ]
+    },
+    "INC-10025": {
+      "planted_root_cause": "Payment gateway 2.4.0 lowered the acquirer client's connection limit from 50 to 5, so authorisations wait for a connection and time out.",
+      "signature": "timed out",
+      "window": {
+        "from": "2026-11-28T09:17:00.000Z",
+        "to": "2026-11-28T11:12:00.000Z"
+      },
+      "files": [
+        {
+          "path": "INC-10025/payment-gateway.log",
+          "format": "text",
+          "service": "payment-gateway",
+          "hosts": [
+            "pgw-app-01",
+            "pgw-app-02"
+          ],
+          "lines": 273,
+          "key_lines": [
+            70,
+            71,
+            72,
+            81
+          ]
+        },
+        {
+          "path": "INC-10025/pos-terminals.jsonl",
+          "format": "jsonl",
+          "service": "pos-app",
+          "hosts": [
+            "pos-api-01",
+            "pos-api-02"
+          ],
+          "lines": 240,
+          "key_lines": [
+            83
+          ]
+        }
+      ]
+    }
+  }
+}

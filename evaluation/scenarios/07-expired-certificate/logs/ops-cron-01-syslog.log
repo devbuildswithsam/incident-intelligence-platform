@@ -1,0 +1,201 @@
+2026-11-06T23:15:24.633679+00:00 ops-cron-01 sshd[13555]: Accepted publickey for ops from 198.51.100.16 port 48414 ssh2: ED25519 SHA256:Amv3KL3qmzsRVHtYYDgW8uFslTRILDl5y3Y-_5qF1L0
+2026-11-06T23:15:36.659781+00:00 ops-cron-01 chronyd[10312]: Selected source 10.1.236.16
+2026-11-06T23:15:47.429379+00:00 ops-cron-01 CRON[10787]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_8fc37bf45ca5ae40c65ceac2)
+2026-11-06T23:16:04.753946+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-06T23:16:15.912215+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-06T23:16:55.712534+00:00 ops-cron-01 sudo[26336]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-11-06T23:17:51.323209+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-06T23:17:54.385079+00:00 ops-cron-01 sshd[13555]: Accepted publickey for ops from 198.51.100.129 port 61458 ssh2: ED25519 SHA256:yQDlv90tgi5nirVlKb1pwSB8cb7J4uZDcVJBhMfJtRo
+2026-11-06T23:17:56.532654+00:00 ops-cron-01 CRON[10787]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_7fa638063b2cfcd3f6705193)
+2026-11-06T23:18:04.871331+00:00 ops-cron-01 chronyd[10312]: Selected source 10.32.241.130
+2026-11-06T23:18:17.932167+00:00 ops-cron-01 CRON[10787]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_845bc5759fd808e46ed00f53)
+2026-11-06T23:19:34.586602+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-06T23:20:00.986000+00:00 ops-cron-01 cert-renewal[15241]: job cert-renew-internal is disabled; skipping renewal of gw.internal.abc-tech.example
+2026-11-06T23:20:03.328430+00:00 ops-cron-01 sshd[13555]: Accepted publickey for deploy from 198.51.100.184 port 49421 ssh2: ED25519 SHA256:N9W7fNJowmAxSoNDoZRVhN-Hy1qojnGkimY7wXmNGfk
+2026-11-06T23:20:18.691879+00:00 ops-cron-01 chronyd[10312]: Selected source 10.16.182.206
+2026-11-06T23:20:31.001473+00:00 ops-cron-01 sshd[13555]: Accepted publickey for deploy from 198.51.100.153 port 40451 ssh2: ED25519 SHA256:iUDkRcTfjOenKmGYHjyUX5lPePzl2zvROPz_K7fbYB8
+2026-11-06T23:20:46.103590+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-06T23:20:56.506383+00:00 ops-cron-01 alert-relay[10198]: Page sent to on-call rohan.rao@abc-tech.example via SMS +1-555-0108
+2026-11-06T23:21:10.652316+00:00 ops-cron-01 sudo[26336]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-11-06T23:22:06.536319+00:00 ops-cron-01 alert-relay[10198]: Page sent to on-call priya.fernandes@abc-tech.example via SMS +1-555-0158
+2026-11-06T23:22:42.199887+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-06T23:24:05.215384+00:00 ops-cron-01 chronyd[10312]: Selected source 10.9.183.134
+2026-11-06T23:24:07.914068+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-06T23:24:15.340285+00:00 ops-cron-01 chronyd[10312]: Selected source 10.33.237.79
+2026-11-06T23:24:26.903070+00:00 ops-cron-01 systemd[12022]: Started Session 5261 of User deploy.
+2026-11-06T23:25:53.216679+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-06T23:26:19.892387+00:00 ops-cron-01 sudo[26336]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-11-06T23:26:27.367843+00:00 ops-cron-01 chronyd[10312]: Selected source 10.15.232.141
+2026-11-06T23:27:25.641210+00:00 ops-cron-01 chronyd[10312]: Selected source 10.1.98.44
+2026-11-06T23:27:29.714858+00:00 ops-cron-01 chronyd[10312]: Selected source 10.0.139.154
+2026-11-06T23:27:34.098330+00:00 ops-cron-01 CRON[10787]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_3f009b38f9b9474fdd904fdd)
+2026-11-06T23:27:52.323958+00:00 ops-cron-01 sudo[26336]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-11-06T23:28:45.636408+00:00 ops-cron-01 chronyd[10312]: Selected source 10.12.114.249
+2026-11-06T23:29:52.835751+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-06T23:30:10.454889+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-06T23:31:46.809721+00:00 ops-cron-01 chronyd[10312]: Selected source 10.38.6.192
+2026-11-06T23:32:31.888068+00:00 ops-cron-01 kernel[13937]: [UFW BLOCK] IN=eth0 SRC=198.51.100.195 DST=10.29.147.238 PROTO=TCP DPT=22
+2026-11-06T23:32:51.427815+00:00 ops-cron-01 systemd[12022]: Started Session 9429 of User deploy.
+2026-11-06T23:33:21.683697+00:00 ops-cron-01 sshd[13555]: Accepted publickey for deploy from 198.51.100.232 port 38314 ssh2: ED25519 SHA256:IczsytDn29fvvaiAS4TTnoU2s7QK9YBtcovwRDSIUt8
+2026-11-06T23:33:24.294044+00:00 ops-cron-01 systemd[12022]: Started Session 8421 of User deploy.
+2026-11-06T23:33:38.787071+00:00 ops-cron-01 sudo[26336]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-11-06T23:34:01.587619+00:00 ops-cron-01 kernel[13937]: [UFW BLOCK] IN=eth0 SRC=203.0.113.111 DST=10.29.150.89 PROTO=TCP DPT=22
+2026-11-06T23:34:04.862035+00:00 ops-cron-01 chronyd[10312]: Selected source 10.32.217.86
+2026-11-06T23:34:53.055710+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-06T23:34:58.601962+00:00 ops-cron-01 CRON[10787]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_94b2040458692514259c80d7)
+2026-11-06T23:35:05.653106+00:00 ops-cron-01 alert-relay[10198]: Page sent to on-call ananya.mehta@abc-tech.example via SMS +1-555-0126
+2026-11-06T23:35:08.671840+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-06T23:35:48.914771+00:00 ops-cron-01 systemd[12022]: Started Session 2971 of User deploy.
+2026-11-06T23:36:00.664001+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-06T23:36:06.260760+00:00 ops-cron-01 systemd[12022]: Started Session 5636 of User deploy.
+2026-11-06T23:36:47.183204+00:00 ops-cron-01 systemd[12022]: Started Session 7133 of User deploy.
+2026-11-06T23:37:24.587066+00:00 ops-cron-01 sshd[13555]: Accepted publickey for deploy from 203.0.113.64 port 46938 ssh2: ED25519 SHA256:sURtjAPh9rXtJHrBxm6JRmMyWCy5RDKkD6dP7VJQhSw
+2026-11-06T23:37:26.505366+00:00 ops-cron-01 chronyd[10312]: Selected source 10.23.20.26
+2026-11-06T23:38:02.046362+00:00 ops-cron-01 sudo[26336]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-11-06T23:38:24.664725+00:00 ops-cron-01 sshd[13555]: Accepted publickey for deploy from 198.51.100.70 port 49805 ssh2: ED25519 SHA256:zx8UAqmLDMy9ez98DBA_kBdN7yll6RqoPYzm9sNbx58
+2026-11-06T23:38:47.765861+00:00 ops-cron-01 CRON[10787]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_92be284b83d245930e9ed0e0)
+2026-11-06T23:38:49.781828+00:00 ops-cron-01 sshd[13555]: Accepted publickey for deploy from 198.51.100.96 port 49131 ssh2: ED25519 SHA256:sMlw7CQEBTYhX_hb8pr318WqID9K124hSW7qdqGE-fU
+2026-11-06T23:38:56.202179+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-06T23:39:34.131871+00:00 ops-cron-01 kernel[13937]: [UFW BLOCK] IN=eth0 SRC=203.0.113.186 DST=10.3.20.56 PROTO=TCP DPT=22
+2026-11-06T23:39:46.470109+00:00 ops-cron-01 chronyd[10312]: Selected source 10.22.79.58
+2026-11-06T23:40:36.502522+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-06T23:40:49.881224+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-06T23:41:29.900633+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-06T23:41:41.891062+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-06T23:41:57.069260+00:00 ops-cron-01 sshd[13555]: Accepted publickey for deploy from 198.51.100.46 port 39722 ssh2: ED25519 SHA256:6ug0fBkmXD8dwaO1OCzEGWd2WQEfqZJkEZuU6XXnIlA
+2026-11-06T23:42:03.426310+00:00 ops-cron-01 alert-relay[10198]: Page sent to on-call arjun.novak@abc-tech.example via SMS +1-555-0106
+2026-11-06T23:42:05.370376+00:00 ops-cron-01 sshd[13555]: Accepted publickey for deploy from 198.51.100.200 port 57199 ssh2: ED25519 SHA256:upQNtOoOlYYPPScD8j_PQWAE71Omb3zxlHziRZMCK9Y
+2026-11-06T23:42:05.497330+00:00 ops-cron-01 sshd[13555]: Accepted publickey for ops from 203.0.113.197 port 36960 ssh2: ED25519 SHA256:GLkvd7AGojSXNSyiebUmpX6XRdfrPgpT2YkHOfQ2uGM
+2026-11-06T23:42:23.447392+00:00 ops-cron-01 sudo[26336]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-11-06T23:42:40.777317+00:00 ops-cron-01 sshd[13555]: Accepted publickey for ops from 203.0.113.78 port 31239 ssh2: ED25519 SHA256:oOY7DJIZZZFca2JkFaeOyHe3NnR21IL_lm2wXYHoKic
+2026-11-06T23:43:15.333281+00:00 ops-cron-01 sudo[26336]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-11-06T23:43:23.312853+00:00 ops-cron-01 alert-relay[10198]: Page sent to on-call daniel.verma@abc-tech.example via SMS +1-555-0127
+2026-11-06T23:44:46.234664+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-06T23:44:52.329349+00:00 ops-cron-01 alert-relay[10198]: Page sent to on-call priya.iyer@abc-tech.example via SMS +1-555-0163
+2026-11-06T23:45:30.506758+00:00 ops-cron-01 sshd[13555]: Accepted publickey for ops from 198.51.100.68 port 63169 ssh2: ED25519 SHA256:eAyRUM5ONTt-cSjmJZ71S5EteZis-UOY18kaR_2Y2Ik
+2026-11-06T23:46:13.154430+00:00 ops-cron-01 sshd[13555]: Accepted publickey for deploy from 198.51.100.231 port 42622 ssh2: ED25519 SHA256:fBPUCSQKrQIsG3aqDPDvZepr-E-zzcsnUOe_BBojhIQ
+2026-11-06T23:46:29.443057+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-06T23:47:24.504557+00:00 ops-cron-01 systemd[12022]: Started Session 4245 of User deploy.
+2026-11-06T23:47:57.762784+00:00 ops-cron-01 CRON[10787]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_2f062a9f15d406c76788c6c1)
+2026-11-06T23:48:01.087845+00:00 ops-cron-01 CRON[10787]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_a60b74c9f543e5f79c5a3163)
+2026-11-06T23:48:14.646502+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-06T23:48:26.363492+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-06T23:48:40.412257+00:00 ops-cron-01 chronyd[10312]: Selected source 10.15.245.3
+2026-11-06T23:49:19.965887+00:00 ops-cron-01 sshd[13555]: Accepted publickey for deploy from 203.0.113.139 port 32751 ssh2: ED25519 SHA256:IafnNYDCVYsUYMo82CmHrX4i17Xk06oqL9XWjurFEek
+2026-11-06T23:50:01.548265+00:00 ops-cron-01 sshd[13555]: Accepted publickey for deploy from 198.51.100.162 port 32368 ssh2: ED25519 SHA256:uc4v7nipxs9r8dArrtd1FX8MgOJGobpMJUR2xuH9SyQ
+2026-11-06T23:50:15.438681+00:00 ops-cron-01 chronyd[10312]: Selected source 10.33.228.42
+2026-11-06T23:50:31.966792+00:00 ops-cron-01 chronyd[10312]: Selected source 10.27.69.220
+2026-11-06T23:50:51.990390+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-06T23:51:40.887446+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-06T23:51:49.811264+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-06T23:52:00.983936+00:00 ops-cron-01 sshd[13555]: Accepted publickey for ops from 198.51.100.216 port 30036 ssh2: ED25519 SHA256:hHv7WJVEAnp39Rg4b7mhl2mwULkreoftqUXcMnKiPNE
+2026-11-06T23:53:02.068788+00:00 ops-cron-01 sshd[13555]: Accepted publickey for ops from 198.51.100.175 port 53931 ssh2: ED25519 SHA256:S-sAkiS_oXKXozTVGhp4ZkXOMVi04fRWgn_uoKtF7Mw
+2026-11-06T23:53:10.865207+00:00 ops-cron-01 kernel[13937]: [UFW BLOCK] IN=eth0 SRC=198.51.100.166 DST=10.29.249.72 PROTO=TCP DPT=22
+2026-11-06T23:53:37.224544+00:00 ops-cron-01 sshd[13555]: Accepted publickey for ops from 198.51.100.80 port 38435 ssh2: ED25519 SHA256:L_DZyu7IImqDAipdtAlxUvQmHnlQIMoOTAD1V2sY-6Q
+2026-11-06T23:53:46.772732+00:00 ops-cron-01 CRON[10787]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_0710d1a92035be529e32a42e)
+2026-11-06T23:54:07.607106+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-06T23:54:59.042274+00:00 ops-cron-01 sshd[13555]: Accepted publickey for ops from 203.0.113.213 port 56005 ssh2: ED25519 SHA256:TRwNsIqc7h-LkrzXli_B3qHYxg8KAzb2TIlJIaZwjK0
+2026-11-06T23:55:40.028287+00:00 ops-cron-01 systemd[12022]: Started Session 4338 of User deploy.
+2026-11-06T23:56:21.657551+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-06T23:56:42.831390+00:00 ops-cron-01 alert-relay[10198]: Page sent to on-call arjun.khan@abc-tech.example via SMS +1-555-0139
+2026-11-06T23:56:55.186194+00:00 ops-cron-01 chronyd[10312]: Selected source 10.36.235.89
+2026-11-06T23:57:29.600515+00:00 ops-cron-01 sudo[26336]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-11-06T23:58:04.299002+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-06T23:58:29.699871+00:00 ops-cron-01 chronyd[10312]: Selected source 10.39.50.92
+2026-11-06T23:59:34.131813+00:00 ops-cron-01 CRON[10787]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_63f962a7bfcdbc94714117bc)
+2026-11-07T00:00:10.045401+00:00 ops-cron-01 sshd[13555]: Accepted publickey for deploy from 203.0.113.215 port 59121 ssh2: ED25519 SHA256:5-G_DFtzwXJ_NUXQh6hpx7trMAKcciPx0VayN8J54Hw
+2026-11-07T00:00:27.997140+00:00 ops-cron-01 kernel[13937]: [UFW BLOCK] IN=eth0 SRC=198.51.100.50 DST=10.29.120.167 PROTO=TCP DPT=22
+2026-11-07T00:00:31.463163+00:00 ops-cron-01 systemd[12022]: Started Session 2112 of User deploy.
+2026-11-07T00:00:47.949716+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-07T00:00:59.046356+00:00 ops-cron-01 sudo[26336]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-11-07T00:01:02.638944+00:00 ops-cron-01 systemd[12022]: Started Session 6632 of User deploy.
+2026-11-07T00:01:19.661459+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-07T00:01:38.636904+00:00 ops-cron-01 systemd[12022]: Started Session 4038 of User deploy.
+2026-11-07T00:02:19.376195+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-07T00:02:21.066740+00:00 ops-cron-01 chronyd[10312]: Selected source 10.23.32.250
+2026-11-07T00:02:24.515260+00:00 ops-cron-01 systemd[12022]: Started Session 3786 of User deploy.
+2026-11-07T00:02:26.153323+00:00 ops-cron-01 CRON[10787]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_81631d1e73c7edb2ffade247)
+2026-11-07T00:02:53.381448+00:00 ops-cron-01 sudo[26336]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-11-07T00:03:00.332774+00:00 ops-cron-01 sshd[13555]: Accepted publickey for ops from 203.0.113.23 port 50125 ssh2: ED25519 SHA256:ARzVUw1VN-BrWm4w6M4MLY3tq60Dz3IjgVN5WpB4K74
+2026-11-07T00:03:11.476163+00:00 ops-cron-01 sshd[13555]: Accepted publickey for deploy from 198.51.100.52 port 54802 ssh2: ED25519 SHA256:KZFSiw906jpDv6ODUMfjrYUriwZGu1J03X7UTaFYs8k
+2026-11-07T00:07:03.151727+00:00 ops-cron-01 CRON[10787]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_111ab534ad378ee53ec27a9e)
+2026-11-07T00:07:36.993555+00:00 ops-cron-01 sshd[13555]: Accepted publickey for deploy from 198.51.100.250 port 36074 ssh2: ED25519 SHA256:Bk0US3CB2PHyFTjf3aT1s-CtDwSJfD8VZ-Y03iJMJfI
+2026-11-07T00:07:43.560255+00:00 ops-cron-01 systemd[12022]: Started Session 4617 of User deploy.
+2026-11-07T00:09:47.523546+00:00 ops-cron-01 CRON[10787]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_66d98dfc0816b19c33f70288)
+2026-11-07T00:10:14.039276+00:00 ops-cron-01 systemd[12022]: Started Session 7527 of User deploy.
+2026-11-07T00:10:27.575943+00:00 ops-cron-01 sshd[13555]: Accepted publickey for deploy from 198.51.100.133 port 40583 ssh2: ED25519 SHA256:EOXFMInJsf_BWKudKOzYD8uAyrYDX-GrSLmRgi8Ysew
+2026-11-07T00:10:58.964157+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-07T00:11:22.444122+00:00 ops-cron-01 chronyd[10312]: Selected source 10.2.9.135
+2026-11-07T00:11:54.835506+00:00 ops-cron-01 kernel[13937]: [UFW BLOCK] IN=eth0 SRC=203.0.113.242 DST=10.11.14.220 PROTO=TCP DPT=22
+2026-11-07T00:13:34.469763+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-07T00:15:24.431211+00:00 ops-cron-01 alert-relay[10198]: Page sent to on-call meera.rao@abc-tech.example via SMS +1-555-0147
+2026-11-07T00:15:40.819619+00:00 ops-cron-01 systemd[12022]: Started Session 2225 of User deploy.
+2026-11-07T00:15:45.263905+00:00 ops-cron-01 alert-relay[10198]: Page sent to on-call aisha.rao@abc-tech.example via SMS +1-555-0132
+2026-11-07T00:17:04.454545+00:00 ops-cron-01 sshd[13555]: Accepted publickey for deploy from 198.51.100.18 port 42268 ssh2: ED25519 SHA256:uwhuc_kP2oAvB2aPr2tyPkXH_W7xHlu8v4tWJrVSusk
+2026-11-07T00:17:10.194391+00:00 ops-cron-01 sshd[13555]: Accepted publickey for deploy from 198.51.100.253 port 62533 ssh2: ED25519 SHA256:oQjw6y0Ql11mSmmxSPioS22sZuWgNnFUeCUUMyZBamU
+2026-11-07T00:17:19.760769+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-07T00:18:03.991614+00:00 ops-cron-01 alert-relay[10198]: Page sent to on-call kavya.sharma@abc-tech.example via SMS +1-555-0171
+2026-11-07T00:18:05.632565+00:00 ops-cron-01 CRON[10787]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_a40825021f543a7184991ee9)
+2026-11-07T00:18:29.662544+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-07T00:18:32.566324+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-07T00:19:15.754056+00:00 ops-cron-01 chronyd[10312]: Selected source 10.19.231.88
+2026-11-07T00:19:18.444400+00:00 ops-cron-01 chronyd[10312]: Selected source 10.39.41.133
+2026-11-07T00:20:28.143830+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-07T00:21:11.701066+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-07T00:21:13.635754+00:00 ops-cron-01 sudo[26336]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-11-07T00:22:28.276461+00:00 ops-cron-01 systemd[12022]: Started Session 1950 of User deploy.
+2026-11-07T00:22:52.044916+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-07T00:22:52.986015+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-07T00:22:57.827011+00:00 ops-cron-01 systemd[12022]: Started Session 3710 of User deploy.
+2026-11-07T00:23:48.895216+00:00 ops-cron-01 CRON[10787]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_d15df6ba7f400093ac6f2c09)
+2026-11-07T00:23:52.096610+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-07T00:24:31.639949+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-07T00:24:58.238488+00:00 ops-cron-01 alert-relay[10198]: Page sent to on-call kavya.patel@abc-tech.example via SMS +1-555-0191
+2026-11-07T00:25:50.506501+00:00 ops-cron-01 systemd[12022]: Started Session 2757 of User deploy.
+2026-11-07T00:26:49.992978+00:00 ops-cron-01 chronyd[10312]: Selected source 10.38.155.138
+2026-11-07T00:26:57.338081+00:00 ops-cron-01 systemd[12022]: Started Session 1185 of User deploy.
+2026-11-07T00:27:25.553814+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-07T00:29:18.549932+00:00 ops-cron-01 alert-relay[10198]: Page sent to on-call fatima.rao@abc-tech.example via SMS +1-555-0156
+2026-11-07T00:29:56.330903+00:00 ops-cron-01 sshd[13555]: Accepted publickey for deploy from 198.51.100.112 port 33632 ssh2: ED25519 SHA256:Qa3YoErpfbx_7SDa7vOME5Ev2KOEbirjn610pLG9gOI
+2026-11-07T00:30:20.236410+00:00 ops-cron-01 sshd[13555]: Accepted publickey for deploy from 198.51.100.209 port 42495 ssh2: ED25519 SHA256:NPJHc0eDRms9ukRxoO2zFXbCnYaWS2AxTr27i-nN9PI
+2026-11-07T00:31:15.535559+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-07T00:31:27.920493+00:00 ops-cron-01 sshd[13555]: Accepted publickey for deploy from 198.51.100.100 port 56890 ssh2: ED25519 SHA256:B88RaejcMDUvV13NrSqjbJPjjuqHqSw1ePrnMqLi_OY
+2026-11-07T00:31:52.594985+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-07T00:31:53.657088+00:00 ops-cron-01 systemd[12022]: Started Session 9070 of User deploy.
+2026-11-07T00:32:13.251966+00:00 ops-cron-01 CRON[10787]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_03445431621007e553a33373)
+2026-11-07T00:32:27.316634+00:00 ops-cron-01 systemd[12022]: Started Session 2955 of User deploy.
+2026-11-07T00:32:30.164883+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-07T00:33:56.052179+00:00 ops-cron-01 systemd[12022]: Started Session 6158 of User deploy.
+2026-11-07T00:34:00.113377+00:00 ops-cron-01 systemd[12022]: Started Session 4082 of User deploy.
+2026-11-07T00:34:13.419168+00:00 ops-cron-01 sudo[26336]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-11-07T00:34:35.505191+00:00 ops-cron-01 alert-relay[10198]: Page sent to on-call li.iyer@abc-tech.example via SMS +1-555-0169
+2026-11-07T00:35:01.789023+00:00 ops-cron-01 sshd[13555]: Accepted publickey for ops from 198.51.100.56 port 49559 ssh2: ED25519 SHA256:PPNZPJhq8uGtvZFdbTKP3GP_xFIQ4lG3bEIE7DuPfvg
+2026-11-07T00:35:02.488265+00:00 ops-cron-01 sudo[26336]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-11-07T00:35:12.235833+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-07T00:35:30.218278+00:00 ops-cron-01 alert-relay[10198]: Page sent to on-call arjun.khan@abc-tech.example via SMS +1-555-0118
+2026-11-07T00:36:39.409232+00:00 ops-cron-01 systemd[12022]: Started Session 2594 of User deploy.
+2026-11-07T00:36:51.336251+00:00 ops-cron-01 sshd[13555]: Accepted publickey for ops from 203.0.113.74 port 43322 ssh2: ED25519 SHA256:sKe5FhEXzkqtJiBbcY01MJ4V2n3BQ-Kmj77MbQQqgvw
+2026-11-07T00:37:04.523615+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-07T00:37:11.521128+00:00 ops-cron-01 CRON[10787]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_b7210982a62886a9e2167389)
+2026-11-07T00:37:53.171363+00:00 ops-cron-01 kernel[13937]: [UFW BLOCK] IN=eth0 SRC=203.0.113.163 DST=10.15.230.57 PROTO=TCP DPT=22
+2026-11-07T00:38:25.650513+00:00 ops-cron-01 chronyd[10312]: Selected source 10.38.155.197
+2026-11-07T00:38:50.587559+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-07T00:39:17.740091+00:00 ops-cron-01 sudo[26336]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-11-07T00:40:44.064826+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-07T00:41:08.475688+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-07T00:41:52.233168+00:00 ops-cron-01 systemd[12022]: Started Session 8825 of User deploy.
+2026-11-07T00:42:23.193131+00:00 ops-cron-01 sshd[13555]: Accepted publickey for deploy from 203.0.113.11 port 39468 ssh2: ED25519 SHA256:ilcWpbIHjEU0ggnSt4pbge9PscZeHxHZLSMXREds4mM
+2026-11-07T00:42:24.491485+00:00 ops-cron-01 alert-relay[10198]: Page sent to on-call neha.rao@abc-tech.example via SMS +1-555-0126
+2026-11-07T00:43:18.551069+00:00 ops-cron-01 systemd[12022]: Started Session 4162 of User deploy.
+2026-11-07T00:43:26.282632+00:00 ops-cron-01 CRON[10787]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_d293f1e3db3d6931a5398b9d)
+2026-11-07T00:44:13.298411+00:00 ops-cron-01 chronyd[10312]: Selected source 10.28.140.152
+2026-11-07T00:45:19.614421+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-07T00:45:55.829403+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-07T00:46:51.965805+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-07T00:47:00.000991+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-07T00:47:21.242045+00:00 ops-cron-01 chronyd[10312]: Selected source 10.34.88.68
+2026-11-07T00:47:43.318517+00:00 ops-cron-01 sshd[13555]: Accepted publickey for ops from 203.0.113.129 port 37797 ssh2: ED25519 SHA256:sBowJtX_xSPz4RmPvaBT-L_TiQ2zwjl2ZzlgDMSOND8
+2026-11-07T00:48:34.828710+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-07T00:49:18.713174+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-07T00:49:20.614915+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-11-07T00:49:54.046478+00:00 ops-cron-01 CRON[10787]: (root) CMD (/usr/lib/sysstat/sa1 1 1)

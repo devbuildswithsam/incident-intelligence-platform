@@ -1,0 +1,35 @@
+# Ground truth for this evaluation scenario (OPS-34). Written by hand; fictional.
+# Format: docs/evaluation.md
+failure_type: out_of_memory
+root_cause: The loyalty points consumer crashed with OutOfMemoryError and was not restarted, so purchase
+  messages piled up in the queue.
+acceptable_wordings:
+- The purchase consumer ran out of heap memory and stayed down
+- Java heap exhaustion killed the loyalty consumer
+match_terms:
+- - outofmemory
+  - out of memory
+  - heap
+  - oom
+- - consumer
+key_evidence:
+- file: loyalty-consumer.log
+  contains: Heap usage 98%
+  why: memory almost full just before the crash
+- file: loyalty-consumer.log
+  contains: Uncaught OutOfMemoryError
+  why: the crash
+- file: loyalty-consumer.log
+  contains: 'restart policy: never'
+  why: the consumer was not restarted
+- file: loyalty-api.jsonl
+  contains: 0 active consumers
+  why: messages pile up, nobody consumes them
+
+# Retrieval ground truth (OPS-45): what the knowledge search and the similar-incident
+# search should find, judged by reading the sample documents and incidents.
+# INC-10006 and its RCA report describe this very failure (the leakage guard leaves both out).
+expected_documents:
+- file: rca-INC-10006-loyalty-consumer-oom.pdf
+expected_incidents:
+- INC-10006

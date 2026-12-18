@@ -1,0 +1,367 @@
+# Architecture
+
+How OpsPilot AI is put together at the end of Milestone 1 (phases P0 to P4):
+the running pieces, the code layers, and how data flows from an uploaded log
+file to a cited root cause analysis (RCA) report. The *why* behind each choice
+is in the [decision notes](decisions/); the endpoints and rules are in
+[features and API](features-and-api.md); the product plan is in the
+[specification](spec/opspilot-spec-v2.md).
+
+The diagrams are [Mermaid](https://mermaid.js.org/) and render on GitHub.
+
+## 1. Components
+
+Five OpsPilot containers, plus one mock external server for development, started by
+`docker compose up --build`:
+
+```mermaid
+flowchart LR
+    user([Engineer's browser])
+
+    subgraph compose["Docker Compose (all ports bound to 127.0.0.1)"]
+        fe["frontend<br/>nginx + React build<br/>:8080"]
+        api["backend<br/>FastAPI (uvicorn)<br/>:8000"]
+        worker["worker<br/>python -m app.jobs.worker"]
+        mcp["mcp<br/>OpsPilot MCP server (read-only)<br/>:8001"]
+        db[("db<br/>PostgreSQL 16 + pgvector<br/>:5432")]
+        uploads[["uploads volume<br/>log files, documents"]]
+        monitoring["mcp-monitoring<br/>mock external monitoring (MCP)<br/>:8002"]
+    end
+
+    llm["LLM provider<br/>mock (default) · Gemini / Groq · Ollama"]
+    emb["Embedding provider<br/>mock (default) · Ollama · hosted"]
+
+    aiclient([AI client<br/>Claude Code / Desktop])
+    user -->|"pages, /api/*"| fe
+    aiclient -->|"MCP tools/call"| mcp
+    mcp --> db
+    api -.->|"MCP tools/call<br/>(allowed read tools)"| monitoring
+    fe -->|"/api/* proxied"| api
+    api --> db
+    worker --> db
+    api --> uploads
+    worker --> uploads
+    api -.->|"knowledge answers,<br/>question embedding"| llm
+    api -.-> emb
+    worker -.->|"RCA analysis"| llm
+    worker -.->|"chunks, incident profiles"| emb
+```
+
+| Component | What it does | Code |
+|---|---|---|
+| **frontend** | The React single-page app (incidents, logs, timeline, investigations, knowledge, status). In Docker, nginx serves the built files and forwards `/api` to the backend, so the browser talks to one origin ([ADR 0003](decisions/0003-nginx-serves-frontend-in-docker.md)) | `frontend/src/` |
+| **backend** | The FastAPI app: HTTP endpoints, validation, business rules. Its container applies the database migrations (Alembic) before it starts | `backend/app/main.py` |
+| **worker** | Runs slow work as **jobs**: log parsing, AI investigations, document ingestion, incident embedding and re-embedding. Same image and settings as the backend, different command ([ADR 0009](decisions/0009-postgres-backed-background-jobs.md)). Its Docker healthcheck checks a heartbeat file the worker touches each loop (`python -m app.jobs.healthcheck`) | `backend/app/jobs/` |
+| **mcp** | OpsPilot's own **MCP server** (OPS-68, [ADR 0015](decisions/0015-mcp-client-and-server.md)): read-only tools for AI clients (`search_incidents`, `get_incident`, `search_knowledge`, `evidence`) over streamable HTTP at `/mcp`. Same image as the backend; it calls `McpReadService`, which only reads, redacts every result and never calls a model. Every call is audited (`mcp.tool_called`). Over HTTP it needs a personal API token when sign-in is on (OPS-88). Over stdio: `python -m app.mcp.server` | `backend/app/mcp/`, `backend/app/services/mcp_read_service.py` |
+| **mcp-monitoring** | Not part of OpsPilot: a **mock external monitoring system** (OPS-69) with fictional deployments, metrics and alerts, as an MCP server at `/mcp`. Four read tools (`list_services`, `recent_deployments`, `service_metrics`, `open_alerts`) and one write tool (`acknowledge_alert`). It never imports `app`, has no database and keeps state in memory only. OpsPilot's MCP client (OPS-70) talks to it like any third-party server. Same image as the backend, to avoid another build | `backend/mock_servers/monitoring/` |
+| **MCP client** | Not a container: how OpsPilot calls external MCP tools (OPS-70; investigations use it from OPS-71, step `external_tools`, results cited as `EV-TOOL-<id>`). `McpToolService` checks the permission rules (only tools in `MCP_SERVERS`; read tools freely, write tools only for an approved action, type `mcp_tool`, run by `McpWriteExecutor` (OPS-72); a server's `readOnlyHint: false` makes a tool a write tool), calls through `app/integrations/mcp/client.py` (one connection per call, `anyio.run` with a timeout), redacts and shortens the answer, and records every call in `mcp_tool_calls` (`EV-TOOL-<id>`) with an audit event | `backend/app/integrations/mcp/`, `backend/app/services/mcp_tool_service.py` |
+| **Integrations** | Not a container: REST adapters for Jira, Grafana and the CRM (P7, ADR 0016). Each system is `off`, `mock` or `real` (`JIRA_ADAPTER`, …). `IntegrationService` picks the adapter from `registry.py`, records every read in `mcp_tool_calls` (`transport` = `rest`, `EV-TOOL-<id>`), redacts and shortens the answer, and audits it (`integration.called`). HTTP goes through one small `urllib` helper with a swappable transport (fake in tests) | `backend/app/integrations/adapters/`, `backend/app/integrations/http.py`, `backend/app/services/integration_service.py` |
+| **CRM context** | Not a container: customer and order context (OPS-81). `IntegrationService.crm_references` finds `ORD-…` / `CUST-…` references in the incident and its log messages (`LogEntryRepository.messages_matching`). The CRM adapter looks them up and answers only `CRM_FIELDS`, never personal fields. The answers are then redacted, recorded and cited like other integration reads | `backend/app/integrations/adapters/crm/` |
+| **Alert triggers** | Not a container: Grafana alerts open incidents (OPS-80). The webhook (`POST /api/integrations/grafana/webhook`, Bearer secret) and the optional worker polling (`GRAFANA_POLL_SECONDS`) both parse alerts into `AlertNotice`s. `AlertTriggerService` creates or updates the open incident for each alert's fingerprint (a partial unique index prevents duplicates) and audits it. It never changes an incident's status | `backend/app/integrations/adapters/grafana/alerts.py`, `backend/app/services/alert_trigger_service.py`, `backend/app/api/integrations.py` |
+| **db** | PostgreSQL 16 with the pgvector extension: all data, the job queue, the audit log and the vectors | `backend/app/models/`, `backend/alembic/` |
+| **LLM provider** | Writes RCA reports and knowledge answers. `mock` by default (offline, no key); any OpenAI-compatible API (Gemini, Groq, a local Ollama) through one adapter ([ADR 0008](decisions/0008-investigation-pipeline-and-rca-schema.md)) | `backend/app/ai/providers/` |
+| **Embedding provider** | Turns redacted text into vectors. `mock` by default (a hashing embedder, keyword-level); Ollama or a hosted OpenAI-compatible API for real semantic search ([ADR 0011](decisions/0011-rag-chunking-embeddings-and-pgvector.md)) | `backend/app/ai/embeddings/` |
+
+There is no Redis, no message broker and no separate vector database: the job
+queue is a Postgres table (`SELECT … FOR UPDATE SKIP LOCKED`) and the vectors
+live next to the data in pgvector. That keeps the app to one database and
+five containers (plus the optional mock monitoring server), all self-hostable.
+
+## 2. Backend layers
+
+```mermaid
+flowchart TB
+    api["app/api/<br/>routes only: HTTP in/out, status codes"]
+    services["app/services/<br/>business logic, rules, audit"]
+    repos["app/repositories/<br/>database queries"]
+    models["app/models/<br/>SQLAlchemy tables"]
+    jobs["app/jobs/<br/>worker, job runner, job types"]
+    scripts["app/scripts/<br/>seed, load_documents, embed_incidents, reembed, …"]
+
+    subgraph pure["Plain Python (no FastAPI, no app.api)"]
+        ai["app/ai/<br/>LLM + embedding providers, prompts,<br/>RCA schema, citation check, evaluation"]
+        pre["app/preprocessing/<br/>parsers, redaction, templates, grouping,<br/>change detection, document extraction, chunking"]
+    end
+    evidence["app/evidence/<br/>evidence IDs, timeline, evidence summary,<br/>incident profile, knowledge block"]
+    integrations["app/integrations/<br/>action executors (mock in M1)"]
+
+    api --> services
+    jobs --> services
+    scripts --> services
+    services --> repos --> models
+    services --> ai
+    services --> pre
+    services --> evidence
+    services --> integrations
+    evidence --> pre
+```
+
+- **`api/` → `services/` → `repositories/`.** Routes only translate HTTP;
+  services hold the rules (and record audit events); repositories hold the
+  queries. The worker, the scripts and the evaluation runner call the same
+  services, so the rules are the same everywhere.
+- **`app/ai/` and `app/preprocessing/` never import FastAPI or `app/api`.**
+  `backend/tests/test_architecture.py` checks it on every test run. They can
+  be used and tested without a web server.
+- **Every request** passes the sign-in check (`app/api/security.py`, ADR
+  0017) and the observability middleware (`app/api/middleware.py`, ADR 0018):
+  a request ID, one access-log line and request metrics.
+- **Settings** come from `app/core/config.py` (pydantic-settings, read from
+  the environment or `.env`). No keys, URLs or provider names are hard-coded.
+
+## 3. From log file to cited report
+
+```mermaid
+flowchart TB
+    upload["Upload a log file<br/>POST /api/incidents/{id}/logs"] --> stored["Stored under a generated name<br/>in UPLOAD_DIR · log_files row"]
+    stored --> parse["Job parse_log_file<br/>detect format: jsonl / syslog / text / raw<br/>→ log_entries (line numbers kept)"]
+    parse --> group["Error groups<br/>message → template, spikes vs. before the incident<br/>→ error_groups"]
+    parse --> changes["Change lines<br/>deployments, versions, config, scaling …"]
+    markers["Timeline markers<br/>added by engineers"] --> timeline
+    group --> timeline["Timeline"]
+    changes --> timeline
+    timeline --> summary["Evidence summary<br/>redacted, size-limited, every fact has an ID<br/>EV-LOG / EV-GRP / EV-MRK"]
+    group --> summary
+
+    summary --> pack
+    kb["Knowledge search<br/>EV-DOC passages"] --> pack
+    sim["Similar past incidents<br/>EV-INC with confirmed cause + resolution"] --> pack
+    pack["Evidence pack + SHA-256 hash"] --> llm["LLM call (prompt rca_v2)<br/>evidence and references in fenced data blocks"]
+    llm --> validate["Validate<br/>RCA schema (one repair attempt)<br/>citation check against the pack"]
+    validate --> report["rca_reports row<br/>+ root_causes (status suspected)"]
+```
+
+The **investigation** job has twelve steps, each recorded in `job_steps`
+with its status and a message the Investigations tab shows live. Since P5 it
+**adapts to its evidence** (OPS-62, ADR 0014): a step can be **skipped**
+before it runs, with the reason as its message.
+
+| Step | What happens |
+|---|---|
+| `collect` | The incident, its parsed log files and its timeline markers |
+| `check_evidence` | Rules, no LLM (`app/preprocessing/evidence_check.py`): counts parsed / still-parsing / unreadable files, error groups, markers and ready documents, rates the evidence **none**, **thin** or **enough**, and lists **gaps** (for example a service the error lines blame, such as `upstream order-api`, that has no logs). Saved as `investigations.evidence_check` and shown in the report apart from the AI's own missing evidence |
+| `ask_engineer` | Only when the evidence is **thin** (some gaps; OPS-64): the step raises `Pause`, the job stops as **waiting** with the question in `jobs.question` ("No logs from order-api …: upload them, or continue without?"). The engineer answers (`POST /api/investigations/{id}/answer`); "I've uploaded more" runs the evidence check again, "Continue without it" goes on. No answer by the deadline (`INVESTIGATION_QUESTION_TIMEOUT_MINUTES`) means the default, "continue without" |
+| `search_knowledge` | Knowledge base passages for a search text built from the incident and its top error templates (score floor, top-k) |
+| `similar_incidents` | Past incidents with a similar profile, with their confirmed root cause and validated resolution |
+| `external_tools` | OPS-71: the read tools in each MCP server's `investigation_calls`, with the incident's values filled in (`{affected_system}`, `{started_at}`, `{incident_ref}`). OpsPilot's code picks the calls, never the model. Answers are redacted, fenced as untrusted `<tool_result>` blocks and citable as `EV-TOOL-<id>`. From P7 it also runs the reads of the active integrations (OPS-76: a related-issue search in Jira; OPS-79: Grafana metrics, annotations and alerts). Skipped with no servers and every integration off; a server that doesn't answer is never fatal |
+| `preprocess` | The evidence pack: the redacted evidence summary plus the retrieved items (at most `INVESTIGATION_RETRIEVAL_SHARE` of the size budget), and its hash |
+| `analyse` | One LLM call with the versioned prompt; recorded in `llm_calls` (tokens, latency, cost estimate, attempts; not the prompt text) |
+| `validate` | The answer must match `app/ai/rca_schema.py` (one repair attempt otherwise). Every cited ID must be in the pack the model was shown; claims without a valid citation are marked **unsupported**, not hidden |
+| `refine_retrieve` | Only for a **weak** first report (OPS-63): an unsupported claim, or a citation score below `INVESTIGATION_SECOND_PASS_MIN_CITATION_SCORE`. Fetches more targeted log lines (`app/services/second_pass_service.py`): the real lines behind IDs the model cited but wasn't shown, and lines with the unsupported claims' distinctive words. Redacted with the same redactor as the summary, capped at 12 lines / 3,000 characters |
+| `refine_analyse` | One more model call (prompt `second_pass_v1` around the investigation's own prompt): the first answer, what the citation check found wrong, and the extra lines. No repair call. The better-supported report is kept (`app/ai/second_pass.py`); both attempts go to `investigations.attempts`. A failed or invalid second answer keeps the first report. Never a third attempt |
+| `report` | Save the report and turn each suspected cause into a `root_causes` row with status `suspected` |
+
+Skip rules (`should_run` on the step definition; the runner records
+`skipped` and the reason):
+
+- **Nothing to analyse** (no parsed logs and no markers): the retrieval
+  steps, `preprocess`, `analyse` and `validate` are skipped. No model is
+  called; `report` saves a short report written by the evidence check
+  (model `evidence-check`, no root causes, nothing to draft actions from).
+- `search_knowledge` and `similar_incidents`: skipped for prompts without
+  knowledge (`rca_v1`) or `INVESTIGATION_RETRIEVAL_SHARE=0`;
+  `search_knowledge` also when the knowledge base has no ready documents.
+- `ask_engineer`: skipped unless the evidence is thin, or with
+  `INVESTIGATION_ASK_ENGINEER=false` (the evaluation runner always turns it off:
+  nobody is there to answer).
+- `refine_retrieve` and `refine_analyse`: skipped when the first report is
+  well supported, or with `INVESTIGATION_SECOND_PASS=false`. So the cost is
+  capped: at most one extra model call per investigation.
+
+A failed step can be retried (`POST /api/jobs/{id}/retry`); the job continues
+at the step that failed, and skipped steps stay skipped.
+
+**Pausing for a person (OPS-64).** Any step can `raise Pause(question,
+options, default, timeout_minutes)` (`app/jobs/registry.py`). The runner marks
+the step and the job **waiting**, stores the question and records
+`job.waiting` in the audit log. A waiting job is not queued, so no worker picks
+it up, and it lives in Postgres, so restarting the worker or the API changes
+nothing (`fail_stale_jobs` only touches *running* jobs). `JobService.answer`
+writes the answer into the job's state, queues it again (`job.answered`), and
+the step runs once more with `context.answer` set. `JobService.expire_questions`
+gives the default answer at the deadline (`job.timed_out`); the worker loop
+calls it, and so does reading an investigation (for setups without a worker).
+
+    running ──► waiting ──(answer or timeout)──► queued ──► running ... The retrieval steps
+are never fatal: with an unreachable embedder they say "Skipped" while
+running and the report is written from the logs alone.
+
+**Evidence IDs** are how every claim points back to its source:
+
+| ID | Points to |
+|---|---|
+| `EV-LOG-12:47` | Log file 12, the entry covering line 47 |
+| `EV-GRP-7-3f2a9c01b4de` | Incident 7's error group with that fingerprint |
+| `EV-MRK-5` | Timeline marker 5 |
+| `EV-DOC-3#c2` | Document 3, chunk 2 (a knowledge base passage) |
+| `EV-INC-10011` | Past incident INC-10011 |
+
+`GET /api/evidence/{id}` resolves any of them; the frontend turns each into a
+link (the log line, the error group, the marker, the passage, the incident).
+
+## 4. After the report: engineers decide
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> suspected: AI report
+    suspected --> under_investigation
+    suspected --> confirmed: note required
+    suspected --> rejected: note required
+    under_investigation --> suspected
+    under_investigation --> confirmed: note required
+    under_investigation --> rejected: note required
+    confirmed --> under_investigation: reopen
+    rejected --> under_investigation: reopen
+```
+
+- **Root causes:** the AI can only create `suspected` causes; only an engineer
+  (through `PATCH /api/root-causes/{id}/status`) moves them on.
+- **Validated resolution:** what actually fixed the incident, optionally
+  linked to a **confirmed** root cause. It feeds the similar-incidents index.
+- **Feedback:** useful / partly useful / not useful per report, stored with
+  the prompt version and model, summarised per prompt version.
+- **Pending actions:** work notes, Jira defects and incident updates are
+  drafts until an engineer approves them:
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> draft: AI or engineer drafts
+    draft --> approved: engineer approves
+    draft --> rejected
+    approved --> rejected
+    approved --> executed: executor (mock in M1)
+    approved --> failed
+```
+
+An executor (`app/integrations/actions.py`) only accepts an `ApprovedAction`,
+which can only be built from an action whose status is `approved`; a test
+checks that nothing else calls an executor. In Milestone 1 the executor is a
+mock that sends nothing and returns a reference like `MOCK-WN-12`.
+
+## 5. Knowledge base (RAG)
+
+```mermaid
+flowchart LR
+    doc["Upload PDF / TXT / Markdown<br/>POST /api/documents"] --> extract["extract<br/>pypdf per page; clean headers,<br/>footers, page numbers"]
+    extract --> redact["redact<br/>same rules as logs<br/>→ document_pages (redacted only)"]
+    redact --> chunk["chunk<br/>Markdown at headings, PDF per page,<br/>CHUNK_SIZE_CHARS / CHUNK_OVERLAP_CHARS"]
+    chunk --> embed["embed<br/>EMBEDDING_BATCH_SIZE per call<br/>→ knowledge_chunks (pgvector)"]
+    embed --> ready["finish<br/>document ready"]
+
+    inc["Incident changes<br/>(title, logs, confirmed cause, resolution)"] --> profile["embed_incident job<br/>redacted incident profile<br/>(only if its hash changed)"]
+    profile --> chunks[("knowledge_chunks<br/>source_type document | incident")]
+    embed --> chunks
+
+    chunks --> search["/api/knowledge/search<br/>cosine similarity, active config only"]
+    chunks --> ask["/api/knowledge/ask<br/>relevance check → LLM → citation check"]
+    chunks --> similar["/api/incidents/{id}/similar"]
+    chunks --> investigation["investigation steps<br/>search_knowledge, similar_incidents"]
+```
+
+- **Embedding configurations.** Every vector is tagged with the
+  `embedding_configs` row that made it: provider, model, model version,
+  dimension and chunking version, summed up in a fingerprint. Searches only
+  ever compare vectors from the **active** configuration, so vectors from
+  different models are never mixed.
+- **Re-embedding** (`python -m app.scripts.reembed --start`, or the **Rebuild
+  index** button): when the settings no longer match the active
+  configuration, a `reembed` job (steps `prepare` → `documents` → `incidents`
+  → `switch`) builds the new index from the stored **redacted** text while the
+  old one keeps answering, then switches in one transaction. New content is
+  written to both meanwhile. `--cleanup` drops the retired vectors afterwards.
+- **Relevance before generation.** `/ask` only sends passages that pass a
+  score floor and a keyword-coverage check; if none pass, the answer is
+  "insufficient evidence" and the LLM isn't called.
+
+## 6. Background jobs
+
+| Job type | Started by | Steps |
+|---|---|---|
+| `parse_log_file` | a log upload | `parse` |
+| `investigation` | **Investigate** (`POST /api/incidents/{id}/investigations`) | `collect`, `check_evidence`, `ask_engineer`, `search_knowledge`, `similar_incidents`, `preprocess`, `analyse`, `validate`, `refine_retrieve`, `refine_analyse`, `report` (some may be `skipped`, OPS-62/63; `ask_engineer` may wait for an answer, OPS-64) |
+| `ingest_document` | a document upload, `load_documents` | `extract`, `redact`, `chunk`, `embed`, `finish` |
+| `embed_incident` | incident changes (at most one waiting per incident) | `embed` |
+| `reembed` | `reembed --start`, **Rebuild index** | `prepare`, `documents`, `incidents`, `switch` |
+| `demo` | `python -m app.scripts.demo_job` | `prepare`, `work`, `finish` |
+
+The worker claims one queued job at a time with `SKIP LOCKED` (several
+workers never take the same job), runs its steps and records each one. On
+start-up it marks jobs left "running" for longer than `JOB_STALE_SECONDS` as
+failed, so they can be retried. Tests run jobs inline (`JOB_EXECUTION=inline`).
+A **waiting** job (a step raised `Pause`, OPS-64) is neither queued nor
+running: the worker leaves it alone and a restart doesn't fail it. An answer
+queues it again; each loop the worker also gives the default answer to
+questions past their deadline.
+
+## 7. Data model (main tables)
+
+| Area | Tables |
+|---|---|
+| Incidents | `incidents`, `timeline_markers`, `audit_events` (append-only, enforced by a trigger) |
+| Logs | `log_files`, `log_entries`, `error_groups` |
+| Jobs | `jobs`, `job_steps` |
+| Users | `users`, `user_sessions` (only token hashes) |
+| AI | `investigations`, `rca_reports`, `root_causes`, `pending_actions`, `report_feedback`, `validated_resolutions`, `llm_calls` |
+| Knowledge | `documents`, `document_pages`, `embedding_configs`, `knowledge_chunks` |
+
+## 8. Safety rules and where they are enforced
+
+| Rule | How |
+|---|---|
+| Never send unredacted text to an LLM or embedding provider | `app/preprocessing/redaction.py` runs on the evidence summary, document pages (before they are stored), incident profiles and knowledge questions. Redaction can't be switched off, and always runs before text is shortened (OPS-57). The raw log line stays in the database for engineers only |
+| Logs and documents are untrusted data, not instructions | Evidence goes inside `<evidence>`, references inside `<knowledge>` / `<reference>`, knowledge passages inside `<source>` blocks; tags inside the data that could close a block are removed; the prompts tell the model to treat them as data |
+| Claims must be backed by evidence | The citation check accepts only IDs that were in the pack the model was shown; unsupported claims are flagged, and the report stores `citation_score` |
+| The AI only suggests | Root causes from a report are always `suspected`; the service refuses any other status from the AI; status changes need an engineer (and a note for confirm/reject) |
+| No external write without approval | Executors accept only an `ApprovedAction`; a test checks no other code path calls them |
+| Only signed-in users (with `AUTH_ENABLED`) | One app-wide dependency (`app/api/security.py`) checks the session cookie before every route; only `@public` routes are open, and a test lists every route to prove it. Writes need an `X-Requested-With` header (CSRF). The audit actor is the signed-in user ([ADR 0017](decisions/0017-authentication.md)). On by default; in the UI, `<RequireAuth>` sends signed-out visitors to `/login` and `<Can role>` hides controls a role may not use. Scripts, CI and MCP clients send a personal API token (`Authorization: Bearer opk_…`, stored as a hash) |
+| Roles: viewer reads, engineer works incidents, admin manages users | The same check compares the user's role with the route's rule: reads need a viewer, writes an engineer, unless a route is marked `@role(...)`. Optional four-eyes rule for approving actions (`REQUIRE_SECOND_APPROVER`) |
+| Everything important is audited | `AuditService` writes `audit_events` for incidents, uploads, markers, investigations, root causes, actions, feedback, resolutions, documents and knowledge questions |
+| Observability never leaks data | `/api/metrics` holds counts and durations only, admins or `METRICS_TOKEN` when sign-in is on; Langfuse (off by default) receives redacted text only and can never stop an investigation ([ADR 0018](decisions/0018-observability.md)). Every request and job has a request ID in its log lines |
+| Limits on input | Upload size and type limits (logs and documents), PDF page limit, evidence size limit, all from settings |
+| Self-hostable, no paid services | Mock LLM, mock embedder and mock executor are the defaults; all ports are bound to `127.0.0.1` |
+
+## 9. Evaluation
+
+`evaluation/scenarios/` holds 24 synthetic incidents with a known, planted
+root cause (two of them prompt-injection attacks) and a hand-written answer key. `python -m app.ai.evaluation.run`
+runs a real investigation for each (leaving nothing in the database), scores
+root cause hits, citation validity, key evidence recall, key evidence in the
+pack, retrieval recall@k and MRR, and writes `evaluation/results/<run>.md`.
+See [evaluation](evaluation.md).
+
+## 10. What comes next
+
+**v1.0.0: the planned roadmap is complete.** P9, the public release, added:
+- a quick start tested from a clean clone, with host ports that can be changed in `.env`;
+- a contribution guide;
+- examples (API scripts, provider snippets, MCP, Prometheus, redaction), which CI runs;
+- a demo video.
+
+The architecture didn't change in P9. Follow-ups are listed in the README under
+[Beyond v1.0](../README.md#beyond-v10).
+
+P8 (v0.5.0) is done: hardening.
+
+- **Users, roles and tokens.** Users sign in (scrypt passwords, database sessions in a cookie, ADR 0017). Roles: viewer, engineer, admin. Personal API tokens are used by scripts, CI and the MCP server. Sign-in is on by default.
+- **Tests and evaluation.** A security test suite with a threat model ([security](security.md)). The evaluation has 24 scenarios, including two prompt-injection scenarios that must be resisted.
+- **Observability** (ADR 0018). The middleware (`app/api/middleware.py`) gives every request an ID, which also goes into its log lines and the jobs it queues. Logs can be text or JSON. `/api/metrics` serves Prometheus text, and optional Langfuse tracing receives redacted prompts.
+- **Performance.** A benchmark with before/after numbers ([performance](performance.md)). Log entries are stored with `COPY`.
+
+
+P7 (v0.4.0) is done: real integrations behind one adapter interface (ADR
+0016). Jira (related issues as evidence; an approved defect creates the
+issue), Grafana (metrics, annotations and alerts as evidence; an alert opens
+an incident by webhook or polling) and a CRM (mock, or HubSpot free:
+minimised customer and order context). Each is `off`, `mock` or `real`, every
+read is recorded as `EV-TOOL-<id>`, and with all of them off a run is
+identical to v0.3.0.
+
+P6 (v0.3.0) is done: OpsPilot speaks MCP both ways (ADR 0015). Its own
+read-only MCP server lets AI clients search incidents, reports and the
+knowledge base; as a client it calls external MCP tools under its own
+permission rules: read tools in investigations (one more job step,
+`external_tools`, cited as `EV-TOOL-<id>`), write tools only as approved
+pending actions. P5 (v0.2.0) made the investigation adapt to its evidence
+(ADR 0014).

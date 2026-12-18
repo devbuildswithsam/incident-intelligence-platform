@@ -1,0 +1,207 @@
+2026-12-05T15:15:29.904013+00:00 gc-redis-01 CRON[27239]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_e5b6b0aea29d9c9da2f1e03d)
+2026-12-05T15:15:50.381532+00:00 gc-redis-01 postgres[5232]: LOG:  connection authorized: user=app database=events application_name=api
+2026-12-05T15:15:53.681525+00:00 gc-redis-01 postgres[5232]: LOG:  duration: 16.405 ms  statement: UPDATE customers SET phone = '+1-555-0110' WHERE id = 11684
+2026-12-05T15:16:10.327531+00:00 gc-redis-01 postgres[5232]: LOG:  duration: 11.140 ms  statement: SELECT * FROM customers WHERE email = 'tomas.patel@example.com'
+2026-12-05T15:16:30.281087+00:00 gc-redis-01 postgres[5232]: [18-1] LOG:  duration: 35.618 ms  statement: SELECT id, status FROM events_items WHERE id = 974849
+2026-12-05T15:16:45.312797+00:00 gc-redis-01 postgres[5232]: LOG:  duration: 4.905 ms  statement: UPDATE customers SET phone = '+1-555-0135' WHERE id = 38044
+2026-12-05T15:16:57.319700+00:00 gc-redis-01 postgres[5232]: LOG:  connection authorized: user=app database=events application_name=worker
+2026-12-05T15:17:08.396673+00:00 gc-redis-01 postgres[5232]: [28-1] LOG:  duration: 8.756 ms  statement: SELECT id, status FROM events_items WHERE id = 552353
+2026-12-05T15:17:41.425795+00:00 gc-redis-01 CRON[27239]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_966ef2e458a71ed522c79bda)
+2026-12-05T15:18:09.636423+00:00 gc-redis-01 postgres[5232]: [47-1] LOG:  duration: 33.449 ms  statement: SELECT id, status FROM events_items WHERE id = 660414
+2026-12-05T15:18:16.560615+00:00 gc-redis-01 postgres[5232]: [44-1] LOG:  duration: 32.985 ms  statement: SELECT id, status FROM events_items WHERE id = 307988
+2026-12-05T15:18:30.030345+00:00 gc-redis-01 postgres[5232]: [58-1] LOG:  duration: 31.907 ms  statement: SELECT id, status FROM events_items WHERE id = 572827
+2026-12-05T15:18:34.980768+00:00 gc-redis-01 postgres[5232]: [21-1] LOG:  duration: 38.698 ms  statement: SELECT id, status FROM events_items WHERE id = 5599
+2026-12-05T15:19:55.862056+00:00 gc-redis-01 postgres[5232]: LOG:  duration: 2.720 ms  statement: UPDATE customers SET phone = '+1-555-0118' WHERE id = 65913
+2026-12-05T15:19:58.567462+00:00 gc-redis-01 CRON[27239]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_52b6b3cb7033240865548518)
+2026-12-05T15:20:25.841309+00:00 gc-redis-01 postgres[5232]: [98-1] LOG:  duration: 7.659 ms  statement: SELECT id, status FROM events_items WHERE id = 508510
+2026-12-05T15:20:26.685823+00:00 gc-redis-01 postgres[5232]: [77-1] LOG:  duration: 33.459 ms  statement: SELECT id, status FROM events_items WHERE id = 689985
+2026-12-05T15:22:08.339371+00:00 gc-redis-01 postgres[5232]: [98-1] LOG:  duration: 18.318 ms  statement: SELECT id, status FROM events_items WHERE id = 269236
+2026-12-05T15:22:13.650616+00:00 gc-redis-01 postgres[5232]: [66-1] LOG:  duration: 25.627 ms  statement: SELECT id, status FROM events_items WHERE id = 228686
+2026-12-05T15:22:15.158769+00:00 gc-redis-01 postgres[5232]: LOG:  checkpoint complete: wrote 3158 buffers
+2026-12-05T15:22:36.157107+00:00 gc-redis-01 postgres[5232]: LOG:  checkpoint complete: wrote 1306 buffers
+2026-12-05T15:22:45.042027+00:00 gc-redis-01 CRON[27239]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_5f5ba7bf4ca6907b6aee96d0)
+2026-12-05T15:22:58.431274+00:00 gc-redis-01 postgres[5232]: LOG:  checkpoint complete: wrote 1072 buffers
+2026-12-05T15:23:15.812102+00:00 gc-redis-01 CRON[27239]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_1e71e3b8f864de9cef5a91d2)
+2026-12-05T15:23:38.292465+00:00 gc-redis-01 postgres[5232]: LOG:  duration: 22.136 ms  statement: UPDATE customers SET phone = '+1-555-0160' WHERE id = 39555
+2026-12-05T15:23:46.041520+00:00 gc-redis-01 postgres[5232]: LOG:  duration: 20.860 ms  statement: SELECT * FROM customers WHERE email = 'li.gupta22@example.com'
+2026-12-05T15:23:55.950729+00:00 gc-redis-01 postgres[5232]: LOG:  checkpoint complete: wrote 2618 buffers
+2026-12-05T15:24:00.639564+00:00 gc-redis-01 postgres[5232]: LOG:  connection authorized: user=app database=events application_name=api
+2026-12-05T15:24:02.878952+00:00 gc-redis-01 postgres[5232]: LOG:  duration: 6.830 ms  statement: SELECT * FROM customers WHERE email = 'kavya.singh@example.com'
+2026-12-05T15:24:57.183291+00:00 gc-redis-01 postgres[5232]: [91-1] LOG:  duration: 8.971 ms  statement: SELECT id, status FROM events_items WHERE id = 439744
+2026-12-05T15:24:57.234860+00:00 gc-redis-01 postgres[5232]: LOG:  checkpoint complete: wrote 2190 buffers
+2026-12-05T15:25:32.084988+00:00 gc-redis-01 postgres[5232]: [72-1] LOG:  duration: 38.145 ms  statement: SELECT id, status FROM events_items WHERE id = 866667
+2026-12-05T15:25:45.426920+00:00 gc-redis-01 postgres[5232]: LOG:  duration: 19.788 ms  statement: SELECT * FROM customers WHERE email = 'kavya.gupta@example.com'
+2026-12-05T15:26:26.478917+00:00 gc-redis-01 postgres[5232]: LOG:  connection authorized: user=app database=events application_name=reports
+2026-12-05T15:26:54.445195+00:00 gc-redis-01 postgres[5232]: LOG:  connection authorized: user=app database=events application_name=api
+2026-12-05T15:27:35.915536+00:00 gc-redis-01 postgres[5232]: [45-1] LOG:  duration: 36.621 ms  statement: SELECT id, status FROM events_items WHERE id = 315555
+2026-12-05T15:28:37.121380+00:00 gc-redis-01 postgres[5232]: [81-1] LOG:  duration: 36.600 ms  statement: SELECT id, status FROM events_items WHERE id = 256883
+2026-12-05T15:29:01.689309+00:00 gc-redis-01 postgres[5232]: LOG:  connection authorized: user=app database=events application_name=api
+2026-12-05T15:30:06.728756+00:00 gc-redis-01 postgres[5232]: [22-1] LOG:  duration: 32.345 ms  statement: SELECT id, status FROM events_items WHERE id = 417158
+2026-12-05T15:30:56.852795+00:00 gc-redis-01 postgres[5232]: LOG:  duration: 16.645 ms  statement: SELECT * FROM customers WHERE email = 'priya.nair51@example.com'
+2026-12-05T15:31:26.181587+00:00 gc-redis-01 postgres[5232]: LOG:  checkpoint complete: wrote 446 buffers
+2026-12-05T15:31:40.242702+00:00 gc-redis-01 postgres[5232]: LOG:  checkpoint complete: wrote 3119 buffers
+2026-12-05T15:31:59.242464+00:00 gc-redis-01 postgres[5232]: LOG:  checkpoint complete: wrote 1212 buffers
+2026-12-05T15:32:42.007955+00:00 gc-redis-01 postgres[5232]: LOG:  connection authorized: user=app database=events application_name=reports
+2026-12-05T15:33:43.657203+00:00 gc-redis-01 postgres[5232]: LOG:  connection authorized: user=app database=events application_name=reports
+2026-12-05T15:33:44.102484+00:00 gc-redis-01 postgres[5232]: LOG:  automatic vacuum of table "events.public.audit": index scans: 1
+2026-12-05T15:34:42.166796+00:00 gc-redis-01 CRON[27239]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_dea36dd35210876068ceea1a)
+2026-12-05T15:35:00.540000+00:00 gc-redis-01 redis[3171]: used_memory 3.98G of maxmemory 4.00G, maxmemory-policy noeviction
+2026-12-05T15:35:14.142932+00:00 gc-redis-01 postgres[5232]: [24-1] LOG:  duration: 31.284 ms  statement: SELECT id, status FROM events_items WHERE id = 966825
+2026-12-05T15:35:27.310999+00:00 gc-redis-01 postgres[5232]: LOG:  duration: 12.321 ms  statement: UPDATE customers SET phone = '+1-555-0195' WHERE id = 50609
+2026-12-05T15:35:40.608873+00:00 gc-redis-01 postgres[5232]: [12-1] LOG:  duration: 35.308 ms  statement: SELECT id, status FROM events_items WHERE id = 869508
+2026-12-05T15:35:48.859347+00:00 gc-redis-01 postgres[5232]: LOG:  duration: 16.901 ms  statement: UPDATE customers SET phone = '+1-555-0192' WHERE id = 83817
+2026-12-05T15:35:55.991287+00:00 gc-redis-01 postgres[5232]: LOG:  duration: 26.442 ms  statement: SELECT * FROM customers WHERE email = 'fatima.mehta@example.com'
+2026-12-05T15:36:29.039174+00:00 gc-redis-01 postgres[5232]: LOG:  duration: 15.400 ms  statement: SELECT * FROM customers WHERE email = 'daniel.patel89@example.com'
+2026-12-05T15:36:50.528359+00:00 gc-redis-01 postgres[5232]: LOG:  duration: 5.803 ms  statement: SELECT * FROM customers WHERE email = 'fatima.nair@example.com'
+2026-12-05T15:37:14.892714+00:00 gc-redis-01 postgres[5232]: [42-1] LOG:  duration: 25.776 ms  statement: SELECT id, status FROM events_items WHERE id = 881914
+2026-12-05T15:37:36.624232+00:00 gc-redis-01 postgres[5232]: [26-1] LOG:  duration: 34.187 ms  statement: SELECT id, status FROM events_items WHERE id = 198950
+2026-12-05T15:37:55.901278+00:00 gc-redis-01 postgres[5232]: LOG:  duration: 6.614 ms  statement: SELECT * FROM customers WHERE email = 'li.mehta38@example.com'
+2026-12-05T15:38:24.399383+00:00 gc-redis-01 postgres[5232]: LOG:  connection authorized: user=app database=events application_name=worker
+2026-12-05T15:38:47.258291+00:00 gc-redis-01 postgres[5232]: [86-1] LOG:  duration: 12.648 ms  statement: SELECT id, status FROM events_items WHERE id = 987552
+2026-12-05T15:39:47.047130+00:00 gc-redis-01 postgres[5232]: [62-1] LOG:  duration: 26.193 ms  statement: SELECT id, status FROM events_items WHERE id = 59068
+2026-12-05T15:40:02.784577+00:00 gc-redis-01 postgres[5232]: [56-1] LOG:  duration: 7.208 ms  statement: SELECT id, status FROM events_items WHERE id = 428384
+2026-12-05T15:41:09.720760+00:00 gc-redis-01 postgres[5232]: [25-1] LOG:  duration: 34.315 ms  statement: SELECT id, status FROM events_items WHERE id = 471923
+2026-12-05T15:41:53.576876+00:00 gc-redis-01 postgres[5232]: LOG:  connection authorized: user=app database=events application_name=api
+2026-12-05T15:41:56.554236+00:00 gc-redis-01 postgres[5232]: LOG:  connection authorized: user=app database=events application_name=reports
+2026-12-05T15:42:50.412154+00:00 gc-redis-01 postgres[5232]: [99-1] LOG:  duration: 27.985 ms  statement: SELECT id, status FROM events_items WHERE id = 479740
+2026-12-05T15:42:54.560630+00:00 gc-redis-01 postgres[5232]: [70-1] LOG:  duration: 18.757 ms  statement: SELECT id, status FROM events_items WHERE id = 648227
+2026-12-05T15:43:22.706571+00:00 gc-redis-01 postgres[5232]: LOG:  connection authorized: user=app database=events application_name=worker
+2026-12-05T15:44:07.480441+00:00 gc-redis-01 postgres[5232]: [25-1] LOG:  duration: 15.259 ms  statement: SELECT id, status FROM events_items WHERE id = 706490
+2026-12-05T15:44:29.070429+00:00 gc-redis-01 postgres[5232]: LOG:  connection authorized: user=app database=events application_name=api
+2026-12-05T15:44:29.857326+00:00 gc-redis-01 postgres[5232]: [75-1] LOG:  duration: 34.247 ms  statement: SELECT id, status FROM events_items WHERE id = 768109
+2026-12-05T15:45:00.689129+00:00 gc-redis-01 postgres[5232]: [97-1] LOG:  duration: 24.794 ms  statement: SELECT id, status FROM events_items WHERE id = 311706
+2026-12-05T15:45:45.102309+00:00 gc-redis-01 postgres[5232]: LOG:  duration: 14.572 ms  statement: SELECT * FROM customers WHERE email = 'rohan.sharma22@example.com'
+2026-12-05T15:45:56.289463+00:00 gc-redis-01 postgres[5232]: LOG:  duration: 4.283 ms  statement: UPDATE customers SET phone = '+1-555-0181' WHERE id = 85772
+2026-12-05T15:46:21.177053+00:00 gc-redis-01 postgres[5232]: LOG:  checkpoint complete: wrote 2975 buffers
+2026-12-05T15:46:22.271470+00:00 gc-redis-01 postgres[5232]: LOG:  automatic vacuum of table "events.public.audit": index scans: 1
+2026-12-05T15:46:44.569495+00:00 gc-redis-01 CRON[27239]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_1106ef3ad9c85cf443e7595d)
+2026-12-05T15:48:18.697574+00:00 gc-redis-01 postgres[5232]: [62-1] LOG:  duration: 21.270 ms  statement: SELECT id, status FROM events_items WHERE id = 724657
+2026-12-05T15:48:32.464880+00:00 gc-redis-01 postgres[5232]: LOG:  connection authorized: user=app database=events application_name=api
+2026-12-05T15:49:20.709667+00:00 gc-redis-01 postgres[5232]: [33-1] LOG:  duration: 3.696 ms  statement: SELECT id, status FROM events_items WHERE id = 982272
+2026-12-05T15:49:21.236549+00:00 gc-redis-01 postgres[5232]: LOG:  duration: 14.889 ms  statement: SELECT * FROM customers WHERE email = 'kavya.khan@example.com'
+2026-12-05T15:49:53.370325+00:00 gc-redis-01 postgres[5232]: [78-1] LOG:  duration: 4.592 ms  statement: SELECT id, status FROM events_items WHERE id = 986801
+2026-12-05T15:50:01.389735+00:00 gc-redis-01 postgres[5232]: LOG:  duration: 6.713 ms  statement: SELECT * FROM customers WHERE email = 'ananya.singh@example.com'
+2026-12-05T15:51:47.991802+00:00 gc-redis-01 postgres[5232]: [3-1] LOG:  duration: 26.614 ms  statement: SELECT id, status FROM events_items WHERE id = 957645
+2026-12-05T15:52:01.368777+00:00 gc-redis-01 postgres[5232]: LOG:  duration: 18.812 ms  statement: SELECT * FROM customers WHERE email = 'neha.singh@example.com'
+2026-12-05T15:52:47.450018+00:00 gc-redis-01 postgres[5232]: LOG:  connection authorized: user=app database=events application_name=reports
+2026-12-05T15:53:58.960129+00:00 gc-redis-01 postgres[5232]: [37-1] LOG:  duration: 38.455 ms  statement: SELECT id, status FROM events_items WHERE id = 660764
+2026-12-05T15:54:32.468939+00:00 gc-redis-01 postgres[5232]: [72-1] LOG:  duration: 13.183 ms  statement: SELECT id, status FROM events_items WHERE id = 891896
+2026-12-05T15:54:49.498644+00:00 gc-redis-01 postgres[5232]: [87-1] LOG:  duration: 40.482 ms  statement: SELECT id, status FROM events_items WHERE id = 966004
+2026-12-05T15:55:01.394083+00:00 gc-redis-01 postgres[5232]: LOG:  checkpoint complete: wrote 3820 buffers
+2026-12-05T15:55:06.226056+00:00 gc-redis-01 postgres[5232]: LOG:  connection authorized: user=app database=events application_name=reports
+2026-12-05T15:55:33.575530+00:00 gc-redis-01 postgres[5232]: [16-1] LOG:  duration: 40.350 ms  statement: SELECT id, status FROM events_items WHERE id = 594830
+2026-12-05T15:55:50.454002+00:00 gc-redis-01 postgres[5232]: LOG:  checkpoint complete: wrote 1123 buffers
+2026-12-05T15:55:56.450752+00:00 gc-redis-01 postgres[5232]: [60-1] LOG:  duration: 6.857 ms  statement: SELECT id, status FROM events_items WHERE id = 660617
+2026-12-05T15:56:27.869280+00:00 gc-redis-01 postgres[5232]: LOG:  duration: 28.782 ms  statement: SELECT * FROM customers WHERE email = 'fatima.novak@example.com'
+2026-12-05T15:56:32.468767+00:00 gc-redis-01 CRON[27239]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_d635b56e5aa53ace3b455927)
+2026-12-05T15:56:43.531296+00:00 gc-redis-01 postgres[5232]: LOG:  duration: 12.670 ms  statement: UPDATE customers SET phone = '+1-555-0132' WHERE id = 14099
+2026-12-05T15:57:33.010797+00:00 gc-redis-01 postgres[5232]: LOG:  duration: 13.648 ms  statement: SELECT * FROM customers WHERE email = 'kavya.iyer@example.com'
+2026-12-05T15:57:45.796756+00:00 gc-redis-01 CRON[27239]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_17831c1399f51ae606e449c3)
+2026-12-05T15:58:12.443953+00:00 gc-redis-01 postgres[5232]: [68-1] LOG:  duration: 14.627 ms  statement: SELECT id, status FROM events_items WHERE id = 306341
+2026-12-05T15:58:19.182005+00:00 gc-redis-01 postgres[5232]: [24-1] LOG:  duration: 26.173 ms  statement: SELECT id, status FROM events_items WHERE id = 397650
+2026-12-05T15:58:24.932364+00:00 gc-redis-01 postgres[5232]: LOG:  duration: 4.896 ms  statement: SELECT * FROM customers WHERE email = 'ananya.verma@example.com'
+2026-12-05T15:58:28.223617+00:00 gc-redis-01 postgres[5232]: LOG:  duration: 1.784 ms  statement: SELECT * FROM customers WHERE email = 'priya.fernandes@example.com'
+2026-12-05T15:58:30.348395+00:00 gc-redis-01 postgres[5232]: [19-1] LOG:  duration: 35.260 ms  statement: SELECT id, status FROM events_items WHERE id = 805667
+2026-12-05T15:58:44.718417+00:00 gc-redis-01 postgres[5232]: LOG:  connection authorized: user=app database=events application_name=reports
+2026-12-05T15:59:06.158984+00:00 gc-redis-01 postgres[5232]: LOG:  duration: 30.899 ms  statement: SELECT * FROM customers WHERE email = 'sara.nair62@example.com'
+2026-12-05T15:59:06.471147+00:00 gc-redis-01 postgres[5232]: [94-1] LOG:  duration: 40.722 ms  statement: SELECT id, status FROM events_items WHERE id = 554094
+2026-12-05T15:59:07.074597+00:00 gc-redis-01 postgres[5232]: LOG:  connection authorized: user=app database=events application_name=worker
+2026-12-05T15:59:35.802310+00:00 gc-redis-01 postgres[5232]: LOG:  connection authorized: user=app database=events application_name=reports
+2026-12-05T15:59:51.575326+00:00 gc-redis-01 postgres[5232]: [4-1] LOG:  duration: 15.183 ms  statement: SELECT id, status FROM events_items WHERE id = 23348
+2026-12-05T16:00:34.455290+00:00 gc-redis-01 postgres[5232]: LOG:  connection authorized: user=app database=events application_name=worker
+2026-12-05T16:00:54.260213+00:00 gc-redis-01 postgres[5232]: [12-1] LOG:  duration: 6.416 ms  statement: SELECT id, status FROM events_items WHERE id = 762466
+2026-12-05T16:01:14.270873+00:00 gc-redis-01 postgres[5232]: LOG:  connection authorized: user=app database=events application_name=worker
+2026-12-05T16:02:29.647117+00:00 gc-redis-01 postgres[5232]: [37-1] LOG:  duration: 35.611 ms  statement: SELECT id, status FROM events_items WHERE id = 565248
+2026-12-05T16:02:46.693083+00:00 gc-redis-01 CRON[27239]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_4436e4ce8381ef94b6a4631d)
+2026-12-05T16:02:53.994418+00:00 gc-redis-01 postgres[5232]: [41-1] LOG:  duration: 27.100 ms  statement: SELECT id, status FROM events_items WHERE id = 325253
+2026-12-05T16:03:42.290159+00:00 gc-redis-01 postgres[5232]: [90-1] LOG:  duration: 25.406 ms  statement: SELECT id, status FROM events_items WHERE id = 485672
+2026-12-05T16:03:46.314391+00:00 gc-redis-01 postgres[5232]: LOG:  duration: 23.727 ms  statement: SELECT * FROM customers WHERE email = 'rohan.rao9@example.com'
+2026-12-05T16:04:36.268635+00:00 gc-redis-01 postgres[5232]: [18-1] LOG:  duration: 14.976 ms  statement: SELECT id, status FROM events_items WHERE id = 439326
+2026-12-05T16:04:44.669757+00:00 gc-redis-01 postgres[5232]: [22-1] LOG:  duration: 33.283 ms  statement: SELECT id, status FROM events_items WHERE id = 256150
+2026-12-05T16:05:01.415037+00:00 gc-redis-01 postgres[5232]: LOG:  checkpoint complete: wrote 211 buffers
+2026-12-05T16:05:06.677575+00:00 gc-redis-01 CRON[27239]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_0881e11e800e223c86828e4c)
+2026-12-05T16:06:00.627241+00:00 gc-redis-01 postgres[5232]: [58-1] LOG:  duration: 22.663 ms  statement: SELECT id, status FROM events_items WHERE id = 523819
+2026-12-05T16:06:06.774732+00:00 gc-redis-01 postgres[5232]: LOG:  connection authorized: user=app database=events application_name=reports
+2026-12-05T16:06:09.637540+00:00 gc-redis-01 postgres[5232]: LOG:  checkpoint complete: wrote 658 buffers
+2026-12-05T16:06:38.969592+00:00 gc-redis-01 postgres[5232]: [31-1] LOG:  duration: 25.184 ms  statement: SELECT id, status FROM events_items WHERE id = 463264
+2026-12-05T16:07:05.094133+00:00 gc-redis-01 postgres[5232]: LOG:  duration: 2.225 ms  statement: SELECT * FROM customers WHERE email = 'vikram.gupta79@example.com'
+2026-12-05T16:09:32.991560+00:00 gc-redis-01 postgres[5232]: LOG:  connection authorized: user=app database=events application_name=api
+2026-12-05T16:09:35.429568+00:00 gc-redis-01 postgres[5232]: [81-1] LOG:  duration: 29.412 ms  statement: SELECT id, status FROM events_items WHERE id = 719450
+2026-12-05T16:09:46.152782+00:00 gc-redis-01 postgres[5232]: LOG:  connection authorized: user=app database=events application_name=api
+2026-12-05T16:09:47.454444+00:00 gc-redis-01 CRON[27239]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_9aba1939ba92bfec57756b0f)
+2026-12-05T16:10:07.931528+00:00 gc-redis-01 CRON[27239]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_b43382978b1d25ca7ec7c130)
+2026-12-05T16:10:34.074161+00:00 gc-redis-01 postgres[5232]: LOG:  checkpoint complete: wrote 404 buffers
+2026-12-05T16:10:42.826889+00:00 gc-redis-01 postgres[5232]: LOG:  duration: 6.852 ms  statement: SELECT * FROM customers WHERE email = 'li.novak@example.com'
+2026-12-05T16:11:30.788298+00:00 gc-redis-01 postgres[5232]: LOG:  checkpoint complete: wrote 3460 buffers
+2026-12-05T16:11:53.010967+00:00 gc-redis-01 postgres[5232]: [37-1] LOG:  duration: 11.349 ms  statement: SELECT id, status FROM events_items WHERE id = 373720
+2026-12-05T16:12:05.424097+00:00 gc-redis-01 redis[3171]: OOM: rejecting write commands, maxmemory reached (noeviction)
+2026-12-05T16:12:59.093561+00:00 gc-redis-01 postgres[5232]: [78-1] LOG:  duration: 38.371 ms  statement: SELECT id, status FROM events_items WHERE id = 825395
+2026-12-05T16:13:29.045824+00:00 gc-redis-01 postgres[5232]: LOG:  checkpoint complete: wrote 2157 buffers
+2026-12-05T16:13:32.182888+00:00 gc-redis-01 postgres[5232]: LOG:  connection authorized: user=app database=events application_name=worker
+2026-12-05T16:13:45.820666+00:00 gc-redis-01 postgres[5232]: LOG:  duration: 3.923 ms  statement: UPDATE customers SET phone = '+1-555-0147' WHERE id = 24219
+2026-12-05T16:14:35.772179+00:00 gc-redis-01 postgres[5232]: LOG:  automatic vacuum of table "events.public.audit": index scans: 1
+2026-12-05T16:14:57.913741+00:00 gc-redis-01 postgres[5232]: [58-1] LOG:  duration: 7.925 ms  statement: SELECT id, status FROM events_items WHERE id = 350279
+2026-12-05T16:15:03.101721+00:00 gc-redis-01 postgres[5232]: LOG:  connection authorized: user=app database=events application_name=api
+2026-12-05T16:15:18.798241+00:00 gc-redis-01 postgres[5232]: LOG:  checkpoint complete: wrote 1974 buffers
+2026-12-05T16:15:21.275903+00:00 gc-redis-01 redis[3171]: OOM: rejecting write commands, maxmemory reached (noeviction)
+2026-12-05T16:15:22.742550+00:00 gc-redis-01 postgres[5232]: LOG:  connection authorized: user=app database=events application_name=api
+2026-12-05T16:15:30.226900+00:00 gc-redis-01 postgres[5232]: LOG:  checkpoint complete: wrote 2022 buffers
+2026-12-05T16:15:41.218694+00:00 gc-redis-01 postgres[5232]: [15-1] LOG:  duration: 2.744 ms  statement: SELECT id, status FROM events_items WHERE id = 174270
+2026-12-05T16:15:49.923138+00:00 gc-redis-01 postgres[5232]: LOG:  duration: 13.129 ms  statement: UPDATE customers SET phone = '+1-555-0143' WHERE id = 31221
+2026-12-05T16:16:04.746212+00:00 gc-redis-01 postgres[5232]: LOG:  duration: 21.961 ms  statement: UPDATE customers SET phone = '+1-555-0121' WHERE id = 70794
+2026-12-05T16:16:41.569024+00:00 gc-redis-01 postgres[5232]: [57-1] LOG:  duration: 20.766 ms  statement: SELECT id, status FROM events_items WHERE id = 605242
+2026-12-05T16:18:02.071049+00:00 gc-redis-01 postgres[5232]: [19-1] LOG:  duration: 26.868 ms  statement: SELECT id, status FROM events_items WHERE id = 679770
+2026-12-05T16:18:06.716070+00:00 gc-redis-01 postgres[5232]: LOG:  checkpoint complete: wrote 691 buffers
+2026-12-05T16:18:11.206268+00:00 gc-redis-01 postgres[5232]: [33-1] LOG:  duration: 5.662 ms  statement: SELECT id, status FROM events_items WHERE id = 48868
+2026-12-05T16:18:37.627042+00:00 gc-redis-01 postgres[5232]: [61-1] LOG:  duration: 34.630 ms  statement: SELECT id, status FROM events_items WHERE id = 610225
+2026-12-05T16:18:50.963295+00:00 gc-redis-01 CRON[27239]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_dd204eba5c4837610534d9b6)
+2026-12-05T16:18:55.842304+00:00 gc-redis-01 postgres[5232]: LOG:  automatic vacuum of table "events.public.audit": index scans: 1
+2026-12-05T16:19:03.151781+00:00 gc-redis-01 postgres[5232]: [84-1] LOG:  duration: 2.937 ms  statement: SELECT id, status FROM events_items WHERE id = 387699
+2026-12-05T16:19:50.272455+00:00 gc-redis-01 postgres[5232]: LOG:  connection authorized: user=app database=events application_name=api
+2026-12-05T16:20:37.756573+00:00 gc-redis-01 postgres[5232]: LOG:  duration: 27.444 ms  statement: UPDATE customers SET phone = '+1-555-0197' WHERE id = 97982
+2026-12-05T16:21:18.168156+00:00 gc-redis-01 postgres[5232]: LOG:  connection authorized: user=app database=events application_name=worker
+2026-12-05T16:22:15.202760+00:00 gc-redis-01 postgres[5232]: [81-1] LOG:  duration: 10.445 ms  statement: SELECT id, status FROM events_items WHERE id = 653186
+2026-12-05T16:22:34.010746+00:00 gc-redis-01 postgres[5232]: LOG:  connection authorized: user=app database=events application_name=api
+2026-12-05T16:22:48.131856+00:00 gc-redis-01 postgres[5232]: [39-1] LOG:  duration: 10.359 ms  statement: SELECT id, status FROM events_items WHERE id = 89703
+2026-12-05T16:23:11.215110+00:00 gc-redis-01 postgres[5232]: LOG:  automatic vacuum of table "events.public.audit": index scans: 1
+2026-12-05T16:23:27.028624+00:00 gc-redis-01 redis[3171]: OOM: rejecting write commands, maxmemory reached (noeviction)
+2026-12-05T16:23:58.980329+00:00 gc-redis-01 postgres[5232]: [58-1] LOG:  duration: 14.708 ms  statement: SELECT id, status FROM events_items WHERE id = 274721
+2026-12-05T16:24:05.039740+00:00 gc-redis-01 postgres[5232]: LOG:  connection authorized: user=app database=events application_name=reports
+2026-12-05T16:24:14.206875+00:00 gc-redis-01 postgres[5232]: [20-1] LOG:  duration: 29.453 ms  statement: SELECT id, status FROM events_items WHERE id = 256130
+2026-12-05T16:24:32.321852+00:00 gc-redis-01 postgres[5232]: [65-1] LOG:  duration: 14.995 ms  statement: SELECT id, status FROM events_items WHERE id = 943585
+2026-12-05T16:24:39.194555+00:00 gc-redis-01 postgres[5232]: LOG:  connection authorized: user=app database=events application_name=reports
+2026-12-05T16:25:47.413291+00:00 gc-redis-01 postgres[5232]: LOG:  duration: 3.321 ms  statement: UPDATE customers SET phone = '+1-555-0133' WHERE id = 54316
+2026-12-05T16:26:27.272908+00:00 gc-redis-01 postgres[5232]: [1-1] LOG:  duration: 29.869 ms  statement: SELECT id, status FROM events_items WHERE id = 801906
+2026-12-05T16:26:52.466784+00:00 gc-redis-01 postgres[5232]: [98-1] LOG:  duration: 29.788 ms  statement: SELECT id, status FROM events_items WHERE id = 133816
+2026-12-05T16:26:53.536491+00:00 gc-redis-01 redis[3171]: OOM: rejecting write commands, maxmemory reached (noeviction)
+2026-12-05T16:26:57.106067+00:00 gc-redis-01 postgres[5232]: LOG:  duration: 14.567 ms  statement: UPDATE customers SET phone = '+1-555-0110' WHERE id = 27430
+2026-12-05T16:27:25.119084+00:00 gc-redis-01 postgres[5232]: LOG:  checkpoint complete: wrote 3463 buffers
+2026-12-05T16:27:42.282742+00:00 gc-redis-01 postgres[5232]: [83-1] LOG:  duration: 13.158 ms  statement: SELECT id, status FROM events_items WHERE id = 980730
+2026-12-05T16:27:42.946896+00:00 gc-redis-01 postgres[5232]: [92-1] LOG:  duration: 12.375 ms  statement: SELECT id, status FROM events_items WHERE id = 333183
+2026-12-05T16:28:42.588424+00:00 gc-redis-01 CRON[27239]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_796ff28e3ef39c7fc3e1402b)
+2026-12-05T16:28:48.183131+00:00 gc-redis-01 postgres[5232]: LOG:  duration: 26.514 ms  statement: UPDATE customers SET phone = '+1-555-0148' WHERE id = 19676
+2026-12-05T16:28:57.825723+00:00 gc-redis-01 CRON[27239]: (postgres) CMD (/usr/local/bin/pg_backup.sh --upload-token tok_fake_da441e2826ce6e6a0963a766)
+2026-12-05T16:30:04.772314+00:00 gc-redis-01 postgres[5232]: LOG:  automatic vacuum of table "events.public.audit": index scans: 1
+2026-12-05T16:30:11.764549+00:00 gc-redis-01 redis[3171]: OOM: rejecting write commands, maxmemory reached (noeviction)
+2026-12-05T16:30:56.191302+00:00 gc-redis-01 postgres[5232]: [41-1] LOG:  duration: 31.651 ms  statement: SELECT id, status FROM events_items WHERE id = 921637
+2026-12-05T16:31:42.737866+00:00 gc-redis-01 postgres[5232]: [26-1] LOG:  duration: 35.869 ms  statement: SELECT id, status FROM events_items WHERE id = 331699
+2026-12-05T16:32:17.433118+00:00 gc-redis-01 postgres[5232]: LOG:  connection authorized: user=app database=events application_name=reports
+2026-12-05T16:32:52.107499+00:00 gc-redis-01 postgres[5232]: [19-1] LOG:  duration: 13.195 ms  statement: SELECT id, status FROM events_items WHERE id = 858987
+2026-12-05T16:33:18.653800+00:00 gc-redis-01 postgres[5232]: LOG:  duration: 11.911 ms  statement: UPDATE customers SET phone = '+1-555-0169' WHERE id = 90766
+2026-12-05T16:34:16.189519+00:00 gc-redis-01 postgres[5232]: [31-1] LOG:  duration: 12.762 ms  statement: SELECT id, status FROM events_items WHERE id = 257889
+2026-12-05T16:34:29.153046+00:00 gc-redis-01 postgres[5232]: LOG:  connection authorized: user=app database=events application_name=reports
+2026-12-05T16:34:31.476346+00:00 gc-redis-01 postgres[5232]: LOG:  checkpoint complete: wrote 1644 buffers
+2026-12-05T16:34:31.929757+00:00 gc-redis-01 redis[3171]: OOM: rejecting write commands, maxmemory reached (noeviction)
+2026-12-05T16:34:36.883638+00:00 gc-redis-01 postgres[5232]: [17-1] LOG:  duration: 18.265 ms  statement: SELECT id, status FROM events_items WHERE id = 28501
+2026-12-05T16:35:19.020185+00:00 gc-redis-01 postgres[5232]: [65-1] LOG:  duration: 6.670 ms  statement: SELECT id, status FROM events_items WHERE id = 100210
+2026-12-05T16:35:19.984165+00:00 gc-redis-01 postgres[5232]: [16-1] LOG:  duration: 12.525 ms  statement: SELECT id, status FROM events_items WHERE id = 686015
+2026-12-05T16:35:29.334243+00:00 gc-redis-01 postgres[5232]: LOG:  connection authorized: user=app database=events application_name=api
+2026-12-05T16:36:10.620499+00:00 gc-redis-01 postgres[5232]: LOG:  connection authorized: user=app database=events application_name=worker
+2026-12-05T16:36:13.761710+00:00 gc-redis-01 postgres[5232]: [44-1] LOG:  duration: 16.707 ms  statement: SELECT id, status FROM events_items WHERE id = 817526
+2026-12-05T16:36:38.369831+00:00 gc-redis-01 postgres[5232]: [60-1] LOG:  duration: 29.556 ms  statement: SELECT id, status FROM events_items WHERE id = 990860
+2026-12-05T16:37:21.560867+00:00 gc-redis-01 postgres[5232]: [13-1] LOG:  duration: 25.125 ms  statement: SELECT id, status FROM events_items WHERE id = 91204
+2026-12-05T16:37:39.217149+00:00 gc-redis-01 postgres[5232]: LOG:  automatic vacuum of table "events.public.audit": index scans: 1
+2026-12-05T16:38:42.593101+00:00 gc-redis-01 postgres[5232]: [45-1] LOG:  duration: 13.559 ms  statement: SELECT id, status FROM events_items WHERE id = 817325
+2026-12-05T16:39:03.727589+00:00 gc-redis-01 postgres[5232]: [17-1] LOG:  duration: 11.304 ms  statement: SELECT id, status FROM events_items WHERE id = 565038
+2026-12-05T16:39:13.402270+00:00 gc-redis-01 postgres[5232]: LOG:  duration: 7.120 ms  statement: SELECT * FROM customers WHERE email = 'vikram.gupta@example.com'
+2026-12-05T16:39:34.867971+00:00 gc-redis-01 postgres[5232]: [84-1] LOG:  duration: 4.682 ms  statement: SELECT id, status FROM events_items WHERE id = 934759

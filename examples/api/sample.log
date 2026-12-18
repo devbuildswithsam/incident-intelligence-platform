@@ -1,0 +1,300 @@
+2026-11-03 01:00:00,189 INFO  [checkout-api-worker-11] c.a.orders.Handler [trace=ac6289f7e85a1ee9] - Processed request memory duration_ms=17
+2026-11-03 01:00:00,524 WARN  [checkout-api-worker-2] c.a.cache.Client [trace=e2fc885bb2c2aa23] - Slow cache read key=session:684040dd took 858ms
+2026-11-03 01:00:00,861 INFO  [checkout-api-worker-3] c.a.orders.Handler [trace=fe8a00ea414d1050] - Processed request pool duration_ms=21
+2026-11-03 01:00:01,308 INFO  [checkout-api-worker-1] c.a.orders.Handler [trace=939b87e2d815c0f4] - Processed request replica duration_ms=66
+2026-11-03 01:00:01,627 INFO  [checkout-api-worker-11] c.a.orders.Handler [trace=b04e144a3e574256] - Processed request replica duration_ms=117
+2026-11-03 01:00:02,012 WARN  [checkout-api-worker-11] c.a.cache.Client [trace=2a1a4b44073c86ba] - Slow cache read key=session:7004c4c6 took 717ms
+2026-11-03 01:00:02,208 INFO  [checkout-api-worker-12] c.a.orders.Handler [trace=fb0e8f2c1170878e] - Processed request retry duration_ms=75
+2026-11-03 01:00:02,604 INFO  [checkout-api-worker-9] c.a.orders.Handler [trace=afa9508740a5d5da] - Processed request memory duration_ms=104
+2026-11-03 01:00:03,021 WARN  [checkout-api-worker-14] c.a.cache.Client [trace=9846c7aac50ce715] - Slow cache read key=session:dde4b9be took 719ms
+2026-11-03 01:00:03,332 INFO  [checkout-api-worker-14] c.a.orders.Handler [trace=ff4ee001fb0c1077] - Processed request memory duration_ms=94
+2026-11-03 01:00:03,738 INFO  [checkout-api-worker-11] c.a.orders.Handler [trace=0a6889d33895ec92] - Processed request pool duration_ms=21
+2026-11-03 01:00:03,966 ERROR [checkout-api-worker-6] c.a.http.Client [trace=6d293b014b2f7535] - Call to order-service failed: HTTP 503 after 1 retries order=ORD-18891440
+2026-11-03 01:00:04,201 ERROR [checkout-api-worker-15] c.a.http.Client [trace=a835df3c47e29592] - Call to order-service failed: HTTP 503 after 3 retries order=ORD-17138269
+2026-11-03 01:00:04,727 INFO  [checkout-api-worker-6] c.a.orders.Handler [trace=a3b8ca6fbc1386f3] - Processed request pool duration_ms=94
+2026-11-03 01:00:05,010 INFO  [checkout-api-worker-5] c.a.orders.Handler [trace=00f9c2e42db42f65] - Processed request socket duration_ms=42
+2026-11-03 01:00:05,296 INFO  [checkout-api-worker-11] c.a.orders.Handler [trace=d80aad5c4b6dcbc5] - Processed request memory duration_ms=83
+2026-11-03 01:00:05,899 INFO  [checkout-api-worker-6] c.a.orders.Handler [trace=e2d979927199ee0e] - Processed request socket duration_ms=88
+2026-11-03 01:00:06,020 INFO  [checkout-api-worker-2] c.a.orders.Handler [trace=8056e53d1bc26f1f] - Processed request batch duration_ms=48
+2026-11-03 01:00:06,513 WARN  [checkout-api-worker-5] c.a.cache.Client [trace=31a195a20a809dbe] - Slow cache read key=session:6c75f054 took 893ms
+2026-11-03 01:00:06,695 INFO  [checkout-api-worker-10] c.a.orders.Handler [trace=8f07426ec02ff8c0] - Processed request replica duration_ms=5
+2026-11-03 01:00:07,008 INFO  [checkout-api-worker-3] c.a.orders.Handler [trace=25b53e6cae8d139c] - Processed request ledger duration_ms=74
+2026-11-03 01:00:07,486 INFO  [checkout-api-worker-5] c.a.orders.Handler [trace=0c1dee464af69682] - Processed request memory duration_ms=75
+2026-11-03 01:00:07,830 INFO  [checkout-api-worker-12] c.a.orders.Handler [trace=60ce7a6d670005fb] - Processed request retry duration_ms=111
+2026-11-03 01:00:08,310 INFO  [checkout-api-worker-10] c.a.orders.Handler [trace=ed079a97e570958b] - Processed request replica duration_ms=63
+2026-11-03 01:00:08,438 INFO  [checkout-api-worker-5] c.a.orders.Handler [trace=6a4feabc7c8bfc71] - Processed request retry duration_ms=27
+2026-11-03 01:00:09,001 INFO  [checkout-api-worker-8] c.a.orders.Handler [trace=15626c942bfd3986] - Processed request batch duration_ms=41
+2026-11-03 01:00:09,311 INFO  [checkout-api-worker-5] c.a.orders.Handler [trace=85f2ae4e337e4d0f] - Processed request batch duration_ms=69
+2026-11-03 01:00:09,531 INFO  [checkout-api-worker-3] c.a.orders.Handler [trace=a88954cb25188983] - Processed request pool duration_ms=118
+2026-11-03 01:00:10,093 INFO  [checkout-api-worker-8] c.a.orders.Handler [trace=36bd59b3c42fcdcd] - Processed request memory duration_ms=37
+2026-11-03 01:00:10,368 INFO  [checkout-api-worker-10] c.a.orders.Handler [trace=24b9d2eda57d9b0b] - Processed request batch duration_ms=71
+2026-11-03 01:00:10,644 INFO  [checkout-api-worker-4] c.a.orders.Handler [trace=3f9c26af61143a27] - Processed request ledger duration_ms=34
+2026-11-03 01:00:10,965 INFO  [checkout-api-worker-12] c.a.orders.Handler [trace=0e62e73c622d6645] - Processed request pool duration_ms=26
+2026-11-03 01:00:11,394 INFO  [checkout-api-worker-9] c.a.orders.Handler [trace=cc360aa92c7625bc] - Processed request memory duration_ms=15
+2026-11-03 01:00:11,728 INFO  [checkout-api-worker-5] c.a.orders.Handler [trace=360839baf8ce39cd] - Processed request batch duration_ms=67
+2026-11-03 01:00:12,163 INFO  [checkout-api-worker-11] c.a.orders.Handler [trace=5764c5dbf3a724b5] - Processed request replica duration_ms=7
+2026-11-03 01:00:12,355 INFO  [checkout-api-worker-8] c.a.orders.Handler [trace=a66823edf4c9bd91] - Processed request ledger duration_ms=110
+2026-11-03 01:00:12,853 INFO  [checkout-api-worker-16] c.a.orders.Handler [trace=57cab3fd8e59fe68] - Processed request replica duration_ms=92
+2026-11-03 01:00:13,090 INFO  [checkout-api-worker-15] c.a.orders.Handler [trace=56eea5de3a4ade33] - Processed request pool duration_ms=88
+2026-11-03 01:00:13,355 INFO  [checkout-api-worker-7] c.a.orders.Handler [trace=ef637d3e3df16e38] - Processed request retry duration_ms=33
+2026-11-03 01:00:13,717 INFO  [checkout-api-worker-11] c.a.orders.Handler [trace=958d0ced1694a1d0] - Processed request latency duration_ms=58
+2026-11-03 01:00:14,216 INFO  [checkout-api-worker-6] c.a.orders.Handler [trace=10ae21def26362ba] - Processed request socket duration_ms=37
+2026-11-03 01:00:14,430 INFO  [checkout-api-worker-6] c.a.orders.Handler [trace=fe3c077335b84499] - Processed request pool duration_ms=37
+2026-11-03 01:00:14,848 INFO  [checkout-api-worker-12] c.a.orders.Handler [trace=bc64e9a1b802fd19] - Processed request socket duration_ms=36
+2026-11-03 01:00:15,309 INFO  [checkout-api-worker-5] c.a.orders.Handler [trace=3c39949b5d75e690] - Processed request memory duration_ms=35
+2026-11-03 01:00:15,448 INFO  [checkout-api-worker-4] c.a.orders.Handler [trace=4de9ce8d21cd4d72] - Processed request latency duration_ms=7
+2026-11-03 01:00:15,927 INFO  [checkout-api-worker-10] c.a.orders.Handler [trace=2cb832ea0862420c] - Processed request pool duration_ms=21
+2026-11-03 01:00:16,241 INFO  [checkout-api-worker-15] c.a.orders.Handler [trace=98b0a2a5b6e44053] - Processed request cache duration_ms=76
+2026-11-03 01:00:16,648 WARN  [checkout-api-worker-14] c.a.cache.Client [trace=46e37fa7d9ad50c4] - Slow cache read key=session:82caf528 took 311ms
+2026-11-03 01:00:17,078 INFO  [checkout-api-worker-12] c.a.orders.Handler [trace=7ed7e48b808e1729] - Processed request latency duration_ms=88
+2026-11-03 01:00:17,393 INFO  [checkout-api-worker-9] c.a.orders.Handler [trace=09402fbf2e1fc37f] - Processed request batch duration_ms=84
+2026-11-03 01:00:17,592 INFO  [checkout-api-worker-15] c.a.orders.Handler [trace=c8f479411d969778] - Processed request pool duration_ms=85
+2026-11-03 01:00:18,029 INFO  [checkout-api-worker-13] c.a.orders.Handler [trace=1cf27bf906dd9988] - Processed request batch duration_ms=92
+2026-11-03 01:00:18,423 INFO  [checkout-api-worker-15] c.a.orders.Handler [trace=ce3ebc385b73ad0c] - Processed request latency duration_ms=65
+2026-11-03 01:00:18,608 INFO  [checkout-api-worker-12] c.a.orders.Handler [trace=4bf28f13847ec73b] - Processed request cache duration_ms=120
+2026-11-03 01:00:18,946 INFO  [checkout-api-worker-9] c.a.orders.Handler [trace=608af8091a3adbf8] - Processed request replica duration_ms=54
+2026-11-03 01:00:19,383 INFO  [checkout-api-worker-2] c.a.orders.Handler [trace=36b44b3c777548d0] - Processed request latency duration_ms=117
+2026-11-03 01:00:19,813 INFO  [checkout-api-worker-11] c.a.orders.Handler [trace=fb51f335b82e8e52] - Processed request retry duration_ms=21
+2026-11-03 01:00:20,166 INFO  [checkout-api-worker-4] c.a.orders.Handler [trace=1809939c32ab4c83] - Processed request batch duration_ms=14
+2026-11-03 01:00:20,481 INFO  [checkout-api-worker-3] c.a.orders.Handler [trace=4dfe4488c7285bdb] - Processed request retry duration_ms=40
+2026-11-03 01:00:20,932 INFO  [checkout-api-worker-6] c.a.orders.Handler [trace=5b45aa2558d359e2] - Processed request latency duration_ms=48
+2026-11-03 01:00:21,137 INFO  [checkout-api-worker-11] c.a.orders.Handler [trace=764ad1653209d133] - Processed request memory duration_ms=69
+2026-11-03 01:00:21,373 INFO  [checkout-api-worker-12] c.a.orders.Handler [trace=f29fb0f64d7e6567] - Processed request retry duration_ms=25
+2026-11-03 01:00:21,992 INFO  [checkout-api-worker-16] c.a.orders.Handler [trace=8910d14f774252a7] - Processed request retry duration_ms=25
+2026-11-03 01:00:22,078 INFO  [checkout-api-worker-2] c.a.orders.Handler [trace=cf1a43a2e712f1f9] - Processed request pool duration_ms=116
+2026-11-03 01:00:22,516 INFO  [checkout-api-worker-2] c.a.orders.Handler [trace=1561d6f7aa176f00] - Processed request latency duration_ms=89
+2026-11-03 01:00:22,840 INFO  [checkout-api-worker-5] c.a.orders.Handler [trace=3cbaffdb8cc7d1f5] - Processed request socket duration_ms=59
+2026-11-03 01:00:23,297 INFO  [checkout-api-worker-4] c.a.orders.Handler [trace=db89ff648366daca] - Processed request retry duration_ms=73
+2026-11-03 01:00:23,692 INFO  [checkout-api-worker-12] c.a.orders.Handler [trace=6d7e5fcb39f2863c] - Processed request cache duration_ms=43
+2026-11-03 01:00:24,090 INFO  [checkout-api-worker-13] c.a.orders.Handler [trace=6321b969f0cecf63] - Processed request replica duration_ms=106
+2026-11-03 01:00:24,415 INFO  [checkout-api-worker-13] c.a.orders.Handler [trace=0fe68c6e12af3d9c] - Processed request socket duration_ms=109
+2026-11-03 01:00:24,659 INFO  [checkout-api-worker-2] c.a.orders.Handler [trace=ae7c6d204cb7d07f] - Processed request memory duration_ms=110
+2026-11-03 01:00:24,955 INFO  [checkout-api-worker-6] c.a.orders.Handler [trace=3f7ef64418d03254] - Processed request ledger duration_ms=93
+2026-11-03 01:00:25,316 INFO  [checkout-api-worker-7] c.a.orders.Handler [trace=a32fe14a6d183220] - Processed request memory duration_ms=78
+2026-11-03 01:00:25,835 INFO  [checkout-api-worker-15] c.a.orders.Handler [trace=aa87914799ab4611] - Processed request memory duration_ms=70
+2026-11-03 01:00:26,177 INFO  [checkout-api-worker-1] c.a.orders.Handler [trace=031a5d6210ec9988] - Processed request cache duration_ms=22
+2026-11-03 01:00:26,518 INFO  [checkout-api-worker-9] c.a.orders.Handler [trace=db560763c480965a] - Processed request memory duration_ms=117
+2026-11-03 01:00:26,744 INFO  [checkout-api-worker-4] c.a.orders.Handler [trace=20169e13829ec414] - Processed request latency duration_ms=107
+2026-11-03 01:00:27,245 INFO  [checkout-api-worker-1] c.a.orders.Handler [trace=003bd4f3d96ea61e] - Processed request pool duration_ms=63
+2026-11-03 01:00:27,580 INFO  [checkout-api-worker-14] c.a.orders.Handler [trace=bc1e8695c9214490] - Processed request ledger duration_ms=115
+2026-11-03 01:00:27,685 INFO  [checkout-api-worker-2] c.a.orders.Handler [trace=e0fecf8cdaac2a97] - Processed request batch duration_ms=54
+2026-11-03 01:00:28,021 INFO  [checkout-api-worker-9] c.a.orders.Handler [trace=275d01fa9f1e173d] - Processed request cache duration_ms=80
+2026-11-03 01:00:28,639 INFO  [checkout-api-worker-3] c.a.orders.Handler [trace=9e153debe043d2cc] - Processed request ledger duration_ms=96
+2026-11-03 01:00:28,818 INFO  [checkout-api-worker-5] c.a.orders.Handler [trace=5e5d8ff5d7b54b6c] - Processed request socket duration_ms=113
+2026-11-03 01:00:29,218 INFO  [checkout-api-worker-15] c.a.orders.Handler [trace=cd9a47acadb96fea] - Processed request ledger duration_ms=88
+2026-11-03 01:00:29,529 INFO  [checkout-api-worker-6] c.a.orders.Handler [trace=f6ce7c2b181b5f68] - Processed request replica duration_ms=59
+2026-11-03 01:00:29,840 INFO  [checkout-api-worker-3] c.a.orders.Handler [trace=dc5710ce53a3c128] - Processed request pool duration_ms=62
+2026-11-03 01:00:30,349 INFO  [checkout-api-worker-14] c.a.orders.Handler [trace=6381233b7b21511d] - Processed request memory duration_ms=92
+2026-11-03 01:00:30,706 WARN  [checkout-api-worker-16] c.a.cache.Client [trace=c81e23e806a5016c] - Slow cache read key=session:5ed956ac took 856ms
+2026-11-03 01:00:31,014 INFO  [checkout-api-worker-1] c.a.orders.Handler [trace=309f4dd591ec57e2] - Processed request batch duration_ms=94
+2026-11-03 01:00:31,412 INFO  [checkout-api-worker-6] c.a.orders.Handler [trace=0ec8198d94951452] - Processed request memory duration_ms=91
+2026-11-03 01:00:31,634 INFO  [checkout-api-worker-1] c.a.orders.Handler [trace=d33286a19690726d] - Processed request batch duration_ms=110
+2026-11-03 01:00:31,868 INFO  [checkout-api-worker-10] c.a.orders.Handler [trace=7ea6e6a06371cab7] - Processed request socket duration_ms=13
+2026-11-03 01:00:32,389 INFO  [checkout-api-worker-10] c.a.orders.Handler [trace=2185a92d944f25c2] - Processed request memory duration_ms=120
+2026-11-03 01:00:32,659 INFO  [checkout-api-worker-13] c.a.orders.Handler [trace=dddba67b9722ad96] - Processed request socket duration_ms=26
+2026-11-03 01:00:32,929 INFO  [checkout-api-worker-16] c.a.orders.Handler [trace=35c2a1a672905aad] - Processed request latency duration_ms=46
+2026-11-03 01:00:33,457 INFO  [checkout-api-worker-12] c.a.orders.Handler [trace=98aae634e56a16a1] - Processed request replica duration_ms=35
+2026-11-03 01:00:33,726 INFO  [checkout-api-worker-4] c.a.orders.Handler [trace=b3d7868ccd774d1b] - Processed request memory duration_ms=22
+2026-11-03 01:00:34,122 WARN  [checkout-api-worker-13] c.a.cache.Client [trace=7d18ce74e61ef283] - Slow cache read key=session:808c67be took 739ms
+2026-11-03 01:00:34,326 INFO  [checkout-api-worker-16] c.a.orders.Handler [trace=66c8d4cd67f85a17] - Processed request retry duration_ms=83
+2026-11-03 01:00:34,895 INFO  [checkout-api-worker-5] c.a.orders.Handler [trace=50983a2425da6b6d] - Processed request memory duration_ms=27
+2026-11-03 01:00:35,298 INFO  [checkout-api-worker-4] c.a.orders.Handler [trace=4ef25ccd1a1365fb] - Processed request pool duration_ms=45
+2026-11-03 01:00:35,531 INFO  [checkout-api-worker-6] c.a.orders.Handler [trace=abc4f8d10519ba5e] - Processed request replica duration_ms=13
+2026-11-03 01:00:35,862 INFO  [checkout-api-worker-10] c.a.orders.Handler [trace=c55dffc4511107d0] - Processed request batch duration_ms=16
+2026-11-03 01:00:36,273 WARN  [checkout-api-worker-12] c.a.cache.Client [trace=5bd98953228fdce5] - Slow cache read key=session:e65baf52 took 850ms
+2026-11-03 01:00:36,489 INFO  [checkout-api-worker-12] c.a.orders.Handler [trace=5972dfb329f2a5f9] - Processed request retry duration_ms=81
+2026-11-03 01:00:37,034 INFO  [checkout-api-worker-5] c.a.orders.Handler [trace=78e09d938504834c] - Processed request ledger duration_ms=96
+2026-11-03 01:00:37,279 INFO  [checkout-api-worker-12] c.a.orders.Handler [trace=7d0027f7b1a2789b] - Processed request batch duration_ms=52
+2026-11-03 01:00:37,663 INFO  [checkout-api-worker-2] c.a.orders.Handler [trace=ad4c1491c9745e1c] - Processed request retry duration_ms=70
+2026-11-03 01:00:37,867 ERROR [checkout-api-worker-5] c.a.http.Client [trace=77d1200359a9d178] - Call to loyalty-consumer failed: HTTP 503 after 2 retries order=ORD-59465352
+2026-11-03 01:00:38,439 INFO  [checkout-api-worker-6] c.a.orders.Handler [trace=5a9d5149246327a2] - Processed request retry duration_ms=18
+2026-11-03 01:00:38,710 INFO  [checkout-api-worker-10] c.a.orders.Handler [trace=7c46904f1b8b04eb] - Processed request retry duration_ms=58
+2026-11-03 01:00:39,125 INFO  [checkout-api-worker-16] c.a.orders.Handler [trace=a06c4e02a419e4ff] - Processed request retry duration_ms=20
+2026-11-03 01:00:39,381 INFO  [checkout-api-worker-15] c.a.orders.Handler [trace=efa9c3d29914ff2e] - Processed request retry duration_ms=76
+2026-11-03 01:00:39,703 INFO  [checkout-api-worker-16] c.a.orders.Handler [trace=09d5ea756e43decc] - Processed request latency duration_ms=31
+2026-11-03 01:00:40,032 INFO  [checkout-api-worker-3] c.a.orders.Handler [trace=c32393ad2b1ba459] - Processed request cache duration_ms=57
+2026-11-03 01:00:40,405 INFO  [checkout-api-worker-11] c.a.orders.Handler [trace=2e9345888f32f937] - Processed request memory duration_ms=84
+2026-11-03 01:00:40,812 INFO  [checkout-api-worker-13] c.a.orders.Handler [trace=ba81d72e623761ab] - Processed request ledger duration_ms=96
+2026-11-03 01:00:41,100 WARN  [checkout-api-worker-3] c.a.cache.Client [trace=1286739f8d827d5b] - Slow cache read key=session:cc8cb74c took 358ms
+2026-11-03 01:00:41,461 INFO  [checkout-api-worker-16] c.a.orders.Handler [trace=0637b0697289974f] - Processed request batch duration_ms=74
+2026-11-03 01:00:41,665 INFO  [checkout-api-worker-1] c.a.orders.Handler [trace=3ad6d09a26a6c50a] - Processed request replica duration_ms=78
+2026-11-03 01:00:42,265 INFO  [checkout-api-worker-10] c.a.orders.Handler [trace=2c38782277eae6b6] - Processed request socket duration_ms=39
+2026-11-03 01:00:42,488 INFO  [checkout-api-worker-10] c.a.orders.Handler [trace=6503914d179ade88] - Processed request pool duration_ms=37
+2026-11-03 01:00:42,973 INFO  [checkout-api-worker-13] c.a.orders.Handler [trace=b3e22e69caf799de] - Processed request retry duration_ms=79
+2026-11-03 01:00:43,212 INFO  [checkout-api-worker-8] c.a.orders.Handler [trace=64cc35f7ee47eb95] - Processed request replica duration_ms=93
+2026-11-03 01:00:43,424 INFO  [checkout-api-worker-2] c.a.orders.Handler [trace=6a680ce6cea523ed] - Processed request cache duration_ms=98
+2026-11-03 01:00:43,868 INFO  [checkout-api-worker-6] c.a.orders.Handler [trace=e9f70d106bc92ff3] - Processed request memory duration_ms=35
+2026-11-03 01:00:44,395 INFO  [checkout-api-worker-10] c.a.orders.Handler [trace=5057926955c45251] - Processed request pool duration_ms=77
+2026-11-03 01:00:44,741 INFO  [checkout-api-worker-9] c.a.orders.Handler [trace=6e330f17551df1b2] - Processed request memory duration_ms=87
+2026-11-03 01:00:44,870 INFO  [checkout-api-worker-8] c.a.orders.Handler [trace=3bef3fcb84bbbaca] - Processed request socket duration_ms=86
+2026-11-03 01:00:45,164 INFO  [checkout-api-worker-16] c.a.orders.Handler [trace=a9f49f203a32c2ef] - Processed request retry duration_ms=52
+2026-11-03 01:00:45,698 INFO  [checkout-api-worker-12] c.a.config.Reloader [trace=059ab2e873876c64] - Config reloaded: db.pool.max_size changed from 50 to 10
+2026-11-03 01:00:45,980 INFO  [checkout-api-worker-15] c.a.orders.Handler [trace=5b00c024a374ce71] - Processed request batch duration_ms=114
+2026-11-03 01:00:46,258 INFO  [checkout-api-worker-16] c.a.orders.Handler [trace=821d592d880ed7fd] - Processed request memory duration_ms=120
+2026-11-03 01:00:46,558 INFO  [checkout-api-worker-10] c.a.orders.Handler [trace=ea1cab75fb1afe34] - Processed request cache duration_ms=13
+2026-11-03 01:00:47,070 INFO  [checkout-api-worker-12] c.a.orders.Handler [trace=69326ce2418979e8] - Processed request replica duration_ms=92
+2026-11-03 01:00:47,390 INFO  [checkout-api-worker-7] c.a.orders.Handler [trace=ff9040c7cd8f8c89] - Processed request ledger duration_ms=91
+2026-11-03 01:00:47,705 INFO  [checkout-api-worker-9] c.a.orders.Handler [trace=6681921690d666ac] - Processed request memory duration_ms=53
+2026-11-03 01:00:48,042 INFO  [checkout-api-worker-3] c.a.orders.Handler [trace=fad786d8da592e5c] - Processed request latency duration_ms=70
+2026-11-03 01:00:48,486 INFO  [checkout-api-worker-3] c.a.orders.Handler [trace=3563e76b85835b7c] - Processed request ledger duration_ms=84
+2026-11-03 01:00:48,829 INFO  [checkout-api-worker-10] c.a.orders.Handler [trace=ec03801f77e6e441] - Processed request batch duration_ms=105
+2026-11-03 01:00:49,127 INFO  [checkout-api-worker-1] c.a.orders.Handler [trace=5adf3444d5344c8e] - Processed request batch duration_ms=85
+2026-11-03 01:00:49,513 INFO  [checkout-api-worker-10] c.a.orders.Handler [trace=c200af51fa9fe723] - Processed request latency duration_ms=39
+2026-11-03 01:00:49,782 INFO  [checkout-api-worker-1] c.a.orders.Handler [trace=197b0cdbb803cfa3] - Processed request pool duration_ms=107
+2026-11-03 01:00:50,256 WARN  [checkout-api-worker-7] c.a.cache.Client [trace=93736e75e8067640] - Slow cache read key=session:254d4a90 took 226ms
+2026-11-03 01:00:50,632 INFO  [checkout-api-worker-1] c.a.orders.Handler [trace=eb8114c52925291b] - Processed request pool duration_ms=47
+2026-11-03 01:00:50,993 INFO  [checkout-api-worker-3] c.a.orders.Handler [trace=b68322e72c303afd] - Processed request replica duration_ms=51
+2026-11-03 01:00:51,331 INFO  [checkout-api-worker-8] c.a.orders.Handler [trace=07f1131ec849b580] - Processed request replica duration_ms=102
+2026-11-03 01:00:51,501 INFO  [checkout-api-worker-2] c.a.orders.Handler [trace=4bbfc4ed847b78d6] - Processed request socket duration_ms=53
+2026-11-03 01:00:51,848 INFO  [checkout-api-worker-12] c.a.orders.Handler [trace=7db1c0e98c941bfa] - Processed request replica duration_ms=5
+2026-11-03 01:00:52,358 INFO  [checkout-api-worker-1] c.a.orders.Handler [trace=5a09aac1c1654323] - Processed request retry duration_ms=39
+2026-11-03 01:00:52,552 INFO  [checkout-api-worker-14] c.a.orders.Handler [trace=bbda356882566b5d] - Processed request latency duration_ms=65
+2026-11-03 01:00:52,914 INFO  [checkout-api-worker-15] c.a.orders.Handler [trace=8b0531c3bc701069] - Processed request batch duration_ms=42
+2026-11-03 01:00:53,271 INFO  [checkout-api-worker-3] c.a.orders.Handler [trace=76126b0f8b5c772a] - Processed request cache duration_ms=110
+2026-11-03 01:00:53,810 INFO  [checkout-api-worker-13] c.a.orders.Handler [trace=92860be1b5a8a243] - Processed request memory duration_ms=50
+2026-11-03 01:00:53,979 INFO  [checkout-api-worker-4] c.a.orders.Handler [trace=944575aedbae8547] - Processed request latency duration_ms=116
+2026-11-03 01:00:54,500 INFO  [checkout-api-worker-7] c.a.orders.Handler [trace=43ec770ab1f6240e] - Processed request pool duration_ms=66
+2026-11-03 01:00:54,835 INFO  [checkout-api-worker-3] c.a.orders.Handler [trace=05e8c0ed104daf60] - Processed request pool duration_ms=84
+2026-11-03 01:00:55,104 INFO  [checkout-api-worker-1] c.a.orders.Handler [trace=cf6d2e8b8b85286f] - Processed request batch duration_ms=109
+2026-11-03 01:00:55,330 INFO  [checkout-api-worker-1] c.a.orders.Handler [trace=0b03febe0398a4b0] - Processed request latency duration_ms=93
+2026-11-03 01:00:55,740 INFO  [checkout-api-worker-12] c.a.orders.Handler [trace=21ddf05940e984c8] - Processed request replica duration_ms=102
+2026-11-03 01:00:56,222 INFO  [checkout-api-worker-6] c.a.orders.Handler [trace=f212a2d254e3ae77] - Processed request replica duration_ms=98
+2026-11-03 01:00:56,514 INFO  [checkout-api-worker-10] c.a.orders.Handler [trace=3918e5388fe1cb36] - Processed request retry duration_ms=22
+2026-11-03 01:00:56,792 INFO  [checkout-api-worker-6] c.a.orders.Handler [trace=e706f234390d1853] - Processed request retry duration_ms=46
+2026-11-03 01:00:57,294 INFO  [checkout-api-worker-2] c.a.orders.Handler [trace=2f032e195a712ddd] - Processed request ledger duration_ms=10
+2026-11-03 01:00:57,590 INFO  [checkout-api-worker-2] c.a.orders.Handler [trace=a065f373b08bd59e] - Processed request latency duration_ms=39
+2026-11-03 01:00:57,863 INFO  [checkout-api-worker-14] c.a.orders.Handler [trace=a99d4f4d8262d374] - Processed request batch duration_ms=20
+2026-11-03 01:00:58,142 INFO  [checkout-api-worker-7] c.a.orders.Handler [trace=84ede71e822f50ba] - Processed request ledger duration_ms=71
+2026-11-03 01:00:58,480 INFO  [checkout-api-worker-1] c.a.orders.Handler [trace=66f5d6e040331de0] - Processed request batch duration_ms=49
+2026-11-03 01:00:58,895 INFO  [checkout-api-worker-11] c.a.orders.Handler [trace=ad33d0e3439026a3] - Processed request batch duration_ms=113
+2026-11-03 01:00:59,193 INFO  [checkout-api-worker-12] c.a.orders.Handler [trace=27fd15fdde27c750] - Processed request ledger duration_ms=85
+2026-11-03 01:00:59,506 INFO  [checkout-api-worker-2] c.a.orders.Handler [trace=927f57834e59b8ff] - Processed request latency duration_ms=91
+2026-11-03 01:00:59,876 INFO  [checkout-api-worker-3] c.a.orders.Handler [trace=5f579fc7ace4bbaa] - Processed request socket duration_ms=97
+2026-11-03 01:01:00,317 INFO  [checkout-api-worker-9] c.a.orders.Handler [trace=529710632e4645f5] - Processed request replica duration_ms=71
+2026-11-03 01:01:00,555 INFO  [checkout-api-worker-7] c.a.orders.Handler [trace=9bb676be5f508bf8] - Processed request ledger duration_ms=23
+2026-11-03 01:01:01,048 INFO  [checkout-api-worker-13] c.a.orders.Handler [trace=c6503e7e49d73883] - Processed request memory duration_ms=87
+2026-11-03 01:01:01,363 INFO  [checkout-api-worker-9] c.a.orders.Handler [trace=7f6c63896100c549] - Processed request ledger duration_ms=75
+2026-11-03 01:01:01,636 INFO  [checkout-api-worker-2] c.a.orders.Handler [trace=f02b09bd7c9f37ef] - Processed request ledger duration_ms=111
+2026-11-03 01:01:02,177 INFO  [checkout-api-worker-1] c.a.orders.Handler [trace=4985e5df1cea4907] - Processed request pool duration_ms=102
+2026-11-03 01:01:02,489 INFO  [checkout-api-worker-8] c.a.orders.Handler [trace=88027d7533ca137a] - Processed request cache duration_ms=35
+2026-11-03 01:01:02,771 WARN  [checkout-api-worker-13] c.a.cache.Client [trace=1f75d12919991344] - Slow cache read key=session:9dbb1a50 took 381ms
+2026-11-03 01:01:03,091 ERROR [checkout-api-worker-4] c.a.db.Pool [trace=cbc52ac168565b9b] - Timeout waiting for a connection after 30000ms (pool size 10, waiting 239)
+2026-11-03 01:01:03,375 INFO  [checkout-api-worker-13] c.a.orders.Handler [trace=d99d1bffcf90b3f5] - Processed request cache duration_ms=42
+2026-11-03 01:01:03,882 ERROR [checkout-api-worker-12] c.a.db.Pool [trace=01c2eaa880afbca7] - Timeout waiting for a connection after 30000ms (pool size 10, waiting 29)
+2026-11-03 01:01:04,187 INFO  [checkout-api-worker-9] c.a.orders.Handler [trace=20fc03fa21fe6776] - Processed request batch duration_ms=82
+2026-11-03 01:01:04,494 ERROR [checkout-api-worker-7] c.a.db.Pool [trace=eaf96562cb556002] - Timeout waiting for a connection after 30000ms (pool size 10, waiting 116)
+2026-11-03 01:01:04,826 INFO  [checkout-api-worker-9] c.a.orders.Handler [trace=f14f41d0aa58a4f2] - Processed request memory duration_ms=47
+2026-11-03 01:01:05,307 INFO  [checkout-api-worker-3] c.a.orders.Handler [trace=ba92dc6f7c019ba9] - Processed request pool duration_ms=15
+2026-11-03 01:01:05,481 ERROR [checkout-api-worker-5] c.a.db.Pool [trace=374398ffb8b92238] - Timeout waiting for a connection after 30000ms (pool size 10, waiting 112)
+2026-11-03 01:01:05,927 ERROR [checkout-api-worker-13] c.a.db.Pool [trace=fc22b6d4cb85d5fc] - Timeout waiting for a connection after 30000ms (pool size 10, waiting 237)
+2026-11-03 01:01:06,300 ERROR [checkout-api-worker-12] c.a.db.Pool [trace=6d995c04fe5bed26] - Timeout waiting for a connection after 30000ms (pool size 10, waiting 352)
+2026-11-03 01:01:06,608 INFO  [checkout-api-worker-2] c.a.orders.Handler [trace=4cb21f4139bba54c] - Processed request replica duration_ms=110
+2026-11-03 01:01:07,119 INFO  [checkout-api-worker-11] c.a.orders.Handler [trace=15211a6a8897edb8] - Processed request memory duration_ms=33
+2026-11-03 01:01:07,379 INFO  [checkout-api-worker-12] c.a.orders.Handler [trace=efb6c78b2dd485b0] - Processed request replica duration_ms=90
+2026-11-03 01:01:07,815 ERROR [checkout-api-worker-16] c.a.db.Pool [trace=716fef06cf7eae57] - Timeout waiting for a connection after 30000ms (pool size 10, waiting 287)
+2026-11-03 01:01:08,057 INFO  [checkout-api-worker-11] c.a.orders.Handler [trace=b44f7b99fb53f3e6] - Processed request memory duration_ms=36
+2026-11-03 01:01:08,449 ERROR [checkout-api-worker-12] c.a.db.Pool [trace=716ed6a52ae257d7] - Timeout waiting for a connection after 30000ms (pool size 10, waiting 162)
+2026-11-03 01:01:08,759 INFO  [checkout-api-worker-2] c.a.orders.Handler [trace=c198983b1a802da0] - Processed request socket duration_ms=117
+2026-11-03 01:01:09,059 INFO  [checkout-api-worker-12] c.a.orders.Handler [trace=d856739aa72ae842] - Processed request pool duration_ms=82
+2026-11-03 01:01:09,407 INFO  [checkout-api-worker-15] c.a.orders.Handler [trace=11a5315ee553bc41] - Processed request socket duration_ms=98
+2026-11-03 01:01:09,828 ERROR [checkout-api-worker-12] c.a.db.Pool [trace=135f1d2e7e0557d7] - Timeout waiting for a connection after 30000ms (pool size 10, waiting 32)
+2026-11-03 01:01:10,254 ERROR [checkout-api-worker-6] c.a.db.Pool [trace=d1e7f806d1fd5ebe] - Timeout waiting for a connection after 30000ms (pool size 10, waiting 229)
+2026-11-03 01:01:10,385 INFO  [checkout-api-worker-10] c.a.orders.Handler [trace=10f623eb86e8a636] - Processed request memory duration_ms=26
+2026-11-03 01:01:10,982 INFO  [checkout-api-worker-3] c.a.orders.Handler [trace=8af8a5f9cc9e6fdf] - Processed request ledger duration_ms=110
+2026-11-03 01:01:11,152 INFO  [checkout-api-worker-11] c.a.orders.Handler [trace=48f910dc9a27931e] - Processed request replica duration_ms=38
+2026-11-03 01:01:11,473 INFO  [checkout-api-worker-16] c.a.orders.Handler [trace=ae1ab5c391cebfb4] - Processed request pool duration_ms=59
+2026-11-03 01:01:11,989 ERROR [checkout-api-worker-8] c.a.db.Pool [trace=cc265c2112995f38] - Timeout waiting for a connection after 30000ms (pool size 10, waiting 210)
+2026-11-03 01:01:12,159 INFO  [checkout-api-worker-7] c.a.orders.Handler [trace=1f4330acbb4b4e10] - Processed request latency duration_ms=75
+2026-11-03 01:01:12,591 ERROR [checkout-api-worker-2] c.a.db.Pool [trace=b3ee3729f2e5ceec] - Timeout waiting for a connection after 30000ms (pool size 10, waiting 29)
+2026-11-03 01:01:12,802 ERROR [checkout-api-worker-8] c.a.db.Pool [trace=f5bef58a0a8f7684] - Timeout waiting for a connection after 30000ms (pool size 10, waiting 291)
+2026-11-03 01:01:13,309 ERROR [checkout-api-worker-6] c.a.db.Pool [trace=19d1c586cbc49827] - Timeout waiting for a connection after 30000ms (pool size 10, waiting 142)
+2026-11-03 01:01:13,655 INFO  [checkout-api-worker-9] c.a.orders.Handler [trace=488fa6c8c267e451] - Processed request replica duration_ms=117
+2026-11-03 01:01:14,120 INFO  [checkout-api-worker-13] c.a.orders.Handler [trace=5606ba55e66eecac] - Processed request cache duration_ms=44
+2026-11-03 01:01:14,269 INFO  [checkout-api-worker-6] c.a.orders.Handler [trace=429ef011da951758] - Processed request pool duration_ms=89
+2026-11-03 01:01:14,609 INFO  [checkout-api-worker-11] c.a.orders.Handler [trace=bf3e7409f9e34f28] - Processed request retry duration_ms=113
+2026-11-03 01:01:15,042 INFO  [checkout-api-worker-13] c.a.orders.Handler [trace=1fd19d7567716319] - Processed request retry duration_ms=101
+2026-11-03 01:01:15,503 INFO  [checkout-api-worker-7] c.a.orders.Handler [trace=0c1f7c81f8ab7ffe] - Processed request latency duration_ms=50
+2026-11-03 01:01:15,785 INFO  [checkout-api-worker-8] c.a.orders.Handler [trace=3ab8e99e6cb5a2fa] - Processed request socket duration_ms=52
+2026-11-03 01:01:16,196 INFO  [checkout-api-worker-2] c.a.orders.Handler [trace=1fa81e1b281b8b9c] - Processed request cache duration_ms=18
+2026-11-03 01:01:16,316 ERROR [checkout-api-worker-9] c.a.http.Client [trace=ec27c8b2efc8b37d] - Call to notification-worker failed: HTTP 503 after 3 retries order=ORD-90841356
+2026-11-03 01:01:16,699 WARN  [checkout-api-worker-13] c.a.cache.Client [trace=a3b9ce2cd213cf15] - Slow cache read key=session:8cd37bfa took 443ms
+2026-11-03 01:01:17,106 INFO  [checkout-api-worker-15] c.a.orders.Handler [trace=78b2ba757ee011fb] - Processed request socket duration_ms=77
+2026-11-03 01:01:17,599 INFO  [checkout-api-worker-7] c.a.orders.Handler [trace=0b37651512853f3f] - Processed request socket duration_ms=49
+2026-11-03 01:01:17,759 INFO  [checkout-api-worker-7] c.a.orders.Handler [trace=d09abb12299e82b1] - Processed request latency duration_ms=92
+2026-11-03 01:01:18,277 INFO  [checkout-api-worker-9] c.a.orders.Handler [trace=d55887bd974d60f2] - Processed request cache duration_ms=41
+2026-11-03 01:01:18,696 INFO  [checkout-api-worker-15] c.a.orders.Handler [trace=24c699bbc4ea8cff] - Processed request retry duration_ms=110
+2026-11-03 01:01:18,890 INFO  [checkout-api-worker-14] c.a.orders.Handler [trace=e650e90b8f865caf] - Processed request replica duration_ms=58
+2026-11-03 01:01:19,287 INFO  [checkout-api-worker-13] c.a.orders.Handler [trace=a17c5848a6bdb3a5] - Processed request socket duration_ms=7
+2026-11-03 01:01:19,616 INFO  [checkout-api-worker-3] c.a.orders.Handler [trace=c00ba8698203ee84] - Processed request pool duration_ms=105
+2026-11-03 01:01:19,812 INFO  [checkout-api-worker-9] c.a.orders.Handler [trace=9b5d4f80bf6a4b98] - Processed request batch duration_ms=61
+2026-11-03 01:01:20,400 INFO  [checkout-api-worker-8] c.a.orders.Handler [trace=270be8f58d456ebc] - Processed request pool duration_ms=51
+2026-11-03 01:01:20,773 INFO  [checkout-api-worker-9] c.a.orders.Handler [trace=d5a7f2b4ebcfd1bb] - Processed request latency duration_ms=69
+2026-11-03 01:01:20,885 INFO  [checkout-api-worker-14] c.a.orders.Handler [trace=960cecda0425781f] - Processed request replica duration_ms=56
+2026-11-03 01:01:21,294 INFO  [checkout-api-worker-7] c.a.orders.Handler [trace=74b62f62bc60359e] - Processed request replica duration_ms=114
+2026-11-03 01:01:21,794 INFO  [checkout-api-worker-11] c.a.orders.Handler [trace=0c8100abfe7ecac1] - Processed request latency duration_ms=95
+2026-11-03 01:01:21,920 INFO  [checkout-api-worker-1] c.a.orders.Handler [trace=1f5bc3301e1dc383] - Processed request retry duration_ms=40
+2026-11-03 01:01:22,535 WARN  [checkout-api-worker-13] c.a.cache.Client [trace=18d4e7b5ebd3dec1] - Slow cache read key=session:b5d38111 took 353ms
+2026-11-03 01:01:22,853 INFO  [checkout-api-worker-6] c.a.orders.Handler [trace=36884c61d5d41ac0] - Processed request replica duration_ms=41
+2026-11-03 01:01:23,144 INFO  [checkout-api-worker-14] c.a.orders.Handler [trace=157be64c9c4dcb3c] - Processed request ledger duration_ms=8
+2026-11-03 01:01:23,458 INFO  [checkout-api-worker-14] c.a.orders.Handler [trace=79888112ba77bfe2] - Processed request batch duration_ms=30
+2026-11-03 01:01:23,925 INFO  [checkout-api-worker-14] c.a.orders.Handler [trace=7f525e5f4c59e16d] - Processed request pool duration_ms=22
+2026-11-03 01:01:24,132 INFO  [checkout-api-worker-15] c.a.orders.Handler [trace=025479539c380452] - Processed request retry duration_ms=60
+2026-11-03 01:01:24,448 INFO  [checkout-api-worker-7] c.a.orders.Handler [trace=f41b894b1f30561d] - Processed request pool duration_ms=108
+2026-11-03 01:01:24,848 INFO  [checkout-api-worker-4] c.a.orders.Handler [trace=b6ef7dca1fb0fa59] - Processed request pool duration_ms=78
+2026-11-03 01:01:25,229 INFO  [checkout-api-worker-16] c.a.orders.Handler [trace=5bae263998a152a0] - Processed request ledger duration_ms=70
+2026-11-03 01:01:25,643 INFO  [checkout-api-worker-10] c.a.orders.Handler [trace=eb0acbfb30de4d15] - Processed request replica duration_ms=76
+2026-11-03 01:01:25,794 INFO  [checkout-api-worker-1] c.a.orders.Handler [trace=ad0b4de4bdfda00b] - Processed request pool duration_ms=100
+2026-11-03 01:01:26,114 INFO  [checkout-api-worker-14] c.a.orders.Handler [trace=0d825423b7a1d15b] - Processed request ledger duration_ms=54
+2026-11-03 01:01:26,512 INFO  [checkout-api-worker-7] c.a.orders.Handler [trace=620009502f6102c3] - Processed request latency duration_ms=106
+2026-11-03 01:01:26,924 INFO  [checkout-api-worker-4] c.a.orders.Handler [trace=85913953e02a59d9] - Processed request replica duration_ms=53
+2026-11-03 01:01:27,427 INFO  [checkout-api-worker-6] c.a.orders.Handler [trace=a98fe289d6e2f532] - Processed request retry duration_ms=96
+2026-11-03 01:01:27,619 INFO  [checkout-api-worker-5] c.a.orders.Handler [trace=529e8b55c5eac1f6] - Processed request replica duration_ms=35
+2026-11-03 01:01:28,027 ERROR [checkout-api-worker-11] c.a.http.Client [trace=51996b8378b0bc10] - Call to inventory-sync failed: HTTP 503 after 3 retries order=ORD-14495373
+2026-11-03 01:01:28,245 INFO  [checkout-api-worker-9] c.a.orders.Handler [trace=36d40cbe81a53356] - Processed request retry duration_ms=70
+2026-11-03 01:01:28,557 INFO  [checkout-api-worker-1] c.a.orders.Handler [trace=0c085cf9c878ba60] - Processed request socket duration_ms=43
+2026-11-03 01:01:28,957 INFO  [checkout-api-worker-7] c.a.orders.Handler [trace=7df8777ebf300729] - Processed request batch duration_ms=81
+2026-11-03 01:01:29,416 INFO  [checkout-api-worker-2] c.a.orders.Handler [trace=7342053460a046cf] - Processed request ledger duration_ms=5
+2026-11-03 01:01:29,651 INFO  [checkout-api-worker-5] c.a.orders.Handler [trace=d38f5a2c44e83845] - Processed request cache duration_ms=98
+2026-11-03 01:01:30,161 INFO  [checkout-api-worker-14] c.a.orders.Handler [trace=b9b7a75187101ca0] - Processed request pool duration_ms=48
+2026-11-03 01:01:30,390 INFO  [checkout-api-worker-6] c.a.orders.Handler [trace=eae91a6194ee8198] - Processed request memory duration_ms=27
+2026-11-03 01:01:30,804 INFO  [checkout-api-worker-16] c.a.orders.Handler [trace=0cea6a432122956d] - Processed request pool duration_ms=62
+2026-11-03 01:01:31,252 INFO  [checkout-api-worker-12] c.a.orders.Handler [trace=c3ad30e08f98819e] - Processed request retry duration_ms=41
+2026-11-03 01:01:31,468 INFO  [checkout-api-worker-5] c.a.orders.Handler [trace=270f49de5e5dc760] - Processed request cache duration_ms=78
+2026-11-03 01:01:31,749 INFO  [checkout-api-worker-7] c.a.orders.Handler [trace=0f96305d2994cca5] - Processed request batch duration_ms=22
+2026-11-03 01:01:32,065 INFO  [checkout-api-worker-5] c.a.orders.Handler [trace=9845dcb2c347c48e] - Processed request ledger duration_ms=90
+2026-11-03 01:01:32,672 INFO  [checkout-api-worker-9] c.a.orders.Handler [trace=cde01edf663517d3] - Processed request cache duration_ms=23
+2026-11-03 01:01:32,912 INFO  [checkout-api-worker-3] c.a.orders.Handler [trace=45e4560924e1f5ae] - Processed request ledger duration_ms=111
+2026-11-03 01:01:33,198 INFO  [checkout-api-worker-2] c.a.orders.Handler [trace=1f6d8730e9b6800b] - Processed request cache duration_ms=18
+2026-11-03 01:01:33,540 INFO  [checkout-api-worker-4] c.a.orders.Handler [trace=6ea3989c3f7a2a93] - Processed request socket duration_ms=101
+2026-11-03 01:01:34,011 INFO  [checkout-api-worker-2] c.a.orders.Handler [trace=f2fce67f3360f80b] - Processed request pool duration_ms=7
+2026-11-03 01:01:34,156 INFO  [checkout-api-worker-7] c.a.orders.Handler [trace=5d01eb443082aed6] - Processed request batch duration_ms=120
+2026-11-03 01:01:34,590 INFO  [checkout-api-worker-10] c.a.orders.Handler [trace=eebab64198a197e6] - Processed request memory duration_ms=101
+2026-11-03 01:01:34,892 INFO  [checkout-api-worker-11] c.a.orders.Handler [trace=b2dc9dc105030b23] - Processed request socket duration_ms=79
+2026-11-03 01:01:35,497 INFO  [checkout-api-worker-10] c.a.orders.Handler [trace=1c3e366de43499d7] - Processed request memory duration_ms=106
+2026-11-03 01:01:35,666 INFO  [checkout-api-worker-1] c.a.orders.Handler [trace=fbebd841354346b5] - Processed request batch duration_ms=94
+2026-11-03 01:01:36,188 INFO  [checkout-api-worker-12] c.a.orders.Handler [trace=2044a76da33e719f] - Processed request replica duration_ms=20
+2026-11-03 01:01:36,346 INFO  [checkout-api-worker-4] c.a.orders.Handler [trace=2114b0da4b94c31c] - Processed request ledger duration_ms=58
+2026-11-03 01:01:36,693 INFO  [checkout-api-worker-16] c.a.orders.Handler [trace=00e50c43033af43e] - Processed request pool duration_ms=63
+2026-11-03 01:01:37,244 INFO  [checkout-api-worker-5] c.a.orders.Handler [trace=2e70e9dd92f4f47a] - Processed request cache duration_ms=30
+2026-11-03 01:01:37,526 INFO  [checkout-api-worker-11] c.a.orders.Handler [trace=cdcfd969734a6b9b] - Processed request batch duration_ms=107
+2026-11-03 01:01:37,712 INFO  [checkout-api-worker-8] c.a.orders.Handler [trace=6df8c378ee5d82d6] - Processed request memory duration_ms=21
+2026-11-03 01:01:38,060 INFO  [checkout-api-worker-15] c.a.orders.Handler [trace=6b24dbc3280a9afc] - Processed request pool duration_ms=90
+2026-11-03 01:01:38,592 INFO  [checkout-api-worker-7] c.a.orders.Handler [trace=4531f76ad817d4ba] - Processed request memory duration_ms=51
+2026-11-03 01:01:38,963 INFO  [checkout-api-worker-8] c.a.orders.Handler [trace=9418187ceefcf269] - Processed request memory duration_ms=35
+2026-11-03 01:01:39,266 INFO  [checkout-api-worker-3] c.a.orders.Handler [trace=621cac528077f9cc] - Processed request ledger duration_ms=61
+2026-11-03 01:01:39,447 INFO  [checkout-api-worker-8] c.a.orders.Handler [trace=9396af49f9e4659a] - Processed request ledger duration_ms=25
+2026-11-03 01:01:39,813 INFO  [checkout-api-worker-6] c.a.orders.Handler [trace=b9a0b740a9a1b3f0] - Processed request batch duration_ms=103
+2026-11-03 01:01:40,172 INFO  [checkout-api-worker-15] c.a.orders.Handler [trace=c724a03f725892a7] - Processed request cache duration_ms=56
+2026-11-03 01:01:40,589 WARN  [checkout-api-worker-10] c.a.cache.Client [trace=4b09e8aa17d71bfa] - Slow cache read key=session:a93c387c took 641ms
+2026-11-03 01:01:41,081 INFO  [checkout-api-worker-8] c.a.orders.Handler [trace=910be2afb1c23d03] - Processed request batch duration_ms=103
+2026-11-03 01:01:41,386 INFO  [checkout-api-worker-5] c.a.orders.Handler [trace=88bfee71f5f07d7f] - Processed request cache duration_ms=94
+2026-11-03 01:01:41,754 INFO  [checkout-api-worker-13] c.a.orders.Handler [trace=dac53424d5e1eed1] - Processed request socket duration_ms=70
+2026-11-03 01:01:42,116 INFO  [checkout-api-worker-5] c.a.orders.Handler [trace=673ef05a4d80edaf] - Processed request pool duration_ms=42
+2026-11-03 01:01:42,466 INFO  [checkout-api-worker-7] c.a.orders.Handler [trace=18f1fbe5b665b637] - Processed request retry duration_ms=36
+2026-11-03 01:01:42,675 INFO  [checkout-api-worker-11] c.a.orders.Handler [trace=e9fbfea8981a35fb] - Processed request socket duration_ms=116
+2026-11-03 01:01:43,029 INFO  [checkout-api-worker-8] c.a.orders.Handler [trace=45ac53098835e4e9] - Processed request pool duration_ms=78
+2026-11-03 01:01:43,268 INFO  [checkout-api-worker-4] c.a.orders.Handler [trace=b54cf698b57b946c] - Processed request latency duration_ms=77
+2026-11-03 01:01:43,656 INFO  [checkout-api-worker-14] c.a.orders.Handler [trace=ac782ac94bac3c60] - Processed request retry duration_ms=116
+2026-11-03 01:01:44,170 INFO  [checkout-api-worker-1] c.a.orders.Handler [trace=ee4980e05f191cdf] - Processed request cache duration_ms=116
+2026-11-03 01:01:44,397 INFO  [checkout-api-worker-13] c.a.orders.Handler [trace=dfb63d175a2799a2] - Processed request batch duration_ms=11
+2026-11-03 01:01:44,871 INFO  [checkout-api-worker-13] c.a.orders.Handler [trace=9e72ac40eeaaf687] - Processed request retry duration_ms=30

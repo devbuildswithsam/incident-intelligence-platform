@@ -1,0 +1,25 @@
+2026-10-15 17:20:49,462 INFO  [consumer-16] c.a.loyalty.Consumer [trace=551a141bf18f9a23b36bb908a53261e5 req=0211987a-60af-6e7f-692c-8076a2c613a2] - Processed message from loyalty.purchases message_id=fbffe5e5e0806c10 duration_ms=4
+2026-10-15 17:23:15,945 INFO  [consumer-10] c.a.loyalty.Consumer [trace=eeb171780f0fbb42dd01bde451714143 req=604ee6d0-0466-5ad4-a163-71e905e42034] - Processed message from loyalty.purchases message_id=5c33dd22aaa0a1d7 duration_ms=73
+2026-10-15 17:32:05,574 INFO  [consumer-9] c.a.loyalty.Consumer [trace=a63a6c2314e7483ef05be1ec1b779502 req=6675da4f-d077-ceff-c3c8-3de6f1f851ce] - Processed message from loyalty.purchases message_id=bfa10b49468ecfb3 duration_ms=68
+2026-10-15 17:35:28,837 INFO  [consumer-8] c.a.loyalty.Notifier [trace=89f78a35d1718383090da41546fa37fb req=62e028c8-9ce2-2a4f-5c61-6c50304baa0b] - Notification queued to=sara.singh24@example.com template=order-update
+2026-10-15 17:35:32,445 INFO  [consumer-7] c.a.loyalty.MemberSync [trace=cd1075c0f87d78fbca39fdfb5a9d1657 req=bd37bfd4-f8a9-424b-b069-47522614e7eb] - Member profile synced member_id=M-541921 phone=+1-555-0168
+2026-10-15 17:38:11,459 INFO  [consumer-6] c.a.loyalty.Consumer [trace=0fd463fc94c700b109cabc2f251e3dab req=4de4a189-275d-38fd-26ed-5defc02dc106] - Processed message from loyalty.purchases message_id=3f9092447e845710 duration_ms=17
+2026-10-15 17:40:13,671 INFO  [consumer-12] c.a.loyalty.Notifier [trace=98744afbfec99083ce068ff32aa2020e req=df60f258-3c14-d84c-aec6-686128225641] - Notification queued to=kavya.mehta@example.com template=order-update
+2026-10-15 17:47:55,255 INFO  [consumer-3] c.a.loyalty.MemberSync [trace=ec893cc7cc2d5d4c1940d046e77c07d1 req=dd3fa99e-ccc9-3a03-866a-c7bb764a290a] - Member profile synced member_id=M-785146 phone=+1-555-0101
+2026-10-15 17:47:57,167 WARN  [consumer-5] c.a.loyalty.Consumer [trace=23fa2547031f7205f89f7b47fd72fbab req=88a2a29c-3a9e-42d1-0f2a-c134ed07e387] - Message redelivered after visibility timeout message_id=85b26fe1444f8759
+2026-10-15 17:50:00,832 WARN  [consumer-10] c.a.loyalty.MemoryMonitor [trace=4c86fc4ae89fa3f8d79e180c346ccc2a req=848d4545-973f-41bd-3982-8648813f49c1] - Heap usage 91% (1.82 GB of 2.00 GB) after full GC
+2026-10-15 17:52:54,406 INFO  [consumer-1] c.a.loyalty.Consumer [trace=1443c5cda9e8aaac647c905cf32a819c req=8503e6ff-1bde-a3b4-4daa-7f425c44845d] - Processed message from loyalty.purchases message_id=253853ae35ee368b duration_ms=32
+2026-10-15 17:53:00,785 INFO  [consumer-3] c.a.loyalty.Consumer [trace=db5fa16eab4875a3b6f5b36689668d01 req=f488b342-5808-3f86-ea31-02441f960e64] - Processed message from loyalty.purchases message_id=41dc1bc3ede331ea duration_ms=72
+2026-10-15 17:56:45,329 INFO  [consumer-12] c.a.loyalty.Notifier [trace=a054026227dba71e211094a91c0b85b4 req=f51cdbe8-f8d6-0fd4-518b-594ff289dc4a] - Notification queued to=rohan.chen@example.com template=order-update
+2026-10-15 17:57:55,998 INFO  [consumer-7] c.a.loyalty.Notifier [trace=e9bced8248ce854e09b67b736a45b036 req=16c69844-ef6b-1def-3ef4-9438d8e5fc81] - Notification queued to=kabir.khan@example.com template=order-update
+2026-10-15 17:58:17,797 INFO  [consumer-12] c.a.loyalty.Consumer [trace=0cf9f1f3c43450b960fdb5b19ba2eea1 req=79edaf9e-cdab-4986-b320-8ed55577b834] - Processed message from loyalty.purchases message_id=467e1d2a40c509f6 duration_ms=74
+2026-10-15 18:01:43,770 INFO  [consumer-12] c.a.loyalty.Notifier [trace=a722275e0a972e69c1e8df644a74969f req=a90aae76-3920-5c0f-fa98-536e34ecccc1] - Notification queued to=tomas.mehta@example.com template=order-update
+2026-10-15 18:02:00,640 WARN  [consumer-8] c.a.loyalty.MemoryMonitor [trace=f6685e362f386aed44a22f1792e8cf55 req=b62d6788-c6bb-eb5e-2fcd-c7f242c530c2] - Heap usage 98% (1.96 GB of 2.00 GB) after full GC
+2026-10-15 18:03:03,396 DEBUG [consumer-9] c.a.loyalty.Consumer [trace=e83b9af788f9ecaeef7a671563a1f127 req=29a770be-f9bd-4d03-f9a2-92c0aa215f63] - Message payload payload={"member": "M-257587", "email": "rahul.nair@example.com", "card": "4111111111111111"}
+2026-10-15 18:05:00,158 ERROR [consumer-2] c.a.loyalty.PurchaseConsumer [trace=f56eec84ad9dcd56769766a071078432 req=4a677fb0-e4b6-cc21-3686-d3110a22dacc] - Uncaught OutOfMemoryError in consumer thread consumer-1
+java.lang.OutOfMemoryError: Java heap space
+	at java.base/java.util.Arrays.copyOf(Arrays.java:3537)
+	at java.base/java.util.ArrayList.grow(ArrayList.java:237)
+	at com.abctech.loyalty.points.PointsBatch.add(PointsBatch.java:58)
+	at com.abctech.loyalty.consumer.PurchaseConsumer.onMessage(PurchaseConsumer.java:91)
+2026-10-15 18:05:12,241 ERROR [consumer-9] c.a.loyalty.ConsumerSupervisor [trace=3dea008acebe6ae3cfbaf5c5d90e3b3f req=8a2c15f0-1683-69c1-7a80-b507af856d7e] - Consumer loyalty-points-consumer stopped; not restarting (restart policy: never)

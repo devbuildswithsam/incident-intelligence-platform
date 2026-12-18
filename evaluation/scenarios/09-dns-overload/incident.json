@@ -1,0 +1,12 @@
+{
+  "external_ref": "INC-90009",
+  "title": "Intermittent checkout failures in staging",
+  "description": "Checkout calls to other services fail intermittently in the staging cluster.",
+  "priority": "P3",
+  "status": "In Progress",
+  "category": "network",
+  "affected_system": "Staging Kubernetes cluster",
+  "environment": "staging",
+  "started_at": "2026-11-23T08:00:00Z",
+  "detected_at": "2026-11-23T10:10:00Z"
+}

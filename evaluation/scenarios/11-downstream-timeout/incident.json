@@ -1,0 +1,12 @@
+{
+  "external_ref": "INC-90011",
+  "title": "POS card transactions failing intermittently",
+  "description": "Card transactions at stores time out intermittently since late morning.",
+  "priority": "P1",
+  "status": "In Progress",
+  "category": "application",
+  "affected_system": "Retail POS application",
+  "environment": "production",
+  "started_at": "2026-11-28T10:02:00Z",
+  "detected_at": "2026-11-28T10:09:00Z"
+}

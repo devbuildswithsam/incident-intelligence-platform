@@ -1,0 +1,18 @@
+# The fictional metrics of the OpsPilot demo (OPS-78), in Postgres.
+# The database and the read-only role are created by the grafana-seed service.
+apiVersion: 1
+datasources:
+  - name: OpsPilot demo metrics
+    uid: opspilot-demo-pg
+    type: grafana-postgresql-datasource
+    url: db:5432
+    user: grafana_reader
+    isDefault: true
+    editable: false
+    jsonData:
+      database: monitoring_demo
+      sslmode: disable
+      postgresVersion: 1600
+      timescaledb: false
+    secureJsonData:
+      password: $GRAFANA_DB_PASSWORD

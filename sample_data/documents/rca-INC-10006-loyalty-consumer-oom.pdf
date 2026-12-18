@@ -1,0 +1,138 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [4 0 R 6 0 R 8 0 R] /Count 3 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+endobj
+5 0 obj
+<< /Length 1295 >>
+stream
+BT /F1 9 Tf 15 TL 72 802 Td
+(ABC Technologies \(fictional\) - Internal - Post-incident report RCA-2026-014) Tj
+ET
+BT /F1 11 Tf 15 TL 72 760 Td
+(Root cause analysis: Loyalty points not credited after purchase) Tj
+T* () Tj
+T* (Incident: INC-10006    Priority: P2    Status: Closed) Tj
+T* (Affected system: Loyalty service \(loyalty-points-consumer\)) Tj
+T* (Environment: production) Tj
+T* (Report owner: L3 support, loyalty team) Tj
+T* (Contact: priya.menon@abc-tech.example, phone +1-555-0142) Tj
+T* () Tj
+T* (1. Summary) Tj
+T* () Tj
+T* (From 18:05 on 15 October 2026, purchases made in stores and online did) Tj
+T* (not earn loyalty points. The loyalty-points-consumer, which reads) Tj
+T* (purchase messages from the loyalty.purchases queue, crashed with) Tj
+T* (java.lang.OutOfMemoryError: Java heap space and was not restarted,) Tj
+T* (because its restart policy was set to never. Messages piled up in the) Tj
+T* (queue until the night shift noticed the backlog at 04:30.) Tj
+T* () Tj
+T* (2. Customer impact) Tj
+T* () Tj
+T* (About 41,000 purchases had no points credited for up to eleven hours.) Tj
+T* (No points were lost: every message stayed in the queue and was) Tj
+T* (replayed after the fix. Customer service received 230 complaints.) Tj
+ET
+BT /F1 9 Tf 15 TL 72 36 Td
+(Page 1 of 3) Tj
+ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 1320 >>
+stream
+BT /F1 9 Tf 15 TL 72 802 Td
+(ABC Technologies \(fictional\) - Internal - Post-incident report RCA-2026-014) Tj
+ET
+BT /F1 11 Tf 15 TL 72 760 Td
+(3. Timeline \(UTC\)) Tj
+T* () Tj
+T* (17:50  MemoryMonitor warns: heap usage 91% after full GC.) Tj
+T* (18:02  Heap usage 98% \(1.96 GB of 2.00 GB\) after full GC.) Tj
+T* (18:05  Uncaught OutOfMemoryError in consumer thread consumer-1.) Tj
+T* (18:05  ConsumerSupervisor: consumer stopped; not restarting) Tj
+T* (       \(restart policy: never\).) Tj
+T* (18:10  loyalty-api reports 0 active consumers on loyalty.purchases.) Tj
+T* (04:30  Night shift sees the queue depth alert and opens INC-10006.) Tj
+T* (05:10  Consumer restarted with a 4 GB heap on host 10.40.2.17.) Tj
+T* (06:45  Backlog replayed; points credited to all affected members.) Tj
+T* () Tj
+T* (4. Root cause) Tj
+T* () Tj
+T* (A promotion released that afternoon attached the full basket to every) Tj
+T* (purchase message. The consumer keeps a batch of messages in memory) Tj
+T* (while it calculates points, so larger messages meant a much larger) Tj
+T* (heap. The 2 GB heap was enough for normal baskets but not for the) Tj
+T* (promotion's. When the JVM ran out of heap the consumer stopped, and) Tj
+T* (the supervisor's restart policy \(never\) left it down.) Tj
+ET
+BT /F1 9 Tf 15 TL 72 36 Td
+(Page 2 of 3) Tj
+ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 9 0 R >>
+endobj
+9 0 obj
+<< /Length 1136 >>
+stream
+BT /F1 9 Tf 15 TL 72 802 Td
+(ABC Technologies \(fictional\) - Internal - Post-incident report RCA-2026-014) Tj
+ET
+BT /F1 11 Tf 15 TL 72 760 Td
+(5. Contributing factors) Tj
+T* () Tj
+T* (- The queue depth alert fired only above 50,000 messages.) Tj
+T* (- The heap size had not been reviewed since the consumer was built.) Tj
+T* (- The deployment script printed the broker credentials in the) Tj
+T* (  release log: broker_password=Loyalty-Rel-2026 and api_key) Tj
+T* (  tok_fake_9Qm2Lx7Rv4Kp8Zt3 \(both rotated on 16 October\).) Tj
+T* () Tj
+T* (6. Corrective actions) Tj
+T* () Tj
+T* (1. Restart policy for all queue consumers set to on-failure.) Tj
+T* (2. Heap raised to 4 GB; batch size limited to 200 messages.) Tj
+T* (3. Queue depth alert lowered to 5,000 messages, and an alert on) Tj
+T* (   zero active consumers added.) Tj
+T* (4. Secrets removed from release logs \(see SOP-SEC-03\).) Tj
+T* () Tj
+T* (7. Lessons learned) Tj
+T* () Tj
+T* (A consumer that stops quietly is worse than one that fails loudly:) Tj
+T* (always alert on the number of active consumers, not only on errors.) Tj
+ET
+BT /F1 9 Tf 15 TL 72 36 Td
+(Page 3 of 3) Tj
+ET
+endstream
+endobj
+xref
+0 10
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000133 00000 n 
+0000000230 00000 n 
+0000000356 00000 n 
+0000001703 00000 n 
+0000001829 00000 n 
+0000003201 00000 n 
+0000003327 00000 n 
+trailer
+<< /Size 10 /Root 1 0 R >>
+startxref
+4515
+%%EOF

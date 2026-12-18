@@ -1,0 +1,12 @@
+{
+  "external_ref": "INC-90007",
+  "title": "Internal services cannot reach the API gateway",
+  "description": "Inventory, orders and loyalty services all fail to call the internal API gateway since midnight.",
+  "priority": "P2",
+  "status": "In Progress",
+  "category": "infrastructure",
+  "affected_system": "Internal API gateway",
+  "environment": "production",
+  "started_at": "2026-11-07T00:00:00Z",
+  "detected_at": "2026-11-07T00:20:00Z"
+}

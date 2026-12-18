@@ -1,0 +1,32 @@
+# Ground truth for this evaluation scenario (OPS-34). Written by hand; fictional.
+# Format: docs/evaluation.md
+failure_type: bad_deployment
+root_cause: A schema clean-up migration dropped idx_stock_movements_item_date, so stock reports scanned
+  the whole table.
+acceptable_wordings:
+- A migration removed the index the stock report query needs
+- Missing index on stock_movements after the clean-up migration
+match_terms:
+- - index
+  - idx_stock_movements_item_date
+- - drop
+  - removed
+  - migration
+  - missing
+key_evidence:
+- file: inventory-db.log
+  contains: cleanup_unused_indexes
+  why: the migration applied just before
+- file: inventory-db.log
+  contains: DROP INDEX IF EXISTS idx_stock_movements_item_date
+  why: the index the report query relies on was dropped
+- file: inventory-db.log
+  contains: SUM(quantity)
+  why: the report query now takes about 4 minutes
+
+# Retrieval ground truth (OPS-45): what the knowledge search and the similar-incident
+# search should find, judged by reading the sample documents and incidents.
+# INC-10008 is the same dropped-index slowdown. No sample document covers it.
+expected_documents: []
+expected_incidents:
+- INC-10008

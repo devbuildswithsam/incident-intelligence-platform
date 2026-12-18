@@ -1,0 +1,12 @@
+# Keep the image small and free of local-only files.
+.venv
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.ruff_cache
+.mypy_cache
+tests
+.env
+.env.*
+Dockerfile
+.dockerignore

@@ -1,0 +1,226 @@
+2026-12-03T07:15:23.128172+00:00 lb-01 CRON[25236]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_13640d7c8739d29c61d1fcc7)
+2026-12-03T07:15:48.687906+00:00 lb-01 alert-relay[18612]: Page sent to on-call meera.gupta@abc-tech.example via SMS +1-555-0113
+2026-12-03T07:16:46.858493+00:00 lb-01 sshd[14512]: Accepted publickey for deploy from 203.0.113.152 port 52646 ssh2: ED25519 SHA256:QrJBQdxb8Ew7W4ywOym6FRUTKdR0eMZNHKltdQgX0-k
+2026-12-03T07:18:25.413870+00:00 lb-01 sshd[14512]: Accepted publickey for deploy from 198.51.100.201 port 47616 ssh2: ED25519 SHA256:UAdj5izhleNPpJrDk6uuW6-eGgdvnE5myN2Worg_gvI
+2026-12-03T07:18:30.620914+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T07:19:34.554493+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T07:21:01.648296+00:00 lb-01 sshd[14512]: Accepted publickey for ops from 203.0.113.137 port 34777 ssh2: ED25519 SHA256:VI7U2iX2ZIQ7lNC6_ughMru0fgkoykoHsAfznMf1wus
+2026-12-03T07:23:51.007633+00:00 lb-01 CRON[25236]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_5ed02cdeec5b1a10d6f0c06d)
+2026-12-03T07:25:16.461116+00:00 lb-01 alert-relay[18612]: Page sent to on-call ananya.patel@abc-tech.example via SMS +1-555-0131
+2026-12-03T07:25:19.527921+00:00 lb-01 chronyd[21504]: Selected source 10.33.118.151
+2026-12-03T07:25:52.303788+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T07:26:30.508431+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T07:26:39.380334+00:00 lb-01 alert-relay[18612]: Page sent to on-call daniel.rao@abc-tech.example via SMS +1-555-0186
+2026-12-03T07:26:52.027251+00:00 lb-01 sudo[13538]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-12-03T07:28:03.804574+00:00 lb-01 kernel[4417]: [UFW BLOCK] IN=eth0 SRC=203.0.113.99 DST=10.36.95.114 PROTO=TCP DPT=22
+2026-12-03T07:28:05.701470+00:00 lb-01 sshd[14512]: Accepted publickey for deploy from 203.0.113.112 port 35598 ssh2: ED25519 SHA256:nRbjx6boXeKpYpRWgHPZ6-wEWRwDbaoOjpv4SthwgqY
+2026-12-03T07:28:14.562940+00:00 lb-01 sshd[14512]: Accepted publickey for deploy from 198.51.100.24 port 57375 ssh2: ED25519 SHA256:ZNQ3AGd4sbgfSBen8eIDz5TyuuocAuMjYHDhuE16Zic
+2026-12-03T07:28:40.125403+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T07:29:03.351841+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T07:29:23.508399+00:00 lb-01 sudo[13538]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-12-03T07:29:26.845538+00:00 lb-01 sshd[14512]: Accepted publickey for ops from 198.51.100.203 port 60578 ssh2: ED25519 SHA256:S0j9J9jN74okTdMzcmZSyH5gcfF22EQtyxYZffA-RUI
+2026-12-03T07:29:28.350469+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T07:29:42.992992+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T07:30:59.740841+00:00 lb-01 sshd[14512]: Accepted publickey for deploy from 198.51.100.154 port 58840 ssh2: ED25519 SHA256:5oZAvQQWr82WfeRQfQmsR04PL9ZHDDwn2P1F0FfKITQ
+2026-12-03T07:32:30.121876+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T07:32:52.392304+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T07:33:14.460484+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T07:34:07.535117+00:00 lb-01 sshd[14512]: Accepted publickey for deploy from 198.51.100.253 port 64976 ssh2: ED25519 SHA256:xDrx1vAq1G_wXto_Ivs8_b7RgJh5gfnD-iI0LOZZiKc
+2026-12-03T07:34:26.029553+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T07:34:32.383407+00:00 lb-01 sshd[14512]: Accepted publickey for deploy from 198.51.100.84 port 46716 ssh2: ED25519 SHA256:pSDfUAzzluuQHzdeqN2pvjzA-H_38VGPyfzsW715eM0
+2026-12-03T07:35:42.325026+00:00 lb-01 sudo[13538]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-12-03T07:35:54.060369+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T07:36:07.970517+00:00 lb-01 sudo[13538]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-12-03T07:36:19.009200+00:00 lb-01 systemd[8607]: Started Session 5463 of User deploy.
+2026-12-03T07:36:29.966187+00:00 lb-01 alert-relay[18612]: Page sent to on-call rahul.patel@abc-tech.example via SMS +1-555-0143
+2026-12-03T07:36:30.562772+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T07:36:48.477524+00:00 lb-01 CRON[25236]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_15eac91b007fbfbc793f1ed7)
+2026-12-03T07:36:53.557949+00:00 lb-01 kernel[4417]: [UFW BLOCK] IN=eth0 SRC=203.0.113.45 DST=10.0.68.9 PROTO=TCP DPT=22
+2026-12-03T07:37:22.666988+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T07:37:54.337336+00:00 lb-01 sshd[14512]: Accepted publickey for deploy from 203.0.113.144 port 35778 ssh2: ED25519 SHA256:iLpTOQD7rEw1uwhwTx62RyOuSC-5AEnqXrMXWsGrtG4
+2026-12-03T07:38:16.357717+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T07:38:34.049069+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T07:38:41.743176+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T07:39:07.242406+00:00 lb-01 kernel[4417]: [UFW BLOCK] IN=eth0 SRC=203.0.113.103 DST=10.21.60.160 PROTO=TCP DPT=22
+2026-12-03T07:39:21.050023+00:00 lb-01 CRON[25236]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_d78c31f7132c0c23b6b73b2a)
+2026-12-03T07:39:26.212036+00:00 lb-01 CRON[25236]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_800e69ccaf015f5edb96a369)
+2026-12-03T07:40:00.437000+00:00 lb-01 lb-config[4360]: Listener reports-https updated: idle_timeout 120s -> 30s (change CHG-5512)
+2026-12-03T07:40:47.937634+00:00 lb-01 alert-relay[18612]: Page sent to on-call rahul.rao@abc-tech.example via SMS +1-555-0100
+2026-12-03T07:43:56.434176+00:00 lb-01 CRON[25236]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_8ee5ba4438b8985978f726c8)
+2026-12-03T07:44:28.190828+00:00 lb-01 sshd[14512]: Accepted publickey for ops from 198.51.100.15 port 54839 ssh2: ED25519 SHA256:YCiBpM08tb4KmNc3gbtXsxhAXURseF8H8t9wG7y3UtU
+2026-12-03T07:46:17.445384+00:00 lb-01 chronyd[21504]: Selected source 10.29.71.142
+2026-12-03T07:46:51.256844+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T07:47:16.144227+00:00 lb-01 systemd[8607]: Started Session 4046 of User deploy.
+2026-12-03T07:47:17.361022+00:00 lb-01 sudo[13538]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-12-03T07:47:38.126094+00:00 lb-01 sshd[14512]: Accepted publickey for ops from 203.0.113.65 port 63954 ssh2: ED25519 SHA256:TnvlIM6U-Jp_IS0cY0kZBXz03E6kqftlf8gWjVgXqYU
+2026-12-03T07:47:47.331417+00:00 lb-01 chronyd[21504]: Selected source 10.11.136.105
+2026-12-03T07:47:47.629437+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T07:48:07.220331+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T07:49:37.704581+00:00 lb-01 chronyd[21504]: Selected source 10.1.69.146
+2026-12-03T07:50:59.913064+00:00 lb-01 CRON[25236]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_f5b1809a281b0639f2f3889d)
+2026-12-03T07:51:07.809544+00:00 lb-01 chronyd[21504]: Selected source 10.1.118.18
+2026-12-03T07:51:23.171427+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T07:51:26.636369+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T07:51:28.373587+00:00 lb-01 kernel[4417]: [UFW BLOCK] IN=eth0 SRC=198.51.100.4 DST=10.35.233.115 PROTO=TCP DPT=22
+2026-12-03T07:52:17.586461+00:00 lb-01 CRON[25236]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_13b0b23040afe2de8973a8f5)
+2026-12-03T07:52:36.452052+00:00 lb-01 sshd[14512]: Accepted publickey for deploy from 198.51.100.247 port 39950 ssh2: ED25519 SHA256:uAhSkO3nGcvUUSpoMBED1pvM5R492xG05JxfTS3FAcY
+2026-12-03T07:52:41.264955+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T07:53:12.417992+00:00 lb-01 systemd[8607]: Started Session 6810 of User deploy.
+2026-12-03T07:53:30.371581+00:00 lb-01 sudo[13538]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-12-03T07:54:19.454738+00:00 lb-01 systemd[8607]: Started Session 2455 of User deploy.
+2026-12-03T07:54:42.530250+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T07:54:51.706737+00:00 lb-01 kernel[4417]: [UFW BLOCK] IN=eth0 SRC=203.0.113.110 DST=10.29.180.40 PROTO=TCP DPT=22
+2026-12-03T07:56:45.574515+00:00 lb-01 chronyd[21504]: Selected source 10.18.134.58
+2026-12-03T07:57:09.268686+00:00 lb-01 chronyd[21504]: Selected source 10.33.73.38
+2026-12-03T07:57:43.160504+00:00 lb-01 alert-relay[18612]: Page sent to on-call li.fernandes@abc-tech.example via SMS +1-555-0167
+2026-12-03T07:58:52.110636+00:00 lb-01 CRON[25236]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_57905f7649d11f619b367c28)
+2026-12-03T07:59:07.288275+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T08:00:02.980775+00:00 lb-01 systemd[8607]: Started Session 1529 of User deploy.
+2026-12-03T08:00:36.064783+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T08:00:45.787438+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T08:00:58.129147+00:00 lb-01 kernel[4417]: [UFW BLOCK] IN=eth0 SRC=203.0.113.206 DST=10.16.247.34 PROTO=TCP DPT=22
+2026-12-03T08:01:40.658286+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T08:01:56.687905+00:00 lb-01 chronyd[21504]: Selected source 10.29.46.106
+2026-12-03T08:01:59.011331+00:00 lb-01 sshd[14512]: Accepted publickey for ops from 198.51.100.220 port 63778 ssh2: ED25519 SHA256:AqwTx8Xqo645epTFeVvEj_vUiXHGYZw6o85qgOW9Zq0
+2026-12-03T08:01:59.561633+00:00 lb-01 alert-relay[18612]: Page sent to on-call tomas.verma@abc-tech.example via SMS +1-555-0141
+2026-12-03T08:02:13.994219+00:00 lb-01 sshd[14512]: Accepted publickey for ops from 203.0.113.10 port 57785 ssh2: ED25519 SHA256:t4r4WGPEHYCLgqGTlIVioyxjr3X9DXavu6gcysTRIu0
+2026-12-03T08:02:30.247981+00:00 lb-01 systemd[8607]: Started Session 5517 of User deploy.
+2026-12-03T08:02:40.539770+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T08:04:20.587498+00:00 lb-01 lb-access[16358]: 504 GET /api/v1/reports/export?month=2026-11 upstream idle timeout after 30.0s client=198.51.100.10
+2026-12-03T08:06:07.143643+00:00 lb-01 CRON[25236]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_76c2634c28f49d908c81b563)
+2026-12-03T08:06:08.350592+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T08:06:20.837237+00:00 lb-01 kernel[4417]: [UFW BLOCK] IN=eth0 SRC=203.0.113.37 DST=10.34.132.85 PROTO=TCP DPT=22
+2026-12-03T08:06:46.855256+00:00 lb-01 lb-access[16358]: 504 GET /api/v1/reports/export?month=2026-11 upstream idle timeout after 30.0s client=203.0.113.55
+2026-12-03T08:07:00.726307+00:00 lb-01 kernel[4417]: [UFW BLOCK] IN=eth0 SRC=203.0.113.164 DST=10.28.245.98 PROTO=TCP DPT=22
+2026-12-03T08:07:06.479470+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T08:07:12.129190+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T08:07:15.012101+00:00 lb-01 systemd[8607]: Started Session 8591 of User deploy.
+2026-12-03T08:08:23.824251+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T08:08:30.365479+00:00 lb-01 sshd[14512]: Accepted publickey for deploy from 198.51.100.20 port 39825 ssh2: ED25519 SHA256:YYevLY9cvqF943vWu8LiQ4zUBZmcsBEVoTSLq4Cl5Rg
+2026-12-03T08:08:53.734306+00:00 lb-01 alert-relay[18612]: Page sent to on-call fatima.patel@abc-tech.example via SMS +1-555-0198
+2026-12-03T08:09:17.662151+00:00 lb-01 sshd[14512]: Accepted publickey for deploy from 203.0.113.119 port 62873 ssh2: ED25519 SHA256:yYHOD2MFlxJhdCjJV5k_BK0YdhgriBmgODoUbp8psOU
+2026-12-03T08:09:20.321522+00:00 lb-01 lb-access[16358]: 504 GET /api/v1/reports/export?month=2026-11 upstream idle timeout after 30.0s client=203.0.113.18
+2026-12-03T08:09:26.899208+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T08:09:46.291699+00:00 lb-01 chronyd[21504]: Selected source 10.6.182.30
+2026-12-03T08:09:52.024853+00:00 lb-01 alert-relay[18612]: Page sent to on-call daniel.rao@abc-tech.example via SMS +1-555-0195
+2026-12-03T08:09:57.599965+00:00 lb-01 alert-relay[18612]: Page sent to on-call meera.verma@abc-tech.example via SMS +1-555-0167
+2026-12-03T08:10:28.536032+00:00 lb-01 CRON[25236]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_076cf93f0402b92adf432ed1)
+2026-12-03T08:11:02.981526+00:00 lb-01 lb-access[16358]: 504 GET /api/v1/reports/export?month=2026-11 upstream idle timeout after 30.0s client=198.51.100.129
+2026-12-03T08:11:07.578067+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T08:11:14.575553+00:00 lb-01 chronyd[21504]: Selected source 10.8.50.60
+2026-12-03T08:11:39.742561+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T08:12:28.218077+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T08:12:33.543479+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T08:13:17.250551+00:00 lb-01 chronyd[21504]: Selected source 10.7.172.195
+2026-12-03T08:14:08.707672+00:00 lb-01 CRON[25236]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_a148a8ee21f8e46512ccf3b8)
+2026-12-03T08:15:06.808411+00:00 lb-01 alert-relay[18612]: Page sent to on-call neha.fernandes@abc-tech.example via SMS +1-555-0117
+2026-12-03T08:16:12.096965+00:00 lb-01 systemd[8607]: Started Session 3723 of User deploy.
+2026-12-03T08:16:19.951067+00:00 lb-01 CRON[25236]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_e8e439ac84db24a69e890153)
+2026-12-03T08:16:29.320445+00:00 lb-01 chronyd[21504]: Selected source 10.28.113.179
+2026-12-03T08:16:31.297574+00:00 lb-01 sshd[14512]: Accepted publickey for deploy from 203.0.113.209 port 35850 ssh2: ED25519 SHA256:dCzgl3ymhs7vhlYY9YBqKiXx_hQcqTnjDwTQcvWOYac
+2026-12-03T08:17:56.271981+00:00 lb-01 lb-access[16358]: 504 GET /api/v1/reports/export?month=2026-11 upstream idle timeout after 30.0s client=198.51.100.79
+2026-12-03T08:18:32.153456+00:00 lb-01 lb-access[16358]: 504 GET /api/v1/reports/export?month=2026-11 upstream idle timeout after 30.0s client=203.0.113.3
+2026-12-03T08:19:10.499270+00:00 lb-01 kernel[4417]: [UFW BLOCK] IN=eth0 SRC=203.0.113.54 DST=10.40.217.60 PROTO=TCP DPT=22
+2026-12-03T08:19:11.059714+00:00 lb-01 sshd[14512]: Accepted publickey for ops from 198.51.100.36 port 36115 ssh2: ED25519 SHA256:ySuDOJKmSDP2tbJWzwkV7hAtWPBoCGVM1n8OVrK0x-o
+2026-12-03T08:19:43.648396+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T08:21:43.679205+00:00 lb-01 lb-access[16358]: 504 GET /api/v1/reports/export?month=2026-11 upstream idle timeout after 30.0s client=203.0.113.119
+2026-12-03T08:21:44.358162+00:00 lb-01 sshd[14512]: Accepted publickey for deploy from 198.51.100.26 port 44989 ssh2: ED25519 SHA256:ML9xNNNLUgviq9fvv9iwl6wNYRn-0QKg3wjZ0ovpBa0
+2026-12-03T08:21:53.668246+00:00 lb-01 chronyd[21504]: Selected source 10.24.164.73
+2026-12-03T08:21:54.254090+00:00 lb-01 chronyd[21504]: Selected source 10.13.69.141
+2026-12-03T08:21:58.271202+00:00 lb-01 chronyd[21504]: Selected source 10.22.61.228
+2026-12-03T08:22:01.147427+00:00 lb-01 sshd[14512]: Accepted publickey for deploy from 198.51.100.168 port 54801 ssh2: ED25519 SHA256:3P_wri_zv1Tf1w6pvxIdNBTZ5xBmUMNJfEbaq080iOQ
+2026-12-03T08:22:29.885057+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T08:22:44.476499+00:00 lb-01 sshd[14512]: Accepted publickey for deploy from 198.51.100.2 port 45561 ssh2: ED25519 SHA256:wpwFAFSYZ7AUZ0zbJehE-GekXH9JTwQCWH4CDutM05o
+2026-12-03T08:23:43.697977+00:00 lb-01 chronyd[21504]: Selected source 10.22.42.66
+2026-12-03T08:24:02.461009+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T08:24:10.923651+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T08:24:35.596812+00:00 lb-01 lb-access[16358]: 504 GET /api/v1/reports/export?month=2026-11 upstream idle timeout after 30.0s client=198.51.100.251
+2026-12-03T08:24:51.452729+00:00 lb-01 chronyd[21504]: Selected source 10.28.238.195
+2026-12-03T08:24:53.744067+00:00 lb-01 lb-access[16358]: 504 GET /api/v1/reports/export?month=2026-11 upstream idle timeout after 30.0s client=203.0.113.66
+2026-12-03T08:24:59.008757+00:00 lb-01 systemd[8607]: Started Session 9510 of User deploy.
+2026-12-03T08:26:49.573817+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T08:27:31.106151+00:00 lb-01 lb-access[16358]: 504 GET /api/v1/reports/export?month=2026-11 upstream idle timeout after 30.0s client=203.0.113.71
+2026-12-03T08:27:48.905983+00:00 lb-01 sudo[13538]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-12-03T08:29:40.974070+00:00 lb-01 chronyd[21504]: Selected source 10.1.70.184
+2026-12-03T08:29:47.908304+00:00 lb-01 lb-access[16358]: 504 GET /api/v1/reports/export?month=2026-11 upstream idle timeout after 30.0s client=198.51.100.82
+2026-12-03T08:30:31.127393+00:00 lb-01 lb-access[16358]: 504 GET /api/v1/reports/export?month=2026-11 upstream idle timeout after 30.0s client=203.0.113.46
+2026-12-03T08:30:31.666733+00:00 lb-01 sudo[13538]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-12-03T08:30:43.179024+00:00 lb-01 lb-access[16358]: 504 GET /api/v1/reports/export?month=2026-11 upstream idle timeout after 30.0s client=203.0.113.64
+2026-12-03T08:32:44.892706+00:00 lb-01 kernel[4417]: [UFW BLOCK] IN=eth0 SRC=203.0.113.129 DST=10.17.82.215 PROTO=TCP DPT=22
+2026-12-03T08:32:44.912704+00:00 lb-01 systemd[8607]: Started Session 9750 of User deploy.
+2026-12-03T08:32:45.854813+00:00 lb-01 lb-access[16358]: 504 GET /api/v1/reports/export?month=2026-11 upstream idle timeout after 30.0s client=198.51.100.107
+2026-12-03T08:33:51.792583+00:00 lb-01 sshd[14512]: Accepted publickey for ops from 198.51.100.230 port 59482 ssh2: ED25519 SHA256:6kiZngresU3AbWjHrP2C5BG3Wb8upjY-0HB5HluSsnk
+2026-12-03T08:34:16.433197+00:00 lb-01 lb-access[16358]: 504 GET /api/v1/reports/export?month=2026-11 upstream idle timeout after 30.0s client=203.0.113.238
+2026-12-03T08:34:30.386297+00:00 lb-01 sshd[14512]: Accepted publickey for deploy from 203.0.113.193 port 37913 ssh2: ED25519 SHA256:oRoFzOuUGivyQv0Yk-E4elqIdudLqquJ-pA5_e1xIq4
+2026-12-03T08:34:36.948025+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T08:34:56.803055+00:00 lb-01 lb-access[16358]: 504 GET /api/v1/reports/export?month=2026-11 upstream idle timeout after 30.0s client=198.51.100.42
+2026-12-03T08:35:38.352538+00:00 lb-01 lb-access[16358]: 504 GET /api/v1/reports/export?month=2026-11 upstream idle timeout after 30.0s client=198.51.100.89
+2026-12-03T08:36:18.367666+00:00 lb-01 kernel[4417]: [UFW BLOCK] IN=eth0 SRC=203.0.113.46 DST=10.11.142.98 PROTO=TCP DPT=22
+2026-12-03T08:36:26.544091+00:00 lb-01 sudo[13538]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-12-03T08:37:02.111673+00:00 lb-01 sshd[14512]: Accepted publickey for ops from 203.0.113.118 port 45582 ssh2: ED25519 SHA256:6nanJgQpGM5pwVnmZT-DSzAnG8raTp-v-5nO0-GOOPc
+2026-12-03T08:37:18.867620+00:00 lb-01 lb-access[16358]: 504 GET /api/v1/reports/export?month=2026-11 upstream idle timeout after 30.0s client=198.51.100.45
+2026-12-03T08:37:54.845115+00:00 lb-01 lb-access[16358]: 504 GET /api/v1/reports/export?month=2026-11 upstream idle timeout after 30.0s client=198.51.100.41
+2026-12-03T08:38:21.095195+00:00 lb-01 systemd[8607]: Started Session 9746 of User deploy.
+2026-12-03T08:39:08.299510+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T08:39:30.368064+00:00 lb-01 lb-access[16358]: 504 GET /api/v1/reports/export?month=2026-11 upstream idle timeout after 30.0s client=198.51.100.84
+2026-12-03T08:40:46.430035+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T08:42:36.044915+00:00 lb-01 sshd[14512]: Accepted publickey for ops from 203.0.113.142 port 47693 ssh2: ED25519 SHA256:EMyWDknNkkZZsIPbYPSCKMTaq1CzgZn2-T6yCIKkfNk
+2026-12-03T08:42:45.055504+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T08:43:08.793172+00:00 lb-01 chronyd[21504]: Selected source 10.6.16.149
+2026-12-03T08:43:23.133510+00:00 lb-01 chronyd[21504]: Selected source 10.31.16.110
+2026-12-03T08:43:31.407964+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T08:43:41.256769+00:00 lb-01 lb-access[16358]: 504 GET /api/v1/reports/export?month=2026-11 upstream idle timeout after 30.0s client=203.0.113.241
+2026-12-03T08:44:56.132871+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T08:45:40.156737+00:00 lb-01 systemd[8607]: Started Session 9006 of User deploy.
+2026-12-03T08:45:48.449383+00:00 lb-01 lb-access[16358]: 504 GET /api/v1/reports/export?month=2026-11 upstream idle timeout after 30.0s client=203.0.113.203
+2026-12-03T08:45:48.994740+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T08:46:33.717373+00:00 lb-01 chronyd[21504]: Selected source 10.36.199.60
+2026-12-03T08:46:48.142771+00:00 lb-01 lb-access[16358]: 504 GET /api/v1/reports/export?month=2026-11 upstream idle timeout after 30.0s client=198.51.100.252
+2026-12-03T08:47:03.734271+00:00 lb-01 lb-access[16358]: 504 GET /api/v1/reports/export?month=2026-11 upstream idle timeout after 30.0s client=203.0.113.208
+2026-12-03T08:48:39.586829+00:00 lb-01 systemd[8607]: Started Session 7962 of User deploy.
+2026-12-03T08:49:04.335516+00:00 lb-01 systemd[8607]: Started Session 9082 of User deploy.
+2026-12-03T08:49:04.868957+00:00 lb-01 lb-access[16358]: 504 GET /api/v1/reports/export?month=2026-11 upstream idle timeout after 30.0s client=203.0.113.5
+2026-12-03T08:50:48.883293+00:00 lb-01 kernel[4417]: [UFW BLOCK] IN=eth0 SRC=203.0.113.220 DST=10.31.157.129 PROTO=TCP DPT=22
+2026-12-03T08:51:02.025557+00:00 lb-01 alert-relay[18612]: Page sent to on-call kabir.novak@abc-tech.example via SMS +1-555-0171
+2026-12-03T08:51:39.324223+00:00 lb-01 chronyd[21504]: Selected source 10.10.148.135
+2026-12-03T08:53:05.601318+00:00 lb-01 kernel[4417]: [UFW BLOCK] IN=eth0 SRC=198.51.100.243 DST=10.28.22.168 PROTO=TCP DPT=22
+2026-12-03T08:53:06.772535+00:00 lb-01 systemd[8607]: Started Session 6777 of User deploy.
+2026-12-03T08:53:12.850550+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T08:53:51.176786+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T08:54:09.477454+00:00 lb-01 sudo[13538]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-12-03T08:54:12.065324+00:00 lb-01 sshd[14512]: Accepted publickey for ops from 203.0.113.84 port 60131 ssh2: ED25519 SHA256:GiwA7iG4GI00W6B8qglAHBXnjZoXgR-JN8w7JwpWpU4
+2026-12-03T08:54:14.484578+00:00 lb-01 alert-relay[18612]: Page sent to on-call kabir.fernandes@abc-tech.example via SMS +1-555-0161
+2026-12-03T08:54:18.322616+00:00 lb-01 sshd[14512]: Accepted publickey for ops from 203.0.113.52 port 51955 ssh2: ED25519 SHA256:IUnLgnR0p9NFuph53dl_kQuRrPGsqIkCxRvSDlRDmw0
+2026-12-03T08:54:21.291916+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T08:55:33.750648+00:00 lb-01 kernel[4417]: [UFW BLOCK] IN=eth0 SRC=198.51.100.222 DST=10.17.72.141 PROTO=TCP DPT=22
+2026-12-03T08:56:02.321661+00:00 lb-01 sshd[14512]: Accepted publickey for deploy from 198.51.100.191 port 40656 ssh2: ED25519 SHA256:AzBbSPf-A_rBQfdH0_L9kFz-QbIvB5zL51gRchbGNYQ
+2026-12-03T08:56:31.239595+00:00 lb-01 sshd[14512]: Accepted publickey for deploy from 198.51.100.180 port 61172 ssh2: ED25519 SHA256:gUHQGy5P3_F5QKcmc4fnXtKuVQmhXO7V3CWuDcjl8Rw
+2026-12-03T08:56:38.083467+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T08:57:03.356277+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T08:57:06.137313+00:00 lb-01 sshd[14512]: Accepted publickey for ops from 198.51.100.126 port 54022 ssh2: ED25519 SHA256:tjzpjSEFQj7LR6uvkZXiQ4H9MUQQL_UTYEVG1I2ZOa8
+2026-12-03T08:57:41.528494+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T08:58:01.234729+00:00 lb-01 sshd[14512]: Accepted publickey for ops from 198.51.100.23 port 52176 ssh2: ED25519 SHA256:HdMLUQZai7ydneAPg_pK8bdqj9_YMQ7j4bwsLEWrJEA
+2026-12-03T08:58:36.910754+00:00 lb-01 alert-relay[18612]: Page sent to on-call ananya.iyer@abc-tech.example via SMS +1-555-0128
+2026-12-03T09:00:07.527645+00:00 lb-01 chronyd[21504]: Selected source 10.25.43.172
+2026-12-03T09:00:33.928094+00:00 lb-01 systemd[8607]: Started Session 8801 of User deploy.
+2026-12-03T09:01:33.039778+00:00 lb-01 CRON[25236]: (deploy) CMD (/opt/scripts/push-metrics.sh --token tok_fake_e1d6a29f41d7383af35ba5d6)
+2026-12-03T09:01:38.243959+00:00 lb-01 systemd[8607]: Started Session 9934 of User deploy.
+2026-12-03T09:02:00.387191+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T09:03:13.317758+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T09:03:15.637137+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T09:03:53.643463+00:00 lb-01 kernel[4417]: [UFW BLOCK] IN=eth0 SRC=198.51.100.130 DST=10.6.121.70 PROTO=TCP DPT=22
+2026-12-03T09:04:02.122196+00:00 lb-01 alert-relay[18612]: Page sent to on-call sara.iyer@abc-tech.example via SMS +1-555-0142
+2026-12-03T09:04:02.300970+00:00 lb-01 alert-relay[18612]: Page sent to on-call li.nair@abc-tech.example via SMS +1-555-0192
+2026-12-03T09:04:29.042057+00:00 lb-01 sshd[14512]: Accepted publickey for ops from 203.0.113.80 port 31247 ssh2: ED25519 SHA256:yw7r8mZ3Q9CkMuuwv9vwcNaZf27VMzyxG-SkuP4rI1g
+2026-12-03T09:04:48.155782+00:00 lb-01 systemd[8607]: Started Session 4705 of User deploy.
+2026-12-03T09:05:06.488984+00:00 lb-01 sshd[14512]: Accepted publickey for deploy from 198.51.100.36 port 48014 ssh2: ED25519 SHA256:Rsdu1s3hI7ypyHY1usZ7p_kxz7havFKWRr8g9DfU7VA
+2026-12-03T09:05:36.404285+00:00 lb-01 sshd[14512]: Accepted publickey for ops from 203.0.113.59 port 61707 ssh2: ED25519 SHA256:5GAVy2ao2IaOlrZzUSwcAcziJmZyARfj-s2e8NwW0mc
+2026-12-03T09:05:50.720283+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T09:05:54.960520+00:00 lb-01 chronyd[21504]: Selected source 10.31.157.154
+2026-12-03T09:06:08.554313+00:00 lb-01 sshd[14512]: Accepted publickey for deploy from 198.51.100.31 port 44793 ssh2: ED25519 SHA256:hpjBrzKntLcxWOVjytV-_MwH5Vm1XQXoy0k5b2thWlg
+2026-12-03T09:07:08.463150+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T09:08:38.043217+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T09:08:45.025994+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T09:08:51.610935+00:00 lb-01 sudo[13538]: ops : TTY=pts/0 ; PWD=/home/ops ; USER=root ; COMMAND=/usr/bin/systemctl status node-agent
+2026-12-03T09:09:48.558515+00:00 lb-01 CRON[25236]: (root) CMD (/usr/lib/sysstat/sa1 1 1)
+2026-12-03T09:09:50.609105+00:00 lb-01 sshd[14512]: Accepted publickey for deploy from 203.0.113.204 port 42643 ssh2: ED25519 SHA256:U6N7skzbcTLrB53di40Cb2ALTeCFJjwg5rWtTLQLuF4

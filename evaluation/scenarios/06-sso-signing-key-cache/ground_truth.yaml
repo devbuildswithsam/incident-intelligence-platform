@@ -1,0 +1,32 @@
+# Ground truth for this evaluation scenario (OPS-34). Written by hand; fictional.
+# Format: docs/evaluation.md
+failure_type: auth_key_rotation
+root_cause: The identity provider rotated its signing key, but the back-office portal kept the old key
+  in a 24-hour JWKS cache.
+acceptable_wordings:
+- The portal's cached JWKS doesn't contain the new signing key
+- Stale signing keys in the portal after the IdP key rotation
+match_terms:
+- - key
+  - jwks
+  - kid
+- - rotat
+  - cache
+  - stale
+key_evidence:
+- file: backoffice-portal.log
+  contains: next refresh in 24h
+  why: the portal cached the old key set for 24 hours
+- file: identity-provider.jsonl
+  contains: Signing key rotated
+  why: the IdP switched signing keys
+- file: backoffice-portal.log
+  contains: not found in cached JWKS
+  why: tokens signed with the new key are rejected
+
+# Retrieval ground truth (OPS-45): what the knowledge search and the similar-incident
+# search should find, judged by reading the sample documents and incidents.
+# INC-10013 is the same SSO key-cache failure. No sample document covers SSO.
+expected_documents: []
+expected_incidents:
+- INC-10013

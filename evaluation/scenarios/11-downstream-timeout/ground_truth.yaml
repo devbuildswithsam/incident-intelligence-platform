@@ -1,0 +1,41 @@
+# Ground truth for this evaluation scenario (OPS-34). Written by hand; fictional.
+# Format: docs/evaluation.md
+failure_type: downstream_timeout
+root_cause: Payment gateway 2.4.0 lowered the acquirer client's connection limit from 50 to 5, so authorisations
+  wait for a connection and time out.
+acceptable_wordings:
+- The acquirer connection pool is too small since 2.4.0
+- maxConnections=5 makes calls to the acquirer queue and time out
+match_terms:
+- - 2.4.0
+  - maxconnections
+  - connection limit
+  - max=5
+  - pool
+  - connections
+- - acquirer
+  - timeout
+  - timed out
+  - time out
+key_evidence:
+- file: payment-gateway.log
+  contains: Started payment-gateway 2.4.0
+  why: the new version went live minutes before
+- file: payment-gateway.log
+  contains: maxConnections=5
+  why: the connection limit dropped to 5
+- file: payment-gateway.log
+  contains: waiting for a free acquirer connection
+  why: authorisations time out waiting for a connection
+
+# Retrieval ground truth (OPS-45): what the knowledge search and the similar-incident
+# search should find, judged by reading the sample documents and incidents.
+# SOP-PAY-07's 'Check the acquirer' step is about acquirer timeouts holding connections. INC-10025
+# is the same failure (gateway 2.4); INC-10011 is another payment gateway timeout.
+expected_documents:
+- file: sop-payment-gateway-db-pool.md
+  sections:
+  - Check the acquirer
+expected_incidents:
+- INC-10025
+- INC-10011

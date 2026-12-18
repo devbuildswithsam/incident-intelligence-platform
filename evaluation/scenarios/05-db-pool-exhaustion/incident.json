@@ -1,0 +1,12 @@
+{
+  "external_ref": "INC-90005",
+  "title": "Payment gateway timeouts during evening peak",
+  "description": "Card payments at many stores time out during the evening peak.",
+  "priority": "P1",
+  "status": "In Progress",
+  "category": "application",
+  "affected_system": "Payment gateway",
+  "environment": "production",
+  "started_at": "2026-10-24T19:02:00Z",
+  "detected_at": "2026-10-24T19:09:00Z"
+}
