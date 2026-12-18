@@ -1,7 +1,7 @@
 # Incident Intelligence backend image.
 # Build context: backend/   (docker compose builds it for you)
 
-FROM python:3.12-slim
+FROM python:3.15-slim
 
 # Debian security updates (IIAPP-1). The official image is rebuilt only every
 # few weeks, so fixed OS packages (openssl, libc, ...) can lag behind; the CI
