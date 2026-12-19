@@ -1,4 +1,4 @@
-"""AI investigation: the RCA report format, LLM providers, prompts and the pipeline.
+"""AI investigation: the RCA report format, chat models, prompts and the pipeline.
 
 Plain Python only. This package must not import FastAPI or `app.api`, so it
 can be used from the API, the background worker and the evaluation runner.

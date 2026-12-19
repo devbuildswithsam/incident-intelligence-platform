@@ -14,7 +14,7 @@ import argparse
 import sys
 from collections.abc import Sequence
 
-from app.ai.providers import LLMError
+from app.ai.errors import LLMError
 from app.db.session import get_sessionmaker
 from app.services.incident_index_service import IncidentIndexService
 

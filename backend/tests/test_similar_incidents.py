@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 
 from app.ai.embeddings import MockEmbeddingProvider
 from app.ai.embeddings.keywords import keyword_text
-from app.ai.providers import LLMUnavailable
+from app.ai.errors import LLMUnavailable
 from app.api.logs import get_log_file_service
 from app.core.config import get_settings
 from app.evidence.ids import (

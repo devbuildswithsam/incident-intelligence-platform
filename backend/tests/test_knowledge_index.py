@@ -14,7 +14,7 @@ from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from app.ai.embeddings import MockEmbeddingProvider
-from app.ai.providers import LLMRateLimited
+from app.ai.errors import LLMRateLimited
 from app.api.documents import get_document_service
 from app.core.config import CHUNKING_STRATEGY_VERSION, get_settings
 from app.models.knowledge import EmbeddingConfig, EmbeddingConfigStatus, KnowledgeChunk

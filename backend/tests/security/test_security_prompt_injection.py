@@ -18,10 +18,9 @@ import json
 import pytest
 from sqlalchemy import func, select
 
+from app.ai.llm import StructuredRequest, mock_rca_answer
 from app.ai.prompts import kb_answer_v1, rca_v2
 from app.ai.prompts.kb_answer_v1 import Source
-from app.ai.providers.base import StructuredRequest
-from app.ai.providers.mock import mock_rca_answer
 from app.models.audit_event import AuditEvent
 from app.models.mcp_tool_call import McpToolCall
 from app.models.pending_action import ActionStatus, PendingAction

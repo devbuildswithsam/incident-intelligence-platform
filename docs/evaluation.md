@@ -295,7 +295,7 @@ What this shows, and what it doesn't:
 - **Root cause accuracy can't move with the mock LLM:** it doesn't analyse,
   it cites the first IDs it sees (and now the reference blocks too). Whether
   `rca_v2` finds more causes than `rca_v1` needs both runs repeated with a
-  real model (`LLM_PROVIDER=openai_compatible`; ideally a real embedding
+  real model (`LLM_PROVIDER=groq`, `gemini` or `ollama`; ideally a real embedding
   model too, with the floors raised).
 
 ## Retrieval metrics: recall@k and MRR (OPS-45)

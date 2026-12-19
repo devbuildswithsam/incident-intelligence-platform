@@ -25,7 +25,7 @@ from decimal import Decimal
 from sqlalchemy.orm import Session
 
 from app.ai.embeddings import EmbeddingProvider, EmbeddingResult, batched
-from app.ai.providers import LLMError
+from app.ai.errors import LLMError
 from app.core.config import LlmPrice, get_settings
 from app.models.llm_call import LlmCall, LlmCallStatus
 from app.repositories.llm_call_repository import LlmCallRepository

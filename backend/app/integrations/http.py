@@ -1,6 +1,6 @@
 """A tiny JSON-over-HTTP helper for the integration adapters (ADR 0016).
 
-The standard library's `urllib`, as for the LLM providers: no new dependency.
+The standard library's `urllib`: no new dependency.
 Adapters receive a *transport* (a function from request to response), so
 tests pass a fake one and no test ever talks to a real system.
 

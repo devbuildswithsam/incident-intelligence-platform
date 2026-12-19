@@ -131,8 +131,8 @@ services:
       GRAFANA_DASHBOARD_UID: ${GRAFANA_DASHBOARD_UID:-opspilot-demo}
       # CRM (OPS-81): the mock with fictional customers and orders by default.
       CRM_ADAPTER: ${CRM_ADAPTER:-mock}
-    # Note: URLs in .env (LLM_BASE_URL, EMBEDDING_BASE_URL) are used as they
-    # are. For a local Ollama use http://host.docker.internal:11434/v1: inside
+    # Note: URLs in .env (OLLAMA_BASE_URL, EMBEDDING_BASE_URL) are used as they
+    # are. For a local Ollama use http://host.docker.internal:11434: inside
     # a container, "localhost" is the container itself.
     volumes:
       # Synthetic sample data, read-only, for:

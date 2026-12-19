@@ -36,7 +36,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.ai.embeddings import EmbeddingProvider
-from app.ai.providers import LLMProvider
+from app.ai.llm import ChatLlm
 from app.core.config import Settings, get_settings
 from app.core.errors import NotFoundError, RequestRejected
 from app.evidence.incident_profile import clip
@@ -95,7 +95,7 @@ class RetrievalResult:
         )
 
 
-def _no_llm() -> LLMProvider:
+def _no_llm() -> ChatLlm:
     raise RuntimeError("An investigation's knowledge search never calls the LLM itself.")
 
 

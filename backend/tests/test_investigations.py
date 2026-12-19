@@ -9,10 +9,8 @@ import json
 import pytest
 from sqlalchemy import select
 
+from app.ai.llm import MOCK_MODEL, MockLlm, StructuredRequest, mock_rca_answer
 from app.ai.prompts import rca_v1, rca_v2
-from app.ai.providers import MockProvider
-from app.ai.providers.base import StructuredRequest
-from app.ai.providers.mock import MOCK_MODEL, mock_rca_answer
 from app.ai.rca_parsing import InvalidRcaAnswer, extract_json, parse_rca_answer
 from app.ai.rca_schema import RCA_SCHEMA_VERSION, RcaReport
 from app.jobs.types import investigation as investigation_job
@@ -38,9 +36,9 @@ LOG = (
 
 @pytest.fixture
 def scripted(monkeypatch):
-    """Replace the job's LLM provider with a MockProvider answering from a script."""
+    """Replace the job's LLM provider with a MockLlm answering from a script."""
 
-    def use(*answers) -> MockProvider:
+    def use(*answers) -> MockLlm:
         """Each answer is a text, or a function of the request returning one."""
         queue = list(answers)
 
@@ -50,8 +48,8 @@ def scripted(monkeypatch):
             answer = queue.pop(0)
             return answer(request) if callable(answer) else answer
 
-        provider = MockProvider(responder)
-        monkeypatch.setattr(investigation_job, "make_provider", lambda: provider)
+        provider = MockLlm(responder)
+        monkeypatch.setattr(investigation_job, "make_llm", lambda: provider)
         return provider
 
     return use
@@ -178,7 +176,7 @@ def test_an_invalid_answer_is_repaired_once(api, db_session, scripted):  # noqa:
     assert body["report"]["repaired"] is True
     assert len(provider.requests) == 2
     repair = provider.requests[1].messages
-    assert repair[-2].role == "assistant"
+    assert repair[-2].type == "ai"
     assert repair[-2].content == "Sorry, I can't produce JSON today."
     assert "not valid JSON" in repair[-1].content
     purposes = [c.purpose for c in db_session.scalars(select(LlmCall).order_by(LlmCall.id))]
@@ -200,7 +198,7 @@ def test_a_second_invalid_answer_fails_the_investigation(api, db_session, script
 
 
 def test_a_cause_cannot_be_saved_as_confirmed(api, scripted):  # noqa: F811
-    answer = json.loads(mock_rca_answer(StructuredRequest([], {}, "x")))
+    answer = json.loads(mock_rca_answer(StructuredRequest([], RcaReport)))
     answer["suspected_causes"] = [
         {"title": "DB pool exhausted", "explanation": "x", "confidence": "high",
          "status": "confirmed"}

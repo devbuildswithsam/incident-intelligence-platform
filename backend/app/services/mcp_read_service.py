@@ -144,7 +144,7 @@ class McpReadService:
         return self._redacted(result)
 
     def search_knowledge(self, query: str, limit: int = 5) -> dict[str, Any]:
-        outcome = KnowledgeSearchService(self.session, llm_provider=_no_model).search(
+        outcome = KnowledgeSearchService(self.session, make_llm=_no_model).search(
             query, top_k=max(1, min(limit, MAX_HITS))
         )
         return self._redacted(

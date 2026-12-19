@@ -7,8 +7,8 @@ from pathlib import Path
 import pytest
 from sqlalchemy import select
 
-from app.ai.providers.base import StructuredRequest
-from app.ai.providers.mock import mock_rca_answer
+from app.ai.llm import StructuredRequest, mock_rca_answer
+from app.ai.rca_schema import RcaReport
 from app.core.config import get_settings
 from app.models.audit_event import AuditEvent
 from app.models.root_cause import RootCause, RootCauseSource, RootCauseStatus
@@ -65,7 +65,7 @@ def test_an_investigation_creates_suspected_root_causes(api, db_session, cause):
 
 def test_unsupported_causes_are_marked(api, scripted, monkeypatch):  # noqa: F811
     monkeypatch.setattr(get_settings(), "investigation_second_pass", False)  # no second try
-    answer = json.loads(mock_rca_answer(StructuredRequest([], {}, "x")))
+    answer = json.loads(mock_rca_answer(StructuredRequest([], RcaReport)))
     answer["suspected_causes"] = [
         {"title": "Invented cause", "explanation": "No evidence.", "confidence": "high"}
     ]

@@ -23,10 +23,8 @@ from app.ai.evaluation.metrics import (
     scorecard,
 )
 from app.ai.evaluation.scenarios import GroundTruth, load_scenarios
+from app.ai.llm import MockLlm, StructuredRequest, mock_rca_answer
 from app.ai.prompts import rca_v1
-from app.ai.providers import MockProvider
-from app.ai.providers.base import StructuredRequest
-from app.ai.providers.mock import mock_rca_answer
 from app.core.config import get_settings
 from app.evidence.ids import find_evidence_ids
 from app.jobs.types import investigation as investigation_job
@@ -170,7 +168,7 @@ def test_judge_request_fences_the_candidate():
     user = request.messages[-1].content
     assert DISK.root_cause in user
     assert user.count("</candidate>") == 1  # the candidate can't close the fence
-    assert request.schema_name == judge.SCHEMA_NAME
+    assert request.schema is judge.MatchVerdict
 
 
 @pytest.mark.parametrize(
@@ -193,7 +191,7 @@ def oracle(truth: GroundTruth):
     """An LLM that knows the answer: names the planted cause, cites the whole pack."""
 
     def answer(request: StructuredRequest) -> str:
-        prompt = "\n".join(m.content for m in request.messages if m.role == "user")
+        prompt = "\n".join(m.content for m in request.messages if m.type == "human")
         ids = find_evidence_ids(prompt)
         chunks = [ids[i : i + 20] for i in range(0, len(ids), 20)][:30]
         report = {
@@ -222,7 +220,7 @@ def oracle(truth: GroundTruth):
 
 
 def use_llm(monkeypatch, responder) -> None:
-    monkeypatch.setattr(investigation_job, "make_provider", lambda: MockProvider(responder))
+    monkeypatch.setattr(investigation_job, "make_llm", lambda: MockLlm(responder))
 
 
 @pytest.mark.usefixtures("require_database")
@@ -285,7 +283,7 @@ def test_citing_a_key_lines_error_group_counts(db_session, monkeypatch):
     """Citing EV-GRP-... of the group a key line belongs to recalls that line."""
 
     def groups_only(request):
-        prompt = "\n".join(m.content for m in request.messages if m.role == "user")
+        prompt = "\n".join(m.content for m in request.messages if m.type == "human")
         groups = [i for i in find_evidence_ids(prompt) if i.startswith("EV-GRP-")]
         return json.dumps({"summary": "s", "findings": [
             {"statement": "Error groups.", "evidence_ids": groups[:20]}]})  # fmt: skip
@@ -330,8 +328,8 @@ def test_judge_decisions_are_saved(db_session, monkeypatch):
              "confidence": "medium", "evidence_ids": []}]})  # fmt: skip
 
     use_llm(monkeypatch, vague)
-    judge_llm = MockProvider(lambda request: '{"same": true, "reason": "Same mechanism."}')
-    monkeypatch.setattr(runner, "make_judge_provider", lambda: judge_llm)
+    judge_llm = MockLlm(lambda request: '{"same": true, "reason": "Same mechanism."}')
+    monkeypatch.setattr(runner, "make_judge_llm", lambda: judge_llm)
     run = runner.run_scenarios(
         db_session, [SCENARIOS["01-disk-full"]], "rca_v1", use_judge=True, log=lambda _: None
     )
@@ -396,7 +394,7 @@ def test_a_second_pass_is_counted(db_session, monkeypatch):
 
     def weak_first(request):
         if (
-            request.messages[-1].role == "user"
+            request.messages[-1].type == "human"
             and "OpsPilot checked" in request.messages[-1].content
         ):
             return mock_rca_answer(request)  # the second pass: well supported

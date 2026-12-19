@@ -1,13 +1,15 @@
 # LLM and embedding providers
 
-OpsPilot works offline with its built-in **mock** LLM and mock embedder. The
-mock writes a clearly labelled placeholder report, and its search is
-keyword-level. For real analysis, copy one of these snippets into your `.env`:
+Incident Intelligence works offline with its built-in **mock** chat model and mock
+embedder. The mock writes a clearly labelled placeholder report, and its search is
+keyword-level. For real analysis, copy one of these snippets into your `.env`.
+Chat models are called through LangChain (`langchain-groq`, `langchain-google-genai`,
+`langchain-ollama`; ADR 0019):
 
 | File | What | Cost |
 |---|---|---|
-| [`groq.env`](groq.env) | Groq, OpenAI-compatible | Free tier, with per-minute limits |
-| [`gemini.env`](gemini.env) | Google Gemini, OpenAI-compatible endpoint | Free tier, with limits |
+| [`groq.env`](groq.env) | Groq | Free tier, with per-minute limits |
+| [`gemini.env`](gemini.env) | Google Gemini | Free tier, with limits |
 | [`ollama.env`](ollama.env) | Ollama on your machine, both the model and the embedder | Free; nothing leaves your machine |
 
 Then:
@@ -17,9 +19,9 @@ docker compose up -d                                        # the containers rea
 docker compose exec backend python -m app.scripts.try_llm   # one test call with a small synthetic incident
 ```
 
-`try_llm` checks the answer against OpsPilot's report format, and prints
-the result, the tokens used and the time taken. The call is recorded in
-`llm_calls`.
+`try_llm` checks the answer against the report format, and prints the
+result, the tokens used and the attempts. The call is recorded in `llm_calls`
+(and traced to LangSmith when `LANGSMITH_TRACING=true`).
 
 **Changing the embedder** (only `ollama.env` does) needs a rebuilt search
 index:
@@ -48,6 +50,6 @@ Each is explained in [`.env.example`](../../.env.example).
 
 - **Only redacted text is sent.** Redaction always runs first (see [../redaction](../redaction)).
 - **Keys stay on the backend.** They are never sent to the browser. Never commit `.env`.
-- **Groq has no embeddings API**, so with Groq keep the mock embedder or use Ollama for embeddings. Gemini's OpenAI-compatible endpoint has embeddings too, but OpsPilot hasn't been tested with them.
-- **Rate limits** (HTTP 429) are retried with backoff (`LLM_MAX_RETRIES`). A failed investigation step can be retried from the UI.
-- **The model must return JSON.** If yours rejects `json_schema`, set `LLM_JSON_MODE=json_object`. A report that doesn't match the schema is repaired once, then the step fails with a clear error.
+- **Groq has no embeddings API**, so with Groq keep the mock embedder or use Ollama for embeddings. Gemini's OpenAI-compatible endpoint has embeddings too, but they haven't been tested here.
+- **Rate limits** (HTTP 429), server errors and timeouts are retried with exponential backoff (`LLM_MAX_RETRIES`). With `LLM_FALLBACK_PROVIDER` and `LLM_FALLBACK_MODEL` set (for example a local Ollama), a second model answers when the first one keeps failing. A failed investigation step can be retried from the UI.
+- **Structured output.** The model gets the report schema as a tool (Groq) or a JSON schema (Gemini, Ollama). If yours handles another method better, set `LLM_STRUCTURED_OUTPUT` (`function_calling`, `json_schema` or `json_mode`). A report that doesn't match the schema is repaired once, then the step fails with a clear error.

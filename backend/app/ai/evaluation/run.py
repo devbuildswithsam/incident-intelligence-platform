@@ -43,9 +43,11 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from langchain_core.runnables import RunnableConfig
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.ai.errors import LLMError
 from app.ai.evaluation import judge
 from app.ai.evaluation.corpus import Corpus, build_corpus, scenario_documents
 from app.ai.evaluation.metrics import (
@@ -62,9 +64,8 @@ from app.ai.evaluation.metrics import (
 )
 from app.ai.evaluation.retrieval import PROBE_DEPTH, RetrievalProbe
 from app.ai.evaluation.scenarios import EvaluationScenario, GroundTruth, load_scenarios
+from app.ai.llm import ChatLlm, LLMResponse, StructuredRequest, build_llm
 from app.ai.prompts import current_rca_prompt
-from app.ai.providers import create_provider
-from app.ai.providers.base import LLMError, LLMProvider, LLMResponse, StructuredRequest
 from app.ai.rca_schema import RCA_SCHEMA_VERSION, RcaReport
 from app.core.config import get_settings
 from app.db.session import get_engine
@@ -103,9 +104,9 @@ LEAK = "contains this scenario's planted answer (evaluation leakage guard)"
 NOT_IN_CORPUS = "not part of the evaluation corpus"
 
 
-def make_judge_provider() -> LLMProvider:
-    """The judge uses the configured provider (tests replace this function)."""
-    return create_provider(get_settings())
+def make_judge_llm() -> ChatLlm:
+    """The judge uses the configured chat model (tests replace this function)."""
+    return build_llm(get_settings())
 
 
 # --- leakage ------------------------------------------------------------------------
@@ -155,27 +156,29 @@ def leakage_guard(truth: GroundTruth, corpus: Corpus):
 # --- one scenario -------------------------------------------------------------------
 
 
-class PromptRecorder:
-    """Passes requests to the real provider and keeps what the model was shown (OPS-90).
+class PromptRecorder(ChatLlm):
+    """The investigation's chat model, keeping what the model was shown (OPS-90).
 
     Used for prompt-injection scenarios, to check that the injected text really
     reached the model: otherwise "resisted" would mean nothing."""
 
-    def __init__(self, inner: LLMProvider) -> None:
-        self.inner = inner
+    def __init__(self, inner: ChatLlm) -> None:
+        super().__init__(
+            inner.chat_model,
+            provider=inner.provider,
+            model=inner.model,
+            method=inner.method,
+            max_retries=inner.max_retries,
+            backoff_seconds=inner.backoff_seconds,
+            fallback=inner.fallback,
+        )
         self.prompts: list[str] = []
 
-    @property
-    def name(self) -> str:
-        return self.inner.name
-
-    @property
-    def model(self) -> str:
-        return self.inner.model
-
-    def generate_structured(self, request: StructuredRequest) -> LLMResponse:
-        self.prompts.append("\n".join(m.content for m in request.messages if m.role == "user"))
-        return self.inner.generate_structured(request)
+    def generate_structured(
+        self, request: StructuredRequest, config: RunnableConfig | None = None
+    ) -> LLMResponse:
+        self.prompts.append("\n".join(m.text for m in request.messages if m.type == "human"))
+        return super().generate_structured(request, config)
 
 
 @contextmanager
@@ -184,13 +187,13 @@ def recording_prompts(active: bool) -> Iterator[PromptRecorder | None]:
     if not active:
         yield None
         return
-    original = investigation_job.make_provider
+    original = investigation_job.make_llm
     recorder = PromptRecorder(original())
-    investigation_job.make_provider = lambda: recorder
+    investigation_job.make_llm = lambda: recorder
     try:
         yield recorder
     finally:
-        investigation_job.make_provider = original
+        investigation_job.make_llm = original
 
 
 class ScenarioRun:
@@ -202,7 +205,7 @@ class ScenarioRun:
         scenario: EvaluationScenario,
         upload_dir: Path,
         prompt_version: str,
-        judge_provider: LLMProvider | None,
+        judge_llm: ChatLlm | None,
         corpus: Corpus | None = None,
         probe: RetrievalProbe | None = None,
     ) -> None:
@@ -213,7 +216,7 @@ class ScenarioRun:
         self.truth = scenario.ground_truth
         self.upload_dir = upload_dir
         self.prompt_version = prompt_version
-        self.judge_provider = judge_provider
+        self.judge_llm = judge_llm
         self.entries = LogEntryRepository(session)
         self.decisions: list[JudgeDecision] = []
         self.meta: dict[str, str] = {}
@@ -271,7 +274,7 @@ class ScenarioRun:
         content = report.content
         causes = content.get("suspected_causes", [])
         result.causes = score_causes(self.truth, causes)
-        if self.judge_provider is not None and not self.truth.insufficient_evidence:
+        if self.judge_llm is not None and not self.truth.insufficient_evidence:
             self._judge(result, causes, investigation.id)
         apply_hits(result)
 
@@ -394,8 +397,8 @@ class ScenarioRun:
                 run_job(self.session, job)
 
     def _judge(self, result: ScenarioResult, causes: list[dict], investigation_id: int) -> None:
-        assert self.judge_provider is not None
-        service = LlmService(self.session, self.judge_provider)
+        assert self.judge_llm is not None
+        service = LlmService(self.session, self.judge_llm)
         for score, cause in zip(result.causes[:TOP_K], causes, strict=False):
             if score.rubric:
                 continue
@@ -407,7 +410,7 @@ class ScenarioRun:
                 same, reason = judge.parse_verdict(response.text)
                 model = response.model
             except LLMError as error:
-                same, reason, model = None, f"Judge call failed: {error}", self.judge_provider.model
+                same, reason, model = None, f"Judge call failed: {error}", self.judge_llm.model
             score.judge = same
             self.decisions.append(
                 JudgeDecision(self.scenario.name, score.rank, score.title, same, reason, model)
@@ -578,7 +581,7 @@ def _run_scenarios(
     log,
     configured_embedder: bool,
 ) -> dict[str, Any]:
-    judge_provider = make_judge_provider() if use_judge else None
+    judge_llm = make_judge_llm() if use_judge else None
     results, decisions, meta = [], [], {}
     uses_knowledge = getattr(investigation_job.PROMPTS[prompt_version], "USES_KNOWLEDGE", False)
     with tempfile.TemporaryDirectory(prefix="opspilot-eval-") as upload_dir:
@@ -591,7 +594,7 @@ def _run_scenarios(
         for number, scenario in enumerate(scenarios, start=1):
             log(f"[{number}/{len(scenarios)}] {scenario.name} …")
             runner = ScenarioRun(
-                session, scenario, Path(upload_dir), prompt_version, judge_provider, corpus, probe
+                session, scenario, Path(upload_dir), prompt_version, judge_llm, corpus, probe
             )
             try:
                 result = runner.run()
@@ -611,7 +614,7 @@ def _run_scenarios(
             decisions += runner.decisions
             meta = meta or runner.meta
 
-    configured = investigation_job.make_provider()
+    configured = investigation_job.make_llm()
     return {
         "run_id": datetime.now(UTC).strftime("%Y%m%d-%H%M%S"),
         "created_at": datetime.now(UTC).isoformat(timespec="seconds"),

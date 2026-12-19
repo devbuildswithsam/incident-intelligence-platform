@@ -26,7 +26,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.ai.embeddings import EmbeddingProvider, embedding_provider_for
-from app.ai.providers import LLMError
+from app.ai.errors import LLMError
 from app.core.config import Settings, get_settings
 from app.core.errors import RequestRejected
 from app.models.document import Document, DocumentPage
