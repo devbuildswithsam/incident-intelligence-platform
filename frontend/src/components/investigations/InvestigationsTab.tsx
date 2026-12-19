@@ -29,7 +29,36 @@ const STEP_LABELS: Record<string, string> = {
   refine_retrieve: 'Weak report: fetch more evidence',
   refine_analyse: 'Weak report: ask the AI once more',
   report: 'Save the report',
+  // The multi-agent investigation (IIAPP-7): a supervisor picks the next agent.
+  supervisor: 'Choose the next agent',
+  log_analyst: 'Read the logs and check the evidence',
+  engineer_question: 'Ask you about gaps in the evidence',
+  knowledge_agent: 'Search the knowledge base and similar incidents',
+  tools_agent: 'Ask the monitoring tools and integrations',
+  rca_writer: 'Write the cited report with the AI model',
+  critic: 'Review the report and its citations',
+  rca_revision: 'Revise the report after the review',
 }
+
+/**
+ * Who runs each step of the multi-agent investigation (IIAPP-10), and the only
+ * tools that agent may use (app/agents/toolbox.py). In single mode one
+ * investigator does every step.
+ */
+const AGENTS: Record<string, { name: string; tools: string }> = {
+  supervisor: { name: 'Supervisor', tools: 'no tools: it only routes' },
+  log_analyst: { name: 'Log analyst', tools: 'logs, asking the engineer' },
+  engineer_question: { name: 'Log analyst', tools: 'logs, asking the engineer' },
+  knowledge_agent: { name: 'Knowledge agent', tools: 'knowledge search, similar incidents' },
+  tools_agent: { name: 'Tools agent', tools: 'MCP read tools, integrations (read only)' },
+  rca_writer: { name: 'RCA writer', tools: 'logs, the AI model' },
+  rca_revision: { name: 'RCA writer', tools: 'logs, the AI model' },
+  critic: { name: 'Critic', tools: 'no tools: it reads the report and the citation check' },
+  report: { name: 'Supervisor', tools: 'no tools: it only routes' },
+}
+const AGENT_NAMES = Object.fromEntries(
+  Object.entries(AGENTS).map(([step, agent]) => [step, agent.name]),
+)
 
 /**
  * The Investigations tab: start the AI analysis, follow its steps live, read
@@ -134,7 +163,9 @@ function InvestigationView({ investigation }: { investigation: Investigation }) 
         <QuestionPanel investigation={investigation} question={investigation.question} />
       )}
 
-      {!report && <Steps steps={investigation.steps} />}
+      {!report && (
+        <Steps steps={investigation.steps} multi={investigation.agent_mode === 'multi'} />
+      )}
 
       {investigation.status === 'failed' && (
         <div role="alert" className="panel panel--error">
@@ -158,7 +189,7 @@ function InvestigationView({ investigation }: { investigation: Investigation }) 
         <>
           <details className="investigation__steps">
             <summary>How it ran ({investigation.steps.length} steps)</summary>
-            <Steps steps={investigation.steps} />
+            <Steps steps={investigation.steps} multi={investigation.agent_mode === 'multi'} />
           </details>
           <GuardrailNotice entries={investigation.guardrails ?? []} />
           <ReportView investigation={investigation} report={report} />
@@ -174,6 +205,28 @@ function InvestigationView({ investigation }: { investigation: Investigation }) 
   )
 }
 
-function Steps({ steps }: { steps: JobStep[] }) {
-  return <JobSteps steps={steps} labels={STEP_LABELS} label="Investigation steps" />
+function Steps({ steps, multi = false }: { steps: JobStep[]; multi?: boolean }) {
+  if (!multi) return <JobSteps steps={steps} labels={STEP_LABELS} label="Investigation steps" />
+  const agents = [...new Set(steps.map((step) => AGENTS[step.name]?.name).filter(Boolean))]
+  return (
+    <>
+      <JobSteps
+        steps={steps}
+        labels={STEP_LABELS}
+        agents={AGENT_NAMES}
+        label="Investigation steps"
+      />
+      <h4>Who may use what</h4>
+      <ul aria-label="Agents and their tools">
+        {agents.map((name) => {
+          const agent = Object.values(AGENTS).find((a) => a.name === name)
+          return (
+            <li key={name}>
+              <strong>{name}</strong>: {agent?.tools}
+            </li>
+          )
+        })}
+      </ul>
+    </>
+  )
 }

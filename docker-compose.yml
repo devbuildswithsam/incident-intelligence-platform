@@ -98,6 +98,7 @@ services:
       QDRANT_URL: http://qdrant:6333
       # Paths inside the container (see the volumes below).
       SAMPLE_DATA_DIR: /sample_data
+      EVALUATION_DIR: /evaluation
       # EMBEDDING_PROVIDER=fastembed downloads its model here once (ADR 0023).
       FASTEMBED_CACHE_DIR: /data/models
       UPLOAD_DIR: /data/uploads
@@ -140,6 +141,8 @@ services:
       # Synthetic sample data, read-only, for:
       #   docker compose exec backend python -m app.scripts.seed
       - ./sample_data:/sample_data:ro
+      # Saved evaluation runs, read-only, for the evaluation results page (IIAPP-10).
+      - ./evaluation:/evaluation:ro
       # Uploaded log files and documents, kept across restarts (deleted by `down -v`).
       - uploads:/data/uploads
       - models:/data/models # FastEmbed's downloaded model, if used
@@ -201,9 +204,7 @@ services:
         EXTRA_GROUPS: "--group eval" # Ragas (IIAPP-9); not in the API image
     profiles: ["evaluation"]
     env_file: *backend-env-file
-    environment:
-      <<: *backend-environment
-      EVALUATION_DIR: /evaluation
+    environment: *backend-environment
     entrypoint: ["python", "-m", "app.ai.evaluation.run"]
     volumes:
       - ./evaluation:/evaluation

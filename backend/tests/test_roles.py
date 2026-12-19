@@ -35,6 +35,9 @@ EXPECTED = {
     ("POST", "/api/auth/tokens"): Permission.ACCOUNT_SELF,
     ("POST", "/api/incidents"): Permission.INCIDENT_WRITE,
     ("GET", "/api/incidents"): Permission.INCIDENT_READ,
+    ("GET", "/api/evaluation/comparison"): Permission.EVAL_RUN,
+    ("GET", "/api/evaluation/runs"): Permission.EVAL_RUN,
+    ("GET", "/api/evaluation/runs/{run_id}"): Permission.EVAL_RUN,
 }
 
 

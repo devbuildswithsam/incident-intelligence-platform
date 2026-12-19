@@ -14,6 +14,7 @@ import type { Me } from '../types/auth'
  */
 export function Layout() {
   const isAdmin = useCan('user:manage')
+  const canSeeEvaluation = useCan('eval:run')
   const me = useMe()
   return (
     <>
@@ -24,6 +25,7 @@ export function Layout() {
         <nav aria-label="Main">
           <NavLink to="/incidents">Incidents</NavLink>
           <NavLink to="/knowledge">Knowledge</NavLink>
+          {canSeeEvaluation && <NavLink to="/evaluation">Evaluation</NavLink>}
           <NavLink to="/status">System status</NavLink>
           {me?.auth_enabled && isAdmin && <NavLink to="/users">Users</NavLink>}
         </nav>

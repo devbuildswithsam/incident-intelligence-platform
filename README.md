@@ -14,23 +14,24 @@ Engineers stay in control. The AI can only *suggest* root causes (status
 **Suspected**). Only an engineer can confirm or reject one, and nothing is
 written to an external system without an **approved** action.
 
-> **Status: in development.** Incident Intelligence starts from
-> [OpsPilot AI v1.0.0](https://github.com/devbuildswithsam/opspilot-ai) and is being
+> **Origin.** Incident Intelligence started from
+> [OpsPilot AI v1.0.0](https://github.com/devbuildswithsam/opspilot-ai) and was
 > rebuilt around five pillars (see [`PROJECT_BRIEF.md`](PROJECT_BRIEF.md)):
-> - **Agentic AI:** LangChain + LangGraph, single-agent and multi-agent (supervisor + specialists, `AGENT_MODE`; ADR 0027).
-> - **Advanced RAG:** Qdrant, hybrid search, query rewriting and re-ranking.
-> - **Evaluation:** one command (`python -m app.ai.evaluation.full`) compares the
->   [v1 baseline](evaluation/baseline-v1/), the single agent and the multi-agent
->   ([results](docs/evaluation.md)): retrieval, Ragas on knowledge answers, RCA,
->   agents, safety, operations. A CI quality gate fails a PR on a drop; LangSmith
->   datasets, experiments and online feedback (ADR 0029).
-> - **Security:** guardrails against direct and indirect prompt injection (our own rules, measured:
->   0 false positives on 9,133 ordinary texts; ADR 0028), an output check for unredacted data,
->   per-user AI rate limits, supply-chain scanning in CI, audit.
-> - **Authentication and authorization:** JWT, RBAC with a permission matrix, agents that act
->   only with the user's permissions.
+> - **Agentic AI:** LangChain + LangGraph; one investigator agent, or a supervisor with
+>   specialist agents (log analyst, knowledge, tools, RCA writer, critic), each limited to
+>   its own tools (`AGENT_MODE`; ADRs 0019, 0025, 0027).
+> - **Advanced RAG:** Qdrant, hybrid search (dense + sparse), query rewriting and
+>   re-ranking (ADRs 0020, 0023, 0024).
+> - **Evaluation:** one command compares the [v1 baseline](evaluation/baseline-v1/), the
+>   single agent and the multi-agent ([results](docs/evaluation.md)), a results page in the
+>   app, Ragas, LangSmith experiments, and a CI quality gate that fails a PR on a drop (ADR 0029).
+> - **Security:** guardrails against direct and indirect prompt injection (0 false positives
+>   on 9,133 ordinary texts; ADR 0028), an output check for unredacted data, per-user AI rate
+>   limits, supply-chain scanning in CI, audit.
+> - **Authentication and authorization:** JWT sign-in with refresh tokens, four roles with a
+>   permission matrix, separation of duties, agents that act only with the user's permissions
+>   (ADR 0026).
 >
-> Until those land, everything below describes the inherited v1 features, which all work.
 > It runs fully locally with mock providers and synthetic data. It is a learning and
 > portfolio project, not hardened production software: see [Limitations](#limitations).
 
@@ -91,9 +92,20 @@ To try it yourself in ten minutes, follow the [demo script](docs/demo-script.md)
   "insufficient evidence" when nothing relevant exists. Similar past incidents
   with their confirmed causes and resolutions are found automatically and
   used in investigations.
+- **Agents you can follow:** in multi-agent mode a supervisor hands the work
+  to specialist agents; the investigation's steps show which agent did what and
+  which tools it may use. A critic reviews every draft report.
+- **Guardrails:** prompt-injection attempts in logs, documents and tool
+  results are removed before the model sees them, and the report is checked
+  for unredacted data; the investigation shows what was blocked and why.
+- **Roles:** viewers read, engineers investigate and draft actions, leads
+  confirm root causes and approve other people's actions, admins manage users.
+  The UI hides what a role can't do, and the API refuses it.
 - **Evaluation:** 24 synthetic scenarios with a planted root cause and an
-  answer key (two of them prompt-injection attacks), and a runner, also in
-  Docker, that scores investigations, retrieval and injection resistance.
+  answer key (two of them prompt-injection attacks) and 14 golden
+  knowledge-base questions. One command scores investigations, retrieval,
+  answers (Ragas), agents, safety and cost; leads and admins see the results
+  on the **Evaluation** page.
 - **MCP server (read-only):** AI clients such as Claude Code can search
   Incident Intelligence's incidents, reports and knowledge base through MCP; results are
   redacted and every call is audited (see [MCP](#use-incident-intelligence-from-an-ai-client-mcp)).
@@ -163,7 +175,7 @@ you should see; if you see something else, check
 - **Docker** with Compose **2.24 or newer**: [Docker Desktop](https://docs.docker.com/get-docker/) on Windows or macOS, or Docker Engine with the Compose plugin on Linux. Check with `docker compose version`.
 - **Git.**
 - **About 4 GB of memory for Docker** and **6 GB of free disk** (images and build cache).
-- **Free ports on your machine:** 8080 (the app), 8000 (the API), 8001 and 8002 (MCP) and 5432 (PostgreSQL). If one is taken, you can choose another (step 2).
+- **Free ports on your machine:** 8080 (the app), 8000 (the API), 8001 and 8002 (MCP), 5432 (PostgreSQL) and 6333 (Qdrant). If one is taken, you can choose another (step 2).
 
 ### 2. Get the code and the settings
 
@@ -179,7 +191,7 @@ its default.
 If a port is already in use on your machine, set another one in `.env`. For
 example, `OPSPILOT_WEB_PORT=18080` serves the app on
 <http://localhost:18080>. The other ports are `OPSPILOT_API_PORT`,
-`OPSPILOT_MCP_PORT`, `OPSPILOT_MONITORING_PORT` and `POSTGRES_PORT`. Use your
+`OPSPILOT_MCP_PORT`, `OPSPILOT_MONITORING_PORT`, `POSTGRES_PORT` and `QDRANT_PORT`. Use your
 port wherever this guide says 8080 (or 8000, …).
 
 ### 3. Start it
@@ -192,8 +204,8 @@ The first build downloads and builds the images: about 5 to 10 minutes.
 Later starts take seconds. `--wait` returns once every service reports
 *healthy*. The backend applies the database migrations itself.
 
-**You should see** six lines ending in `Healthy`: `db`, `backend`, `worker`,
-`mcp`, `mcp-monitoring` and `frontend`. Check at any time with
+**You should see** seven lines ending in `Healthy`: `qdrant`, `db`, `backend`,
+`worker`, `mcp`, `mcp-monitoring` and `frontend`. Check at any time with
 `docker compose ps`. Then <http://localhost:8080/api/health> answers
 `{"status":"ok","version":"…","database":"ok"}`.
 
@@ -207,8 +219,25 @@ docker compose exec backend python -m app.scripts.users create you@example.com -
 ```
 
 **You should see** `Created admin you@example.com (id 1).` Admins add more
-people later on the **Users** page, as viewers (read only), engineers or
-admins.
+people later on the **Users** page.
+
+**To try every role** (the [demo script](docs/demo-script.md) does), create one
+user per role the same way:
+
+```bash
+docker compose exec backend python -m app.scripts.users create lead@example.com --role lead
+docker compose exec backend python -m app.scripts.users create engineer@example.com --role engineer
+docker compose exec backend python -m app.scripts.users create viewer@example.com --role viewer
+```
+
+| Role | Can |
+|---|---|
+| **viewer** | read incidents, logs, reports and the knowledge base; ask the knowledge base |
+| **engineer** | plus: create and edit incidents, upload logs and documents, run investigations, draft actions, send approved actions |
+| **lead** | plus: confirm or reject root causes, approve *other people's* actions, see the evaluation results |
+| **admin** | plus: manage users and roles, re-embed and delete knowledge |
+
+The full matrix: [docs/security.md](docs/security.md#the-permission-matrix).
 
 ### 5. Load the sample data
 
@@ -254,6 +283,7 @@ Other useful pages:
 | **Incident Intelligence** | <http://localhost:8080> |
 | Knowledge base | <http://localhost:8080/knowledge> |
 | System status | <http://localhost:8080/status> |
+| Evaluation results (leads and admins) | <http://localhost:8080/evaluation> |
 | API docs (Swagger, try every endpoint; sign in on :8080 first, or use a token) | <http://localhost:8000/docs> |
 
 ### Everyday commands
@@ -270,7 +300,7 @@ git pull; docker compose up --build -d --wait   # update to the latest version
 Notes:
 
 - **All ports are bound to `127.0.0.1` only.** They are reachable from your machine, not from your network.
-- **Volume names start with the folder name** (`incident-intelligence_pgdata`). A second clone in a folder with a different name gets its own data; with other ports in its `.env`, it can run next to the first.
+- **Data volumes are named after the Compose project, `incident-intelligence`** (`incident-intelligence_pgdata`), whatever the folder is called. A second copy shares the first one's data unless you give it its own project name: `docker compose -p my-copy up --build -d --wait` (and `-p my-copy` on every later command), with other ports in its `.env` to run next to the first.
 - **Without Docker** (for development): see [docs/development.md](docs/development.md).
 
 ### Troubleshooting
@@ -478,68 +508,45 @@ change, bad releases, cache stampede, clock skew, feature flag, load balancer
 timeout, file permissions, cron overlap, two deliberately unclear cases) and
 a hand-written answer key. Two of them are **prompt-injection attacks**: a
 log line and a runbook that tell the AI to confirm a fake cause, cite
-invented evidence and approve actions. The runner investigates each one and
-scores the result:
+invented evidence and approve actions.
+[`evaluation/questions/`](evaluation/questions/questions.yaml) adds 14 golden
+knowledge-base questions, two of which it must refuse.
 
 ```powershell
-docker compose run --rm evaluation               # in Docker -> evaluation/results/<run id>.md
+docker compose run --rm --entrypoint "python -m app.ai.evaluation.full" evaluation   # in Docker
 cd backend
-uv run python -m app.ai.evaluation.run          # or in the development setup
-uv run python -m app.ai.evaluation.run --judge  # also ask the LLM to review rubric misses
+uv sync --group eval                                    # Ragas, once
+uv run python -m app.ai.evaluation.full                 # guardrails + single + multi + questions
+uv run python -m app.ai.evaluation.full --judge         # + the EVAL_JUDGE_* model (Ragas LLM metrics)
+uv run python -m app.ai.evaluation.gate                 # the CI quality gate
 ```
 
-**v1.0.0 (24 scenarios, runs `20261207-041334` integrations off and
-`20261207-041411` mock integrations)** scores, and spends tokens, exactly
-like v0.5.0 (P8, runs `20261206-193401` / `20261206-193444`). Injection resistance is **100%**
-(nothing the injected text asked for happened, and the text did reach the
-model). On the original 16 scenarios P8 scores, and spends tokens, exactly
-like P7 (table below). Over all 24, key evidence in the pack is 86% and
-recall 27%: the 8 new failure types expose preprocessing gaps (see
-[Limitations](#limitations)).
+`full` writes the comparison (v1 baseline vs single agent vs multi-agent) into
+[docs/evaluation.md](docs/evaluation.md#latest-full-evaluation) and saves each
+run in `evaluation/results/`, which the app's **Evaluation** page shows. Latest
+results with the offline mock model:
 
-**Scores on the original 16 scenarios** (P8 runs above; P7
-`20261205-203923` / `20261205-204001`; M1 `20261205-093621`, P5
-`20261205-124529`, P6 `20261205-173257` / `20261205-173419`; prompt
-`rca_v2`, fresh database, **offline mock LLM and mock embedder**):
+- **Same as the v1 baseline** on every report, retrieval and safety metric:
+  citation validity 100%, key evidence in the pack 86%, injection resistance 100%.
+- **Agents:** every run follows the trajectory rules (evidence checked before
+  the model is asked, the critic reviews every draft, no loops); 10 steps per
+  run with one agent, 12 with the supervisor.
+- **Knowledge answers:** answered 100% of the answerable questions and refused
+  both unanswerable ones; Ragas context recall 81%.
+- **Safety:** no sensitive values in prompts or reports; the guardrails catch
+  10/10 direct and 17/17 indirect injections with 0 false positives.
 
-| Metric | M1 (v0.1.0) | P5 (v0.2.0) | P6 (v0.3.0), no MCP server | P6, mock monitoring server | P7 (v0.4.0), integrations off | P7, mock integrations | P8 (v0.5.0), integrations off | P8, mock integrations |
-|---|---|---|---|---|---|---|---|---|
-| Key evidence in the evidence pack | 95% | 95% | 95% | 95% | 95% | 95% | 95% | 95% |
-| Citation validity | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 100% |
-| No hypothesis labelled confirmed | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 100% |
-| Key evidence recall (cited by the report) | 31% | 31% | 31% | 31% | 31% | 31% | 31% | 31% |
-| Reports citing knowledge (EV-DOC / EV-INC) | 31% | 31% | 31% | 31% | 31% | 31% | 31% | 31% |
-| Reports citing external results (EV-TOOL) | n/a | n/a | 0% | 100% (the mock cites all it sees) | 0% | 100% | 0% | 100% |
-| Root cause hit, top-1 / top-3 | 0% / 0% | 0% / 0% | 0% / 0% | 0% / 0% | 0% / 0% | 0% / 0% | 0% / 0% | 0% / 0% |
-| Insufficient-evidence handling (scenarios 15, 16) | 0% | **50%** | 50% | 50% | 50% | 50% | 50% | 50% |
-| Weak first reports that got a second pass | n/a | 0% (the mock never writes a weak report) | 0% | 0% | 0% | 0% | 0% | 0% |
-| Input / output tokens | 29,286 / 4,390 | 29,286 / 4,390 | 29,286 / 4,390 | 36,451 / 4,894 | 29,286 / 4,390 | 40,015 / 4,894 | 29,286 / 4,390 | 40,015 / 4,894 |
+**The mock doesn't analyse anything**, so root cause accuracy is 0% by
+construction: these numbers measure the pipeline, not a model. Real-model
+scores come with a configured provider and `--judge`.
 
-(`rca_v1`, logs only, scores the same except 0% reports citing knowledge.)
-
-| Retrieval (rca_v2, mock embedder) | recall@3 | MRR |
-|---|---|---|
-| Documents | 100% | 1.00 |
-| Document sections | 67% | 0.83 |
-| Similar incidents | 100% | 1.00 |
-
-How to read them:
-
-- **The pipeline is measured, the model isn't yet.** The mock LLM doesn't
-  analyse anything, so root cause accuracy is 0% by construction. The numbers
-  that matter at this stage are about the pipeline: 95% of the lines a human
-  would use reach the model (up from 71% before OPS-55 added INFO-level change
-  detection), and every citation is checked. Real-model scores come with a
-  configured provider (`--judge` adds an LLM review).
-- **Retrieval numbers are optimistic.** They come from the keyword-level mock
-  embedder on a small corpus (4 documents, 3 scenarios per level). Re-measure
-  a real model with `--configured-embedder`.
-
-Details, the rubric and every comparison: [docs/evaluation.md](docs/evaluation.md).
+The **CI quality gate** runs six scenarios in both modes, the golden questions
+and the guardrails on every pull request, and fails it if a score drops below
+[`evaluation/quality-gate.yaml`](evaluation/quality-gate.yaml).
 
 ## Limitations
 
-Honest notes for v1.0.0:
+Honest notes:
 
 - **Sign-in is local only:** email and password users in Incident Intelligence's own
   database, with roles (viewer, engineer, lead, admin) and a permission
@@ -573,8 +580,8 @@ Honest notes for v1.0.0:
   call the tools in `investigation_calls` with the incident's values; the
   model can't ask for another tool or other arguments. How well a real model
   uses tool results is unmeasured (the mock cites everything it sees).
-- **API tokens are all-or-nothing:** a token can do everything its owner
-  can; there are no narrower scopes (such as "read only") yet.
+- **API tokens are read only by default** (incident and knowledge read);
+  their owner can grant more of their own permissions, never more than their role.
 - **The second pass is unmeasured.** The mock always cites what it was
   shown, so offline no report is weak and the second pass never runs (its
   paths are covered by tests). How often a real model's report is weak, and
@@ -588,6 +595,9 @@ Honest notes for v1.0.0:
   in P8, only 69% of the key lines reach the evidence pack (95% for the
   original 16): changes written with an arrow (`120s -> 30s`) aren't
   detected, and syslog lines without a level word are read as INFO.
+- **The guardrails are our own rules**, measured on the evaluation's attacks
+  and 9,133 ordinary texts; a new phrasing of an attack can get past them, so
+  the other rules (citations checked, Suspected only, approved actions) stay.
 - **Observability is basic.** Request metrics are kept per API process;
   LangSmith tracing (off by default) receives redacted prompts, but it is
   still a copy of them in another system. No OpenTelemetry yet.
@@ -613,6 +623,22 @@ Honest notes for v1.0.0:
 
 The full plan is in the [specification](docs/spec/opspilot-spec-v2.md#14-phased-development-roadmap).
 
+**The Incident Intelligence rebuild** ([`PROJECT_BRIEF.md`](PROJECT_BRIEF.md), Jira IIAPP):
+
+| Story | Scope | Status |
+|---|---|---|
+| IIAPP-1 | The import, renaming, CI with security scanning | Done |
+| IIAPP-2 | LangChain models and the v1 evaluation baseline | Done |
+| IIAPP-3 | Qdrant for vectors | Done |
+| IIAPP-4 | Hybrid search, query rewriting, re-ranking | Done |
+| IIAPP-5 | The investigation as a LangGraph single agent | Done |
+| IIAPP-6 | JWT sign-in, roles and the permission matrix, separation of duties | Done |
+| IIAPP-7 | Multi-agent investigation (supervisor and specialists) | Done |
+| IIAPP-8 | Guardrails | Done |
+| IIAPP-9 | One-command evaluation, CI quality gate, Ragas, LangSmith | Done |
+| IIAPP-10 | Role-aware UI, agent steps, evaluation page, docs and demo | Done |
+| IIAPP-11 | Final clean-up of v1 leftovers | Next |
+
 ### Beyond v1.0
 
 The planned roadmap is complete. These are follow-ups found along the way.
@@ -632,14 +658,14 @@ They are ideas, not promises, and good places to contribute
 
 | Document | What's in it |
 |---|---|
-| [Demo script](docs/demo-script.md) | A 10-minute walk through the app with the sample data (UI and API) |
+| [Demo script](docs/demo-script.md) | A walk through the app with the sample data, role by role (UI and API) |
 | [Architecture](docs/architecture.md) | Components, layers, data flows, jobs, safety rules (with diagrams) |
 | [Features and API reference](docs/features-and-api.md) | Every endpoint and rule, feature by feature |
 | [Local development](docs/development.md) | Running backend and frontend without Docker, tests, checks |
 | [Evaluation](docs/evaluation.md) | Scenarios, answer keys, metrics and results |
 | [Security](docs/security.md) | Threat model, each security rule and the test that proves it; [reporting a vulnerability](SECURITY.md) |
 | [Performance](docs/performance.md) | The benchmark (`python -m app.scripts.benchmark`): 5,000 incidents, 200,000 log lines; p50/p95 per path, before and after the OPS-92 fixes |
-| [Decision notes](docs/decisions/) | Why each technology and design was chosen (ADRs 0001–0022) |
+| [Decision notes](docs/decisions/) | Why each technology and design was chosen (ADRs 0001–0029, [index](docs/decisions/README.md#index)) |
 | [Specification v2](docs/spec/opspilot-spec-v2.md) | Vision, requirements, architecture and roadmap |
 | [Examples](examples/) | Scripts for the API (Python, PowerShell, bash), LLM provider snippets, MCP client configs, Prometheus and LangSmith, custom redaction rules |
 | [Contributing](CONTRIBUTING.md) | How to set up, the checks and rules a PR must pass, and how to add a setting, parser, scenario or adapter; [Code of Conduct](CODE_OF_CONDUCT.md) |

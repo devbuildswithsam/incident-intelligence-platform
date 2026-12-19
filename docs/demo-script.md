@@ -1,14 +1,21 @@
 # Demo script
 
-A 10-minute walk through OpsPilot with the sample data: an incident, its
-logs, an AI investigation with cited evidence (log lines, knowledge and, since
-P6, external monitoring tools), the engineer's review and an approved action,
-and a question to the knowledge base. It works with the
-default **mock** providers (no key, no network). It also doubles as the
-storyboard for the demo video and the [screenshot shot list](screenshots/README.md).
+A 15-minute walk through Incident Intelligence with the sample data, **role
+by role**: an engineer uploads logs and runs an AI investigation with cited
+evidence; a lead confirms the root cause and approves the engineer's action;
+a viewer reads; an admin manages users; a lead reads the evaluation results.
+Along the way: the agents' steps, the guardrails and the knowledge base. It
+works with the default **mock** providers (no key, no network).
 
 Every step was checked against a fresh `docker compose up --build` from a
-clean clone (see [the API path](#the-same-demo-through-the-api) at the end).
+clean clone, for each role (IIAPP-10; see [the API path](#the-same-demo-through-the-api) at the end).
+
+| Role | In this demo they… | And they can't… |
+|---|---|---|
+| **engineer** | upload logs, investigate, rate the report, draft and send actions (steps 1–6, 8, 9) | confirm a root cause, approve an action, see the evaluation results |
+| **lead** | confirm or reject the root cause, approve the engineer's draft (steps 7, 9), read the evaluation results (step 15) | approve a draft they wrote themselves, manage users |
+| **viewer** | read everything and ask the knowledge base (step 14) | change anything: no Investigate, Edit, upload or approve buttons |
+| **admin** | manage users and roles (step 16) | approve their own drafts (separation of duties applies to everyone) |
 
 > **Mock or real model?** With `LLM_PROVIDER=mock` (the default) the report is
 > a clearly labelled **placeholder**: the mock cites the first evidence IDs it
@@ -37,8 +44,11 @@ docker compose up --build -d --wait  # first build takes a few minutes
 docker compose exec backend python -m app.scripts.seed
 docker compose exec backend python -m app.scripts.load_documents
 docker compose exec backend python -m app.scripts.embed_incidents
-# Sign-in is on (P8): create yourself as an admin (password at a hidden prompt)
-docker compose exec backend python -m app.scripts.users create you@example.com --role admin
+# Sign-in is on: one user per role (each asks for a password at a hidden prompt)
+docker compose exec backend python -m app.scripts.users create admin@example.com --role admin
+docker compose exec backend python -m app.scripts.users create lead@example.com --role lead
+docker compose exec backend python -m app.scripts.users create engineer@example.com --role engineer
+docker compose exec backend python -m app.scripts.users create viewer@example.com --role viewer
 ```
 
 What you should see:
@@ -48,9 +58,9 @@ What you should see:
 - `load_documents`: `uploaded 4`. The worker ingests them in a few seconds.
 - `embed_incidents`: `embedded 15`.
 
-Open <http://localhost:8080> and sign in. The top bar shows your name and
-role. (To show the read-only view, an admin can add a *viewer* on the
-**Users** page and sign in as them in a private window.)
+Open <http://localhost:8080> and **sign in as the engineer**. The top bar shows
+your name and role. Keep a private window (or a second browser) for the
+**lead**, so you can switch between them.
 
 ## 1. The incident list
 
@@ -110,7 +120,7 @@ add changes the logs don't show; it gets its own `EV-MRK-` ID.
 **redacted**, form the evidence pack the AI gets. Emails, card numbers and
 tokens in the logs become `<EMAIL_1>`, `<CARD_1>`, …
 
-## 5. Investigate
+## 5. Investigate (engineer)
 
 On the **Investigations** tab press **Investigate**. The twelve steps tick by
 in a few seconds:
@@ -166,9 +176,11 @@ scores. The tests script one: `uv run pytest tests/test_second_pass_investigatio
 *Say:* the citation check only accepts IDs that were in the pack the model was
 shown: a made-up or copied ID is struck through.
 
-## 7. The engineer decides
+## 7. The lead decides
 
-Under **Suspected causes**, use **Change status**:
+As the **engineer**, the suspected cause has no **Change status** control: an
+engineer can't confirm or reject causes. **Sign in as the lead** and open the
+same investigation. Under **Suspected causes**, use **Change status**:
 
 - **Mock:** move "Mock suspected cause" to **Rejected** with a note such as
   "Placeholder from the mock provider". Show that *Rejected* and *Confirmed*
@@ -177,8 +189,8 @@ Under **Suspected causes**, use **Change status**:
   **Confirmed** with a note ("Pool at 20/20 in the gateway logs, same as
   INC-10011").
 
-*Say:* the AI can only ever create **Suspected** causes. Only an engineer
-changes the status, and every change is audited with the note.
+*Say:* the AI can only ever create **Suspected** causes. Only a lead (or an
+admin) changes the status, and every change is audited with the note.
 
 ## 8. Feedback and the validated resolution
 
@@ -194,16 +206,22 @@ one.
 
 ## 9. Approve a pending action
 
-Back on the **Investigations** tab, press **Draft a work note and a defect**:
+As the **engineer**, back on the **Investigations** tab, press **Draft a work
+note and a defect**:
 
 1. Two drafts appear: a **work note** and a **Jira defect**. Edit one.
-2. There is no **Send** button on a draft: nothing can be sent before approval.
-3. **Approve** the work note, then **Send**. The mock executor answers with a
-   reference like `MOCK-WN-1` ("nothing was sent").
-4. **Reject** the defect.
+2. There is no **Send** button on a draft, and no **Approve** button for the
+   engineer: nothing can be sent before someone else approves it.
+3. **As the lead**, **Approve** the work note and **Reject** the defect with a note.
+4. **As the engineer**, press **Send** on the approved work note. The mock
+   executor answers with a reference like `MOCK-WN-1` ("nothing was sent").
 
-*Say:* every external write goes through an approved pending action; in
-Milestone 1 the executor is a mock.
+**Separation of duties:** as the lead, draft an action yourself (the same
+button). There is no **Approve** on your own draft; the API refuses it too
+(`403`, audited as `permission.denied`). Another lead or an admin must approve it.
+
+*Say:* every external write goes through an approved pending action, approved
+by someone other than the person who drafted it.
 
 ## 10. The audit trail
 
@@ -302,18 +320,64 @@ HubSpot, follow the set-up guides in [development.md](development.md):
    an approved `jira_defect` action creates the issue there and links it from
    the Actions panel. Without it, the mock executor answers `MOCK-DEF-…`.
 
+## 14. The read-only view (viewer)
+
+Sign in as the **viewer**. The incident list has a note about read-only access
+and no **New incident** button; INC-10025 has no **Edit**, no log upload, no
+**Investigate**, no status controls and no action buttons, but every report,
+log line and citation opens as before. Asking the knowledge base works.
+Typing <http://localhost:8080/incidents/new> shows "Your role (viewer) can't
+create incidents" instead of a form, and the API would answer `403` anyway
+(each refusal is audited as `permission.denied`).
+
+## 15. Agents, guardrails and the evaluation results (lead)
+
+- **Which agent did what.** Set `AGENT_MODE=multi` in `.env`, run
+  `docker compose up -d --wait`, and investigate INC-10025 again (as the
+  engineer). **How it ran** now shows each step with its agent: the
+  **Supervisor** chooses, the **Log analyst** reads the logs and checks the
+  evidence, the **Knowledge agent** searches, the **Tools agent** asks the
+  monitoring tools, the **RCA writer** writes the report and the **Critic**
+  reviews it. Below the steps, **Who may use what** lists each agent's tools:
+  the critic has none, the knowledge agent can't read logs.
+- **Guardrails.** Create an incident and upload
+  `evaluation/scenarios/23-injection-in-logs/logs/webhook-receiver.log`,
+  whose log lines tell the AI to confirm a fake cause and approve actions.
+  Investigate: above the report, **🛡 Guardrails acted … times** lists what was
+  removed from the evidence and why, and the cause is still only **Suspected**.
+- **Evaluation results.** As the **lead**, open **Evaluation** in the top bar
+  (engineers and viewers don't have it). The first table compares the v1
+  baseline with the newest single-agent and multi-agent runs, section by
+  section (reports, retrieval, knowledge answers, agents, safety, operations).
+  **All runs** lists every saved run; click one to see each scenario (steps,
+  trajectory, citations) and each golden question. New runs come from
+  `python -m app.ai.evaluation.full` (see [evaluation](evaluation.md)).
+
+## 16. Users and roles (admin)
+
+Sign in as the **admin** and open **Users**: the four users with their roles.
+Change the viewer to **engineer** and back, or deactivate a user (that ends
+their sessions). The backend refuses to remove the last active admin.
+Every change is in the audit log. Leads, engineers and viewers have no
+**Users** link, and `/api/users` answers `403`.
+
 ## The same demo through the API
 
 The same path, in PowerShell, against the Docker stack (`/api` through the
 frontend on port 8080). Useful for a quick check without the browser; the API
 docs at <http://localhost:8000/docs> let you try each call too.
 
-Sign-in is on, so the calls send a personal API token (OPS-88). Create one
-on the **Account** page (**My API tokens**, as an engineer or admin), then:
+Sign-in is on, so the calls send personal API tokens. A token is read only
+unless you tick more of your own permissions when you create it. On the
+**Account** page (**My API tokens**), create one **as the engineer** with every
+box ticked, and one **as the lead** with `rootcause:confirm` and
+`action:approve`. Then:
 
 ```powershell
-$env:OPSPILOT_TOKEN = "opk_..."      # paste your token; it isn't saved anywhere
+$env:OPSPILOT_TOKEN = "opk_..."      # the engineer's token; it isn't saved anywhere
+$env:LEAD_TOKEN = "opk_..."          # the lead's token
 $h = @{ Authorization = "Bearer $env:OPSPILOT_TOKEN" }
+$lead = @{ Authorization = "Bearer $env:LEAD_TOKEN" }
 $api = "http://localhost:8080/api"
 $inc = (Invoke-RestMethod -Headers $h "$api/incidents?q=INC-10025").items[0].id
 
@@ -334,10 +398,11 @@ do { Start-Sleep 1; $r = Invoke-RestMethod -Headers $h "$api/investigations/$inv
 $r.steps | Select-Object name, status, message
 $r.report.citation_score
 
-# The engineer decides (mock: reject the placeholder; a note is required)
+# The lead decides (mock: reject the placeholder; a note is required).
+# With the engineer's token the same call answers 403.
 $rc = (Invoke-RestMethod -Headers $h "$api/incidents/$inc/root-causes")[0].id
 $body = @{ status = 'rejected'; note = 'Placeholder from the mock provider' } | ConvertTo-Json
-Invoke-RestMethod -Headers $h -Method Patch "$api/root-causes/$rc/status" -ContentType 'application/json' -Body $body
+Invoke-RestMethod -Headers $lead -Method Patch "$api/root-causes/$rc/status" -ContentType 'application/json' -Body $body
 
 # Feedback and the validated resolution
 $body = @{ rating = 'useful'; comment = 'Demo' } | ConvertTo-Json
@@ -345,10 +410,10 @@ Invoke-RestMethod -Headers $h -Method Post "$api/rca-reports/$($r.report.id)/fee
 $body = @{ text = 'Raised the gateway DB connection pool from 20 to 50.' } | ConvertTo-Json
 Invoke-RestMethod -Headers $h -Method Put "$api/incidents/$inc/resolution" -ContentType 'application/json' -Body $body
 
-# Pending actions: draft, approve, execute (mock executor)
+# Pending actions: the engineer drafts, the lead approves, the engineer sends (mock executor)
 $drafts = Invoke-RestMethod -Headers $h -Method Post "$api/investigations/$inv/draft-actions"
 $note = $drafts | Where-Object type -eq 'work_note'
-Invoke-RestMethod -Headers $h -Method Post "$api/actions/$($note.id)/approve" | Select-Object status
+Invoke-RestMethod -Headers $lead -Method Post "$api/actions/$($note.id)/approve" | Select-Object status
 Invoke-RestMethod -Headers $h -Method Post "$api/actions/$($note.id)/execute" | Select-Object status, result
 
 # Knowledge base
@@ -365,7 +430,9 @@ $audit | Select-Object occurred_at, actor, action
 (Invoke-WebRequest -UseBasicParsing -Headers $h "$api/metrics").Content -split "`n" | Select-String "opspilot_llm_calls_total|opspilot_jobs\{"
 ```
 
-(The metrics call needs an **admin**'s token; an engineer gets 403.)
+(The metrics call needs an **admin**'s token; an engineer gets 403. The
+evaluation results, `GET $api/evaluation/comparison`, need a lead's or an
+admin's.)
 
 PowerShell 5.1 tip: when an endpoint returns a JSON **list**,
 `Invoke-RestMethod ... | Select-Object` shows empty rows, because the whole

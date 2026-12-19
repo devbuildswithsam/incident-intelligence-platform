@@ -617,6 +617,68 @@ describe('Investigations tab', () => {
     ).toBeInTheDocument()
   })
 
+  it('shows which agent ran each step and the tools it may use (IIAPP-10)', async () => {
+    const agentSteps: JobStep[] = [
+      'supervisor',
+      'log_analyst',
+      'rca_writer',
+      'critic',
+      'report',
+    ].map((name, i) => ({
+      position: i + 1,
+      name,
+      status: 'succeeded',
+      started_at: null,
+      finished_at: null,
+      message: name === 'supervisor' ? 'Next: log_analyst.' : null,
+    }))
+    mockInvestigationBackend({
+      investigations: () => [makeInvestigation({ agent_mode: 'multi', steps: agentSteps })],
+    })
+    renderWithProviders(<App />, { route: ROUTE })
+
+    await screen.findByRole('article', { name: 'RCA report' })
+    await userEvent.click(screen.getByText(/How it ran/))
+    const list = screen.getByRole('list', { name: 'Investigation steps' })
+    const analyst = within(list).getByText('Read the logs and check the evidence').closest('li')
+    expect(analyst).toHaveTextContent('Log analyst')
+    expect(
+      within(list).getByText('Review the report and its citations').closest('li'),
+    ).toHaveTextContent('Critic')
+    const tools = screen.getByRole('list', { name: 'Agents and their tools' })
+    expect(within(tools).getByText('Log analyst').closest('li')).toHaveTextContent(
+      'logs, asking the engineer',
+    )
+    expect(within(tools).getAllByRole('listitem')).toHaveLength(4) // supervisor, analyst, writer, critic
+  })
+
+  it('shows model output as text, never as HTML (IIAPP-10)', async () => {
+    mockInvestigationBackend({
+      investigations: () => [
+        makeInvestigation({
+          report: {
+            ...REPORT,
+            content: { ...REPORT.content, summary: '<img src=x onerror="alert(1)"><b>bold</b>' },
+          },
+        }),
+      ],
+    })
+    const { container } = renderWithProviders(<App />, { route: ROUTE })
+
+    expect(await screen.findByText('<img src=x onerror="alert(1)"><b>bold</b>')).toBeInTheDocument()
+    expect(container.querySelector('img[src="x"]')).toBeNull()
+    expect(container.querySelector('b')).toBeNull()
+  })
+
+  it('shows the single agent steps without agent names', async () => {
+    mockInvestigationBackend({ investigations: () => [makeInvestigation()] })
+    renderWithProviders(<App />, { route: ROUTE })
+
+    await screen.findByRole('article', { name: 'RCA report' })
+    await userEvent.click(screen.getByText(/How it ran/))
+    expect(screen.queryByRole('list', { name: 'Agents and their tools' })).toBeNull()
+  })
+
   it('shows both attempts when a weak report got a second pass (OPS-63)', async () => {
     const first: Attempt = {
       number: 1,
