@@ -10,6 +10,9 @@ same schema and can ask once more with the problems listed (the repair step).
 Around the model call:
 - provider errors (SDK exceptions) become `app.ai.errors` kinds (rate limited,
   unavailable, rejected), so callers don't depend on any vendor;
+- a provider refusing the model's *answer* because it broke the schema (Groq's
+  "tool_use_failed") gives that answer back as text, so the caller's repair step
+  handles it like any invalid answer (IIAPP-12);
 - rate limits, timeouts and server errors are retried with exponential backoff
   (LangChain's `with_retry`); the SDKs' own retries are off, so attempts are counted;
 - with LLM_FALLBACK_PROVIDER set, a second model answers when the first one fails
@@ -94,6 +97,8 @@ class ChatLlm:
             try:
                 result = structured.invoke(messages, config=config)
             except Exception as error:  # SDKs raise their own types: map them
+                if is_schema_mismatch(error):
+                    return self._mismatched_answer(error, attempts[0])
                 raise to_llm_error(error, self.provider) from error
             return self._response(result["raw"], attempts[0])
 
@@ -110,6 +115,20 @@ class ChatLlm:
                 "jitter": self.backoff_seconds,
             },
         )
+
+    def _mismatched_answer(self, error: Exception, attempts: int) -> LLMResponse:
+        """The model's answer from a "didn't match the schema" error, as a normal answer.
+
+        The caller validates it like any answer, finds the problems and asks once
+        more (the repair step). Without the answer there is nothing to repair: a
+        bad response, not a refused request.
+        """
+        text = failed_generation(error)
+        if not text:
+            raise LLMBadResponse(
+                f"{self.provider}'s answer did not match the schema and was not returned."
+            ) from error
+        return LLMResponse(text=text, provider=self.provider, model=self.model, attempts=attempts)
 
     def _response(self, raw: AIMessage, attempts: int) -> LLMResponse:
         if not isinstance(raw, AIMessage):
@@ -131,6 +150,33 @@ def answer_text(raw: AIMessage) -> str:
     if raw.tool_calls:
         return json.dumps(raw.tool_calls[0]["args"])
     return raw.text
+
+
+def _error_details(error: Exception) -> dict[str, Any]:
+    """The `error` object of a provider's JSON error body, or {} (Groq: error.body)."""
+    body = getattr(error, "body", None)
+    if not isinstance(body, dict):
+        return {}
+    details = body.get("error", body)
+    return details if isinstance(details, dict) else {}
+
+
+def is_schema_mismatch(error: Exception) -> bool:
+    """A provider refusing the *model's answer* (not our request): it broke the schema.
+
+    Groq checks tool-call answers on its side and answers HTTP 400 with code
+    "tool_use_failed" when the model called no tool or its arguments don't
+    match the schema (IIAPP-12). That is a bad answer to repair, like any other.
+    """
+    details = _error_details(error)
+    message = str(details.get("message", "")).lower()
+    return details.get("code") == "tool_use_failed" or "tool call validation failed" in message
+
+
+def failed_generation(error: Exception) -> str | None:
+    """What the model wrote, when the provider's error includes it."""
+    text = _error_details(error).get("failed_generation")
+    return text if isinstance(text, str) and text.strip() else None
 
 
 def to_llm_error(error: Exception, provider: str) -> LLMError:
