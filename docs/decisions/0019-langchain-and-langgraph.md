@@ -37,6 +37,11 @@ the tools found in real enterprise AI apps.
   v1's answers so the evaluation stays comparable with the baseline. Prompts are
   `ChatPromptTemplate`s whose text is unchanged from v1 (the system prompt is a fixed
   `SystemMessage`, because its JSON examples contain braces).
+- **Provider-side schema checks** (IIAPP-12): Groq validates tool-call answers on its
+  server and answers HTTP 400 `tool_use_failed` when the model's answer breaks the
+  schema. That is a bad *answer*, not a refused request: `ChatLlm` hands the model's
+  text (`failed_generation`) back like any answer, so the repair step runs. Without
+  that text it is a bad response; other 400s stay "rejected".
 - **LangGraph** (`langgraph` 1.x) for the investigation as a `StateGraph`:
   `interrupt()` / `Command(resume=...)` for "ask the engineer", the **Postgres
   checkpointer** (`langgraph-checkpoint-postgres`) for state that survives restarts,

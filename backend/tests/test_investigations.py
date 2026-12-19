@@ -18,6 +18,7 @@ from app.models.audit_event import AuditEvent
 from app.models.investigation import Investigation, RcaReportRecord
 from app.models.job import Job, JobStatus
 from app.models.llm_call import LlmCall
+from tests.test_llm_client import groq_tool_use_failed
 from tests.test_log_upload import (
     api,  # noqa: F401  (fixture)
     create_incident,
@@ -179,6 +180,30 @@ def test_an_invalid_answer_is_repaired_once(api, db_session, scripted):  # noqa:
     assert repair[-2].type == "ai"
     assert repair[-2].content == "Sorry, I can't produce JSON today."
     assert "not valid JSON" in repair[-1].content
+    purposes = [c.purpose for c in db_session.scalars(select(LlmCall).order_by(LlmCall.id))]
+    assert purposes == ["rca", "rca_repair"]
+
+
+def test_an_answer_the_provider_refused_for_its_schema_is_repaired(
+    api,  # noqa: F811
+    db_session,
+    scripted,
+):
+    """IIAPP-12: Groq's "tool_use_failed" 400 is a bad answer, so it gets the repair step."""
+    refused = "The time '10:02 to 10:28' is not a valid date-time, so I can't call the tool."
+
+    def groq_refuses(_request):
+        raise groq_tool_use_failed(refused)
+
+    provider = scripted(groq_refuses)
+    incident_id = incident_with_logs(api)
+
+    body = start(api, incident_id).json()
+
+    assert body["status"] == "succeeded", body["error"]
+    assert body["report"]["repaired"] is True
+    assert len(provider.requests) == 2
+    assert provider.requests[1].messages[-2].content == refused  # shown its own answer
     purposes = [c.purpose for c in db_session.scalars(select(LlmCall).order_by(LlmCall.id))]
     assert purposes == ["rca", "rca_repair"]
 
