@@ -197,8 +197,21 @@ def test_chunk_overlap_must_be_at_most_half_the_size(monkeypatch: pytest.MonkeyP
         make_settings()
 
 
-def test_embedding_dimension_is_limited_to_hnsw_maximum(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("EMBEDDING_DIMENSION", "3072")
+def test_embedding_dimension_allows_large_models_but_has_a_limit(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv(
+        "EMBEDDING_DIMENSION", "3072"
+    )  # fine in Qdrant (pgvector HNSW stopped at 2000)
+    assert make_settings().embedding_dimension == 3072
 
+    monkeypatch.setenv("EMBEDDING_DIMENSION", "9000")
     with pytest.raises(ValidationError):
+        make_settings()
+
+
+@pytest.mark.parametrize("url", ["qdrant:6333", "ftp://qdrant", "http://has space"])
+def test_qdrant_url_must_be_http_or_in_memory(monkeypatch: pytest.MonkeyPatch, url: str) -> None:
+    monkeypatch.setenv("QDRANT_URL", url)
+    with pytest.raises(ValidationError, match="qdrant_url"):
         make_settings()

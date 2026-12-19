@@ -1,6 +1,6 @@
 """Embedding providers behind one interface (ADR 0011, OPS-39).
 
-    create_embedding_provider(settings)  ->  MockEmbeddingProvider or OpenAICompatible...
+    create_embedding_provider(settings)  ->  Mock, FastEmbed or OpenAICompatible provider
 
 Which one is a setting (EMBEDDING_PROVIDER), so code never depends on a vendor.
 `embedding_provider_for` rebuilds the embedder of a stored configuration
@@ -9,6 +9,7 @@ configuration that made the index. The API key always comes from the settings.
 """
 
 from app.ai.embeddings.base import EmbeddingProvider, EmbeddingResult, batched, normalize
+from app.ai.embeddings.fastembed_provider import FastEmbedProvider
 from app.ai.embeddings.mock import MockEmbeddingProvider
 from app.ai.embeddings.openai_compatible import OpenAICompatibleEmbeddingProvider
 from app.core.config import Settings
@@ -17,9 +18,14 @@ from app.core.config import Settings
 def embedding_provider_for(
     settings: Settings, *, provider: str, base_url: str | None, model: str, dimension: int
 ) -> EmbeddingProvider:
-    """The embedder for one configuration. `provider` is "mock" or the API host."""
+    """The embedder for one configuration. `provider` is "mock", "fastembed" or the
+    API host."""
     if provider == "mock":
         return MockEmbeddingProvider(dimension=dimension, model=model)
+    if provider == "fastembed":
+        return FastEmbedProvider(
+            model=model, dimension=dimension, cache_dir=settings.fastembed_cache_dir
+        )
     if not base_url:
         raise ValueError(f"Embedding provider '{provider}' needs a base URL.")
     key = settings.embedding_api_key
@@ -48,6 +54,7 @@ def create_embedding_provider(settings: Settings) -> EmbeddingProvider:
 __all__ = [
     "EmbeddingProvider",
     "EmbeddingResult",
+    "FastEmbedProvider",
     "MockEmbeddingProvider",
     "OpenAICompatibleEmbeddingProvider",
     "batched",

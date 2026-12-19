@@ -28,6 +28,7 @@ CHUNKING_STRATEGY_VERSION = "md-headings-v1"
 # algorithm changes.
 MOCK_EMBEDDING_MODEL = "mock-hash"
 MOCK_EMBEDDING_VERSION = "1"
+FASTEMBED_DEFAULT_MODEL = "BAAI/bge-small-en-v1.5"
 
 
 # The built-in integrations (ADR 0016). Their names are reserved: an MCP
@@ -268,18 +269,23 @@ class Settings(BaseSettings):
     # --- Knowledge base: embeddings and chunking (ADR 0011) -----------------
     # "mock" is a built-in hashing embedder: no download, no network, the same
     # vectors on every machine (keyword-level similarity only). For real
-    # semantic search use "openai_compatible", e.g. a local Ollama with
-    # nomic-embed-text (base URL http://localhost:11434/v1, dimension 768).
-    embedding_provider: Literal["mock", "openai_compatible"] = "mock"
+    # semantic search: "fastembed" runs a small local model on the CPU (free,
+    # no key; the model is downloaded once, ADR 0023), or "openai_compatible",
+    # e.g. a local Ollama with nomic-embed-text (base URL
+    # http://localhost:11434/v1, dimension 768) or a hosted API.
+    embedding_provider: Literal["mock", "fastembed", "openai_compatible"] = "mock"
     embedding_base_url: str | None = None
+    # Empty with "fastembed": BAAI/bge-small-en-v1.5 (384 dimensions).
     embedding_model: str | None = None
+    # Where FastEmbed keeps its downloaded models. Empty: its own default folder.
+    fastembed_cache_dir: str | None = None
     # Optional: hosted APIs rarely report a version. Set it by hand to make a
     # silent model update trigger re-embedding.
     embedding_model_version: str | None = None
     # Not needed for a local Ollama. Kept on the backend only, never logged.
     embedding_api_key: SecretStr | None = None
-    # Must match what the model returns. 2000 is pgvector's HNSW limit.
-    embedding_dimension: int = Field(default=384, ge=8, le=2000)
+    # Must match what the model returns (Qdrant allows larger; 8192 covers common models).
+    embedding_dimension: int = Field(default=384, ge=8, le=8192)
     embedding_batch_size: int = Field(default=32, ge=1, le=512)
     embedding_timeout_seconds: float = Field(default=30, gt=0, le=600)
     embedding_max_retries: int = Field(default=2, ge=0, le=5)
@@ -510,7 +516,8 @@ class Settings(BaseSettings):
     langsmith_tracing_sampling_rate: float = Field(default=1.0, ge=0, le=1)
     # Qdrant vector database (IIAPP-3, ADR 0020). Holds vectors + payload only;
     # Postgres stays the source of truth. API key: empty for the local container.
-    qdrant_url: str = "http://127.0.0.1:6333"
+    # ":memory:" runs an in-process Qdrant (the tests; nothing is kept).
+    qdrant_url: str = Field(default="http://127.0.0.1:6333", pattern=r"^(https?://\S+|:memory:)$")
     qdrant_api_key: SecretStr | None = None
     qdrant_collection_prefix: str = Field(
         default="incident_intelligence", pattern=r"^[a-z][a-z0-9_]{0,40}$"
@@ -583,6 +590,10 @@ class Settings(BaseSettings):
         if self.embedding_provider == "mock":
             provider, model = "mock", MOCK_EMBEDDING_MODEL
             version = self.embedding_model_version or MOCK_EMBEDDING_VERSION
+        elif self.embedding_provider == "fastembed":
+            provider = "fastembed"
+            model = self.embedding_model or FASTEMBED_DEFAULT_MODEL
+            version = self.embedding_model_version or ""
         else:
             # Same label as the LLM provider: the API host, e.g. "localhost".
             provider = urlparse(self.embedding_base_url or "").hostname or "openai_compatible"

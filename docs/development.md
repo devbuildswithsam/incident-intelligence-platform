@@ -14,8 +14,8 @@ always uses it.
 The database runs in Docker (requires Docker Desktop):
 
 ```powershell
-docker compose up -d db                   # start PostgreSQL 16 + pgvector (from the repo root)
-docker compose ps                         # wait until db shows "healthy"
+docker compose up -d db qdrant            # start PostgreSQL 16 and Qdrant (from the repo root)
+docker compose ps                         # wait until both show "healthy"
 ```
 
 Then the backend:
@@ -24,6 +24,7 @@ Then the backend:
 cd backend
 uv sync                                   # create .venv and install dependencies
 uv run alembic upgrade head               # create/update the database schema
+uv run python -m app.scripts.reindex      # once after upgrading to IIAPP-3: vectors into Qdrant
 uv run uvicorn app.main:app --reload      # start the API on http://127.0.0.1:8000
 uv run python -m app.jobs.worker          # in a second terminal: runs background jobs
 ```

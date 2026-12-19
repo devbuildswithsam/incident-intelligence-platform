@@ -1,6 +1,6 @@
 """Tests for knowledge search and Q&A with citations (OPS-40).
 
-The unit tests need nothing. The API tests use the real database (pgvector),
+The unit tests need nothing. The API tests use the real database and an in-process Qdrant,
 upload the fictional sample documents (ingested inline with the mock
 embedder) and answer with a scripted MockLlm, so every result is
 deterministic and no network or model is needed. Every change is rolled back.
@@ -12,12 +12,13 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import select, text
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.ai.citations import NOT_IN_PACK, split_citations
 from app.ai.embeddings import MockEmbeddingProvider
 from app.ai.embeddings.keywords import content_words, keyword_coverage
+from app.ai.embeddings.sparse import encode_document
 from app.ai.errors import LLMUnavailable
 from app.ai.kb_answer import InvalidKbAnswer, KbAnswer, parse_kb_answer
 from app.ai.llm import MockLlm, StructuredRequest, mock_kb_answer
@@ -35,7 +36,8 @@ from app.evidence.ids import (
 from app.models.audit_event import AuditEvent
 from app.models.knowledge import EmbeddingConfig, KnowledgeChunk
 from app.models.llm_call import LlmCall
-from app.repositories.knowledge_repository import KnowledgeRepository, vector_index_name
+from app.repositories.knowledge_repository import KnowledgeRepository
+from app.repositories.vector_repository import VectorPoint
 from app.services.document_service import DocumentService
 from app.services.knowledge_index_service import KnowledgeIndexService
 from app.services.knowledge_search_service import (
@@ -261,18 +263,20 @@ def test_search_never_returns_chunks_of_another_configuration(api, docs, db_sess
     )
     # A perfect match for the question, but made by another configuration.
     vector = MockEmbeddingProvider(active.dimension).query_vector(TLS_QUESTION)
-    db_session.add(
-        KnowledgeChunk(
-            embedding_config_id=other.id,
-            source_type="document",
-            source_id=docs["tls"],
-            chunk_index=99,
-            char_start=0,
-            char_end=1,
-            text="renew tls certificate",
-            embedding=vector,
-        )
+    repository = KnowledgeRepository(db_session)
+    repository.create_collection(other)
+    row = KnowledgeChunk(
+        embedding_config_id=other.id,
+        source_type="document",
+        source_id=docs["tls"],
+        chunk_index=99,
+        char_start=0,
+        char_end=1,
+        text="renew tls certificate",
     )
+    repository.add_chunks([row])
+    db_session.flush()
+    repository.store_vectors(other, [row], [vector], [encode_document(row.text)], {})
     db_session.flush()
 
     body = api.post("/api/knowledge/search", json={"query": TLS_QUESTION, "top_k": 50}).json()
@@ -282,24 +286,28 @@ def test_search_never_returns_chunks_of_another_configuration(api, docs, db_sess
 
 
 @pytest.mark.usefixtures("require_database")
-def test_the_search_query_uses_the_configurations_hnsw_index(docs, db_session):
-    """EXPLAIN check (ADR 0011): with a handful of rows Postgres would rather read
-    them all and sort them, so table scans and sorts are switched off to see
-    that the HNSW index *can* be used, i.e. that the query's expression and
-    filter match the index's."""
+def test_a_point_left_in_qdrant_without_its_chunk_is_never_shown(api, docs, db_session):
+    """Qdrant and Postgres are written one after the other (ADR 0020): a point whose
+    chunk is gone (a failed transaction) is dropped from the results."""
     repository = KnowledgeRepository(db_session)
     config = repository.active_config()
     vector = MockEmbeddingProvider(config.dimension).query_vector(TLS_QUESTION)
-    db_session.execute(text("SET LOCAL enable_seqscan = off"))
-    db_session.execute(text("SET LOCAL enable_sort = off"))  # no "btree scan, then sort"
+    repository.vectors.upsert(
+        config,
+        [
+            VectorPoint(
+                chunk_id=987_654_321,
+                dense=vector,
+                sparse=encode_document(TLS_QUESTION),
+                payload={"source_type": "document", "source_id": docs["tls"]},
+            )
+        ],
+    )
 
-    statement = repository.search_statement(config, ["document"])
-    plan = db_session.execute(
-        text(f"EXPLAIN {statement.text}"), {"query": str(vector), "top_k": 5}
-    ).all()
+    found = repository.search(config, vector, 5)
 
-    plan_text = "\n".join(row[0] for row in plan)
-    assert f"Index Scan using {vector_index_name(config)}" in plan_text
+    assert found and all(chunk.id != 987_654_321 for chunk, _ in found)
+    assert found[0][1] < 0.99  # the stray perfect match was left out
 
 
 @pytest.mark.usefixtures("require_database")

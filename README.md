@@ -115,8 +115,10 @@ To try it yourself in ten minutes, follow the [demo script](docs/demo-script.md)
 flowchart LR
     browser([Browser]) --> fe["frontend<br/>React, served by nginx<br/>:8080"]
     fe -->|"/api"| api["backend<br/>FastAPI<br/>:8000"]
-    api --> db[("PostgreSQL 16<br/>+ pgvector")]
+    api --> db[("PostgreSQL 16")]
+    api --> qdrant[("Qdrant<br/>vectors")]
     worker["worker<br/>background jobs"] --> db
+    worker --> qdrant
     api -.-> llm["LLM / embedding provider<br/>mock by default"]
     worker -.-> llm
 ```
@@ -125,7 +127,7 @@ flowchart LR
 flowchart LR
     logs["Log files"] --> parse["Parse, group errors,<br/>build timeline"]
     parse --> redact["Redact"]
-    kb["Documents and<br/>past incidents"] --> retrieve["Retrieve<br/>(pgvector)"]
+    kb["Documents and<br/>past incidents"] --> retrieve["Retrieve<br/>(Qdrant)"]
     redact --> pack["Evidence pack<br/>every fact has an ID"]
     retrieve --> pack
     pack --> llm["LLM"]
@@ -140,7 +142,7 @@ jobs in a Postgres-backed queue, so there is no Redis or broker. Full
 picture, data flows and safety rules: [docs/architecture.md](docs/architecture.md).
 
 **Tech stack:** Python 3.12, FastAPI, SQLAlchemy 2, Alembic, Pydantic v2,
-`uv` · PostgreSQL 16 with pgvector · React, Vite, TypeScript, React Router,
+`uv` · PostgreSQL 16 · Qdrant · LangChain · FastEmbed (optional) · React, Vite, TypeScript, React Router,
 TanStack Query, React Hook Form + Zod · Docker Compose · GitHub Actions. Why
 each was chosen: [decision notes](docs/decisions/).
 

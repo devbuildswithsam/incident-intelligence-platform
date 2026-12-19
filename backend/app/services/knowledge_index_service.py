@@ -5,14 +5,16 @@ Three jobs:
 1. **The current configuration.** `current_config()` finds (or registers)
    the `embedding_configs` row for the settings' fingerprint: provider,
    model, model version, dimension and chunking version. A new row gets its
-   own HNSW index. The very first configuration becomes "active" at once;
+   own Qdrant collection (IIAPP-3). The very first configuration becomes "active" at once;
    a later one (the settings changed) stays "building" until the re-embedding
    job (OPS-43) has rebuilt the index with it and switches it on.
 2. **Chunking** a document's redacted pages into `knowledge_chunks` rows
    (without vectors yet), for the current configuration and, during a
    rebuild, for the active one too (`index_configs`, OPS-43).
-3. **Embedding** those rows in batches. Only rows without a vector are sent,
-   so a retried job continues where it stopped.
+3. **Embedding** those rows in batches: a dense vector from the embedding
+   provider and a sparse (BM25) vector, stored in Qdrant with the document's
+   metadata (ADR 0020). Only rows not yet embedded are sent, so a retried job
+   continues where it stopped.
 
 Only redacted text exists in `document_pages`, so only redacted text is
 ever chunked and sent to the embedding provider.
@@ -26,6 +28,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.ai.embeddings import EmbeddingProvider, embedding_provider_for
+from app.ai.embeddings.sparse import encode_document
 from app.ai.errors import LLMError
 from app.core.config import Settings, get_settings
 from app.core.errors import RequestRejected
@@ -100,7 +103,8 @@ class KnowledgeIndexService:
         try:
             with self.session.begin_nested():  # a savepoint: another process may win the race
                 self.repository.add_config(config)
-                self.repository.create_vector_index(config)
+                # Fresh: a new row has no vectors, so anything found is left over.
+                self.repository.create_collection(config, fresh=True)
                 first = self.repository.active_config() is None
                 if first:
                     config.status = EmbeddingConfigStatus.ACTIVE
@@ -253,11 +257,15 @@ class KnowledgeIndexService:
         # retried job then only sends what is still missing.
         for start in range(0, len(rows), service.batch_size):
             batch = rows[start : start + service.batch_size]
-            vectors = service.embed([_embedding_text(row) for row in batch], context)
-            now = datetime.now(UTC)
-            for row, vector in zip(batch, vectors, strict=True):
-                row.embedding = vector
-                row.embedded_at = now
+            texts = [_embedding_text(row) for row in batch]
+            vectors = service.embed(texts, context)
+            self.repository.store_vectors(
+                config,
+                batch,
+                vectors,
+                [encode_document(text) for text in texts],
+                document_payload(document),
+            )
             self.session.flush()
             if on_batch is not None:
                 on_batch(start + len(batch), len(rows))
@@ -293,6 +301,17 @@ class KnowledgeIndexService:
         if config is None:
             return None, []
         return config, self.repository.chunks(config.id, DOCUMENT, document_id)
+
+
+def document_payload(document: Document) -> dict[str, object]:
+    """A document's metadata on its Qdrant points, for filters (IIAPP-3). No title
+    or file name: they are free text typed by users."""
+    return {
+        "document_id": document.id,
+        "category": document.category.value,
+        "file_type": document.file_type.value,
+        "uploaded_at": document.uploaded_at.isoformat() if document.uploaded_at else None,
+    }
 
 
 def _embedding_text(row: KnowledgeChunk) -> str:

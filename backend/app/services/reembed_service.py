@@ -49,7 +49,7 @@ from app.models.knowledge import EmbeddingConfig, EmbeddingConfigStatus, Knowled
 from app.repositories.document_repository import DocumentRepository
 from app.repositories.incident_repository import IncidentRepository
 from app.repositories.job_repository import JobRepository
-from app.repositories.knowledge_repository import KnowledgeRepository, vector_index_name
+from app.repositories.knowledge_repository import KnowledgeRepository
 from app.services.audit_service import AuditService
 from app.services.incident_index_service import IncidentIndexService
 from app.services.knowledge_index_service import CONFIG_ENTITY, KnowledgeIndexService
@@ -93,7 +93,7 @@ class RebuildCounts:
 class CleanedUp:
     config: EmbeddingConfig
     deleted_chunks: int
-    dropped_index: str
+    dropped_collection: str
 
 
 @dataclass
@@ -210,7 +210,7 @@ class ReembedService:
         - A **retired** target (the settings went back to an older configuration)
           becomes "building" again, and its old rows are deleted: they may be
           out of date, so it is rebuilt from scratch.
-        - Its HNSW index is created if missing (a cleanup may have dropped it).
+        - Its Qdrant collection is created if missing (a cleanup may have dropped it).
         - Other "building" configurations are retired: the settings moved on
           from them, and nothing would ever finish them.
         """
@@ -229,7 +229,7 @@ class ReembedService:
                 f"The settings point to this retired configuration again: rebuilding it "
                 f"from scratch ({deleted} old chunks deleted).",
             )
-        self.knowledge.create_vector_index(target)
+        self.knowledge.create_collection(target)
         now = datetime.now(UTC)
         for other in self.knowledge.configs_with_status(EmbeddingConfigStatus.BUILDING):
             if other.id == target.id:
@@ -385,7 +385,7 @@ class ReembedService:
     # --- Cleanup -----------------------------------------------------------------------
 
     def cleanup(self, config_id: int | None = None) -> list[CleanedUp]:
-        """Delete the chunks and drop the HNSW index of retired configurations (all of
+        """Delete the chunks and drop the Qdrant collection of retired configurations (all of
         them, or one). The configuration rows stay, for the audit trail. Commits.
 
         Refused (409) for an active or building configuration: never delete the
@@ -404,20 +404,21 @@ class ReembedService:
             configs = self.knowledge.configs_with_status(EmbeddingConfigStatus.RETIRED)
         cleaned: list[CleanedUp] = []
         for config in configs:
-            deleted = self.knowledge.delete_config_chunks(config.id)
-            had_index = self.knowledge.vector_index_exists(config)
-            if deleted == 0 and not had_index:
+            collection = self.knowledge.vectors.collection_name(config)
+            had_collection = self.knowledge.collection_exists(config)
+            deleted = self.knowledge.delete_config_chunks(config.id)  # drops the collection
+            if deleted == 0 and not had_collection:
                 continue  # cleaned up before
-            dropped = self.knowledge.drop_vector_index(config)
+            self.knowledge.drop_collection(config)  # in case it had no chunks left
             self.audit.record(
                 action="embedding_config.cleaned_up",
                 entity_type=CONFIG_ENTITY,
                 entity_id=config.id,
-                before={"chunks": deleted, "vector_index": vector_index_name(config)},
-                after={"chunks": 0, "vector_index": None},
-                note="The retired configuration's vectors and index were dropped.",
+                before={"chunks": deleted, "vector_collection": collection},
+                after={"chunks": 0, "vector_collection": None},
+                note="The retired configuration's chunks and Qdrant collection were dropped.",
             )
-            cleaned.append(CleanedUp(config, deleted, dropped))
+            cleaned.append(CleanedUp(config, deleted, collection))
         self.session.commit()
         return cleaned
 

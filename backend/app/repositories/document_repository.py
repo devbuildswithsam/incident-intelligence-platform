@@ -55,6 +55,11 @@ class DocumentRepository:
         )
         return list(self.session.scalars(query))
 
+    def delete(self, document: Document) -> None:
+        """Delete the document; its pages go with it (ON DELETE CASCADE)."""
+        self.session.delete(document)
+        self.session.flush()
+
     def replace_pages(self, document: Document, pages: list[DocumentPage]) -> None:
         """Delete the document's stored pages and add these (a re-run starts clean)."""
         self.session.execute(delete(DocumentPage).where(DocumentPage.document_id == document.id))

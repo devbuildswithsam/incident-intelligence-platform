@@ -8,15 +8,17 @@ Content-Length header *before* reading the body.
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Path, Query, Request, status
+from fastapi import APIRouter, Depends, Path, Query, Request, Response, status
 from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session
 from starlette.datastructures import UploadFile
 
+from app.api.security import role
 from app.core.config import get_settings
 from app.core.errors import RequestRejected
 from app.db.session import get_db
 from app.models.document import Document, DocumentCategory, DocumentStatus
+from app.models.user import Role
 from app.schemas.document import (
     DocumentChunkRead,
     DocumentChunks,
@@ -150,6 +152,20 @@ def list_documents(
     return items
 
 
+@router.delete(
+    "/{document_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    response_class=Response,
+    responses={**NOT_FOUND, 409: {"description": "Its ingestion job is still running."}},
+)
+@role(Role.ADMIN)  # removes knowledge every investigation relies on
+def delete_document(document_id: DocumentId, service: Service) -> Response:
+    """Delete a document from the knowledge base: its chunks and their vectors in
+    Qdrant, its pages and its file. The audit log keeps what it was."""
+    service.delete(document_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
 @router.get("/{document_id}", responses=NOT_FOUND)
 def get_document(document_id: DocumentId, service: Service) -> DocumentDetail:
     """A document and its ingestion job's step-by-step progress. Poll it while it runs."""
@@ -182,7 +198,7 @@ def get_document_chunks(document_id: DocumentId, service: Service) -> DocumentCh
                     "char_start": chunk.char_start,
                     "char_end": chunk.char_end,
                     "text": chunk.text,
-                    "embedded": chunk.embedding is not None,
+                    "embedded": chunk.embedded_at is not None,
                     "created_at": chunk.created_at,
                     "embedded_at": chunk.embedded_at,
                 }

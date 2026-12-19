@@ -44,7 +44,7 @@ services:
 
   # Qdrant vector database (IIAPP-1, ADR 0020): vectors + payload only; Postgres
   # stays the source of truth. Used for knowledge and similar-incident search
-  # from IIAPP-3. REST API and dashboard on http://localhost:6333 (dashboard at
+  # (IIAPP-3). REST API and dashboard on http://localhost:6333 (dashboard at
   # /dashboard), bound to 127.0.0.1. No API key: it is only reachable from this
   # machine and the Compose network.
   qdrant:
@@ -98,6 +98,8 @@ services:
       QDRANT_URL: http://qdrant:6333
       # Paths inside the container (see the volumes below).
       SAMPLE_DATA_DIR: /sample_data
+      # EMBEDDING_PROVIDER=fastembed downloads its model here once (ADR 0023).
+      FASTEMBED_CACHE_DIR: /data/models
       UPLOAD_DIR: /data/uploads
       # The worker service runs the jobs; never inline in the API container.
       JOB_EXECUTION: worker
@@ -140,9 +142,12 @@ services:
       - ./sample_data:/sample_data:ro
       # Uploaded log files and documents, kept across restarts (deleted by `down -v`).
       - uploads:/data/uploads
+      - models:/data/models # FastEmbed's downloaded model, if used
     depends_on:
       db:
         condition: service_healthy # start only once Postgres accepts connections
+      qdrant:
+        condition: service_healthy # the vectors (IIAPP-3)
     ports:
       - "127.0.0.1:${OPSPILOT_API_PORT:-8000}:8000" # handy for http://localhost:8000/docs
     healthcheck:
@@ -167,6 +172,7 @@ services:
     entrypoint: ["python", "-m", "app.jobs.worker"]
     volumes:
       - uploads:/data/uploads # the uploaded files it parses and ingests
+      - models:/data/models
     depends_on:
       backend:
         condition: service_healthy
@@ -199,6 +205,7 @@ services:
     volumes:
       - ./evaluation:/evaluation
       - ./sample_data:/sample_data:ro
+      - models:/data/models
     depends_on:
       # The backend applies the migrations; the mock monitoring server answers
       # the investigation's tool calls (MCP_SERVERS above).
@@ -351,3 +358,4 @@ volumes:
   uploads:
   grafana-data:
   qdrant-data:
+  models:

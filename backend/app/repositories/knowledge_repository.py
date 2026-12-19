@@ -1,30 +1,39 @@
-"""Database queries for the knowledge index (ADR 0011). No business rules, no commits."""
+"""Queries for the knowledge index: chunks in Postgres, their vectors in Qdrant.
+
+ADR 0011 (chunks, configurations) and ADR 0020 (Qdrant, IIAPP-3). Postgres holds
+each chunk's redacted text and metadata; `VectorRepository` holds its vectors.
+The rules that keep the two in step live here, in one place:
+
+- vectors are written **before** a chunk is marked embedded (`embedded_at`);
+- deleting chunks deletes their points too; deleting a configuration's chunks
+  drops its collection;
+- a search reads IDs from Qdrant and the chunks from Postgres, so a point
+  without a chunk is never shown.
+
+No business rules, no commits.
+"""
 
 from collections.abc import Sequence
+from datetime import UTC, datetime
+from typing import Any
 
-from pgvector.sqlalchemy import Vector
-from sqlalchemy import TextClause, bindparam, delete, func, select, text
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
+from app.ai.embeddings.sparse import SparseVector
 from app.models.knowledge import (
     EmbeddingConfig,
     EmbeddingConfigStatus,
     KnowledgeChunk,
     KnowledgeSourceType,
 )
-
-VECTOR_INDEX_PREFIX = "ix_knowledge_chunks_hnsw_cfg_"  # alembic/env.py ignores these
-# pgvector's HNSW index returns at most `hnsw.ef_search` rows (default 40).
-HNSW_DEFAULT_EF_SEARCH = 40
-
-
-def vector_index_name(config: EmbeddingConfig) -> str:
-    return f"{VECTOR_INDEX_PREFIX}{config.id}"
+from app.repositories.vector_repository import VectorPoint, VectorRepository
 
 
 class KnowledgeRepository:
-    def __init__(self, session: Session) -> None:
+    def __init__(self, session: Session, vectors: VectorRepository | None = None) -> None:
         self.session = session
+        self.vectors = vectors or VectorRepository()
 
     # --- Embedding configurations ----------------------------------------------------
 
@@ -60,51 +69,41 @@ class KnowledgeRepository:
 
     def add_config(self, config: EmbeddingConfig) -> EmbeddingConfig:
         self.session.add(config)
-        self.session.flush()  # assigns the id (the index name needs it)
+        self.session.flush()  # assigns the id (the collection name needs it)
         return config
 
-    def create_vector_index(self, config: EmbeddingConfig) -> str:
-        """One HNSW index (cosine) for this configuration's rows only.
+    def config(self, config_id: int) -> EmbeddingConfig | None:
+        return self.session.get(EmbeddingConfig, config_id)
 
-        The column has no fixed dimension, so the index is on the expression
-        `embedding::vector(N)` and limited to this configuration's rows. A
-        search must use the same expression and filter (ADR 0011, section 6).
-        """
-        name = vector_index_name(config)
-        # Identifiers and the dimension can't be bind parameters. They're
-        # integers from our own row, never user input.
-        self.session.execute(
-            text(
-                f"CREATE INDEX IF NOT EXISTS {name} ON knowledge_chunks "
-                f"USING hnsw ((embedding::vector({int(config.dimension)})) vector_cosine_ops) "
-                f"WHERE embedding_config_id = {int(config.id)}"
-            )
-        )
-        return name
+    # --- Vector collections (Qdrant) ---------------------------------------------------
 
-    def vector_index_exists(self, config: EmbeddingConfig) -> bool:
-        query = text("SELECT 1 FROM pg_indexes WHERE indexname = :name")
-        return bool(self.session.execute(query, {"name": vector_index_name(config)}).scalar())
+    def create_collection(self, config: EmbeddingConfig, *, fresh: bool = False) -> str:
+        """The configuration's Qdrant collection, created if missing (`fresh`: anew)."""
+        return self.vectors.ensure_collection(config, fresh=fresh)
 
-    def drop_vector_index(self, config: EmbeddingConfig) -> str:
-        """Drop this configuration's HNSW index (cleanup after a switch, OPS-43)."""
-        name = vector_index_name(config)
-        self.session.execute(text(f"DROP INDEX IF EXISTS {name}"))  # our own name, see above
-        return name
+    def collection_exists(self, config: EmbeddingConfig) -> bool:
+        return self.vectors.collection_exists(config)
+
+    def drop_collection(self, config: EmbeddingConfig) -> bool:
+        """Drop the configuration's collection (cleanup after a switch, OPS-43)."""
+        return self.vectors.drop_collection(config)
 
     # --- Chunks ----------------------------------------------------------------------
 
     def delete_config_chunks(self, config_id: int) -> int:
-        """Delete every chunk of one configuration. Returns how many."""
+        """Delete every chunk of one configuration, and its collection. Returns how many."""
         result = self.session.execute(
             delete(KnowledgeChunk).where(KnowledgeChunk.embedding_config_id == config_id)
         )
+        config = self.config(config_id)
+        if config is not None:
+            self.vectors.drop_collection(config)
         return int(result.rowcount or 0)  # type: ignore[attr-defined]
 
     def config_chunk_counts(self) -> dict[int, tuple[int, int]]:
         """{config id: (chunks, chunks with a vector)} for every configuration with rows."""
         query = select(
-            KnowledgeChunk.embedding_config_id, func.count(), func.count(KnowledgeChunk.embedding)
+            KnowledgeChunk.embedding_config_id, func.count(), func.count(KnowledgeChunk.embedded_at)
         ).group_by(KnowledgeChunk.embedding_config_id)
         return {
             int(cid): (int(total), int(done)) for cid, total, done in self.session.execute(query)
@@ -116,7 +115,7 @@ class KnowledgeRepository:
         query = (
             select(
                 KnowledgeChunk.source_id,
-                func.count() == func.count(KnowledgeChunk.embedding),
+                func.count() == func.count(KnowledgeChunk.embedded_at),
             )
             .where(
                 KnowledgeChunk.embedding_config_id == config_id,
@@ -129,6 +128,7 @@ class KnowledgeRepository:
     def delete_chunks(
         self, config_id: int, source_type: KnowledgeSourceType, source_id: int
     ) -> None:
+        """Delete one source's chunks in one configuration, and their points."""
         self.session.execute(
             delete(KnowledgeChunk).where(
                 KnowledgeChunk.embedding_config_id == config_id,
@@ -136,9 +136,53 @@ class KnowledgeRepository:
                 KnowledgeChunk.source_id == source_id,
             )
         )
+        config = self.config(config_id)
+        if config is not None:
+            self.vectors.delete_source(config, source_type, source_id)
+
+    def delete_source(self, source_type: KnowledgeSourceType, source_id: int) -> int:
+        """Delete one source's chunks and points in **every** configuration (the source
+        itself is being deleted). Returns how many chunks."""
+        count = 0
+        for config in self.configs():
+            count += self.chunk_counts(config.id, source_type, source_id)[0]
+            self.delete_chunks(config.id, source_type, source_id)
+        return count
 
     def add_chunks(self, chunks: list[KnowledgeChunk]) -> None:
         self.session.add_all(chunks)
+
+    def store_vectors(
+        self,
+        config: EmbeddingConfig,
+        rows: Sequence[KnowledgeChunk],
+        dense: Sequence[list[float]],
+        sparse: Sequence[SparseVector],
+        payload: dict[str, Any],
+    ) -> None:
+        """Write the rows' vectors to Qdrant, then mark the rows embedded. The rows
+        must be flushed (they need their IDs). `payload` is the source's metadata.
+        The collection is created if missing (a new or wiped Qdrant)."""
+        self.vectors.upsert(
+            config,
+            [
+                VectorPoint(
+                    chunk_id=row.id,
+                    dense=vector,
+                    sparse=words,
+                    payload={
+                        "source_type": KnowledgeSourceType(row.source_type).value,
+                        "source_id": row.source_id,
+                        "chunk_index": row.chunk_index,
+                        **payload,
+                    },
+                )
+                for row, vector, words in zip(rows, dense, sparse, strict=True)
+            ],
+        )
+        now = datetime.now(UTC)
+        for row in rows:
+            row.embedded_at = now
 
     def chunks(
         self,
@@ -158,14 +202,14 @@ class KnowledgeRepository:
             .order_by(KnowledgeChunk.chunk_index)
         )
         if only_unembedded:
-            query = query.where(KnowledgeChunk.embedding.is_(None))
+            query = query.where(KnowledgeChunk.embedded_at.is_(None))
         return list(self.session.scalars(query))
 
     def chunk_counts(
         self, config_id: int, source_type: KnowledgeSourceType, source_id: int
     ) -> tuple[int, int]:
         """(chunks, chunks with an embedding) for one source and configuration."""
-        query = select(func.count(), func.count(KnowledgeChunk.embedding)).where(
+        query = select(func.count(), func.count(KnowledgeChunk.embedded_at)).where(
             KnowledgeChunk.embedding_config_id == config_id,
             KnowledgeChunk.source_type == source_type,
             KnowledgeChunk.source_id == source_id,
@@ -181,7 +225,7 @@ class KnowledgeRepository:
         if not source_ids:
             return {}
         query = (
-            select(KnowledgeChunk.source_id, func.count(), func.count(KnowledgeChunk.embedding))
+            select(KnowledgeChunk.source_id, func.count(), func.count(KnowledgeChunk.embedded_at))
             .where(
                 KnowledgeChunk.embedding_config_id == config_id,
                 KnowledgeChunk.source_type == source_type,
@@ -194,31 +238,22 @@ class KnowledgeRepository:
             for source_id, total, embedded in self.session.execute(query)
         }
 
-    # --- Search (OPS-40) -------------------------------------------------------------
+    def embedded_chunk_ids(self, config_id: int) -> set[int]:
+        """IDs of every chunk marked embedded in this configuration (reindex checks)."""
+        query = select(KnowledgeChunk.id).where(
+            KnowledgeChunk.embedding_config_id == config_id,
+            KnowledgeChunk.embedded_at.is_not(None),
+        )
+        return set(self.session.scalars(query))
 
-    def search_statement(
-        self, config: EmbeddingConfig, source_types: Sequence[KnowledgeSourceType]
-    ) -> TextClause:
-        """The nearest-chunks query for one configuration (ADR 0011, section 6).
+    def mark_unembedded(self, chunk_ids: Sequence[int]) -> None:
+        """Forget that these chunks were embedded (their points are missing)."""
+        for chunk in self.session.scalars(
+            select(KnowledgeChunk).where(KnowledgeChunk.id.in_(list(chunk_ids)))
+        ):
+            chunk.embedded_at = None
 
-        It repeats the index's expression (`embedding::vector(N)`) and filter
-        (`embedding_config_id = <id>`) exactly, so Postgres can use that
-        configuration's HNSW index. The ID, the dimension and the source types
-        are written into the SQL, not bound: a bound value could stop the
-        planner from matching the partial index. They come from our own row
-        and enum, never from user input. Parameters: `query` (the question's
-        vector) and `top_k`.
-        """
-        dimension, config_id = int(config.dimension), int(config.id)
-        types = ", ".join(f"'{KnowledgeSourceType(t).value}'" for t in source_types)
-        return text(
-            f"SELECT id, 1 - (embedding::vector({dimension}) <=> "
-            f"CAST(:query AS vector({dimension}))) AS score "
-            "FROM knowledge_chunks "
-            f"WHERE embedding_config_id = {config_id} AND source_type IN ({types}) "
-            f"ORDER BY embedding::vector({dimension}) <=> CAST(:query AS vector({dimension})) "
-            "LIMIT :top_k"
-        ).bindparams(bindparam("query", type_=Vector(dimension)))
+    # --- Search (OPS-40, IIAPP-3) ------------------------------------------------------
 
     def search(
         self,
@@ -227,20 +262,20 @@ class KnowledgeRepository:
         top_k: int,
         source_types: Sequence[KnowledgeSourceType] = (KnowledgeSourceType.DOCUMENT,),
     ) -> list[tuple[KnowledgeChunk, float]]:
-        """The `top_k` chunks of one configuration closest to `vector` (cosine),
-        best first, with their similarity score (1 = same direction)."""
-        if top_k > HNSW_DEFAULT_EF_SEARCH:  # let the index return enough rows
-            self.session.execute(
-                text("SELECT set_config('hnsw.ef_search', :value, true)"), {"value": str(top_k)}
-            )
-        rows = self.session.execute(
-            self.search_statement(config, source_types), {"query": vector, "top_k": top_k}
-        ).all()
-        scores = {row.id: float(row.score) for row in rows if row.score is not None}
-        if not scores:
+        """The `top_k` chunks of one configuration closest to `vector` (cosine, in
+        Qdrant), best first, with their similarity score (1 = same direction).
+        Points without a chunk in Postgres are left out."""
+        found = self.vectors.search_dense(config, vector, top_k, source_types)
+        if not found:
             return []
         chunks = self.session.scalars(
-            select(KnowledgeChunk).where(KnowledgeChunk.id.in_(scores))
+            select(KnowledgeChunk).where(KnowledgeChunk.id.in_([i for i, _ in found]))
         ).all()
         by_id = {chunk.id: chunk for chunk in chunks}
-        return [(by_id[i], score) for i, score in scores.items() if i in by_id]
+        return [(by_id[i], score) for i, score in found if i in by_id]
+
+    def stored_vector(self, config: EmbeddingConfig, chunk: KnowledgeChunk) -> list[float] | None:
+        """A chunk's own dense vector (to find its neighbours), or None."""
+        if chunk.embedded_at is None:
+            return None
+        return self.vectors.dense_vector(config, chunk.id)

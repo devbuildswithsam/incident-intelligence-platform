@@ -7,7 +7,7 @@
    configurations: during a rebuild (OPS-43) the old, active index answers.
 3. Embed the query with the active configuration's embedder (rebuilt from its
    `embedding_configs` row), recorded in `llm_calls`.
-4. Ask pgvector for the `top_k` nearest chunks of that configuration only.
+4. Ask Qdrant for the `top_k` nearest chunks of that configuration only.
 5. Mark each chunk **relevant** or not: its score must reach RAG_MIN_SCORE,
    and it must contain RAG_MIN_KEYWORD_COVERAGE of the question's content words.
 

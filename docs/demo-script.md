@@ -73,8 +73,8 @@ On the **Overview** tab:
 - **History**: so far only "incident created" by `seed`.
 
 *Say:* the similarity comes from a redacted profile of each incident (title,
-system, description, top errors, confirmed cause, resolution), embedded into
-pgvector.
+system, description, top errors, confirmed cause, resolution), embedded and
+stored in Qdrant.
 
 ## 3. Upload the logs
 

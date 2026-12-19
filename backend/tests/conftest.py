@@ -25,6 +25,7 @@ from alembic import command
 from app.core.config import Settings, get_settings
 from app.db.session import get_db, get_engine, get_sessionmaker
 from app.main import create_app
+from app.repositories.vector_repository import reset_client_cache
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 
@@ -51,6 +52,10 @@ os.environ["SIMILAR_INCIDENTS_AUTO_EMBED"] = "false"
 # call the API without signing in. test_auth.py and test_roles.py switch it on
 # with their `auth_on` fixture. (An environment variable beats a local .env.)
 os.environ["AUTH_ENABLED"] = "false"
+# Vectors go to a Qdrant inside the test process (IIAPP-3): no server needed.
+# `fresh_qdrant` below gives every test an empty one, as the rolled-back
+# database gives it an unchanged Postgres.
+os.environ["QDRANT_URL"] = ":memory:"
 # Forget anything created with the old settings.
 get_settings.cache_clear()
 get_engine.cache_clear()
@@ -98,6 +103,13 @@ def require_database() -> Iterator[None]:
     command.upgrade(alembic_config(), "head")
     yield
     get_engine().dispose()
+
+
+@pytest.fixture(autouse=True)
+def fresh_qdrant() -> Iterator[None]:
+    reset_client_cache()
+    yield
+    reset_client_cache()
 
 
 @pytest.fixture

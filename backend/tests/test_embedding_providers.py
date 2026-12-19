@@ -10,6 +10,7 @@ import math
 import pytest
 
 from app.ai.embeddings import (
+    FastEmbedProvider,
     MockEmbeddingProvider,
     OpenAICompatibleEmbeddingProvider,
     batched,
@@ -18,7 +19,7 @@ from app.ai.embeddings import (
     normalize,
 )
 from app.ai.embeddings.http import HttpResult
-from app.ai.errors import LLMBadResponse, LLMRateLimited, LLMRejected
+from app.ai.errors import LLMBadResponse, LLMRateLimited, LLMRejected, LLMUnavailable
 from app.core.config import Settings
 
 
@@ -218,3 +219,67 @@ def test_a_stored_configuration_can_be_rebuilt():
         embedding_provider_for(
             settings, provider="localhost", base_url=None, model="m", dimension=16
         )
+
+
+# --- FastEmbed (IIAPP-3, ADR 0023): a fake model, so nothing is downloaded --------------------
+
+
+class FakeTextEmbedding:
+    """Stands in for fastembed.TextEmbedding: records what it was asked."""
+
+    def __init__(self, dimension: int = 4, broken: bool = False) -> None:
+        self.dimension = dimension
+        self.broken = broken
+        self.calls: list[tuple[str, list[str]]] = []
+
+    def embed(self, texts):
+        self.calls.append(("passage", list(texts)))
+        return [[float(len(text)), 1.0] + [0.0] * (self.dimension - 2) for text in texts]
+
+    def query_embed(self, texts):
+        self.calls.append(("query", list(texts)))
+        if self.broken:
+            raise RuntimeError("ONNX model file is corrupt")
+        return [[0.0, 2.0] + [0.0] * (self.dimension - 2) for _ in texts]
+
+
+def fastembed_with(model: FakeTextEmbedding, dimension: int = 4) -> FastEmbedProvider:
+    return FastEmbedProvider(dimension=dimension, loader=lambda _name, _cache: model)
+
+
+def test_fastembed_embeds_passages_and_questions_differently_and_normalises():
+    model = FakeTextEmbedding()
+    provider = fastembed_with(model)
+
+    passages = provider.embed(["abc", "abcdef"])
+    question = provider.embed_query("why?")
+
+    assert (provider.name, provider.model) == ("fastembed", "BAAI/bge-small-en-v1.5")
+    assert model.calls == [("passage", ["abc", "abcdef"]), ("query", ["why?"])]
+    assert all(length(v) == pytest.approx(1.0) for v in passages.vectors)
+    assert question.vectors == [[0.0, 1.0, 0.0, 0.0]]
+    assert provider.embed([]).vectors == [] and len(model.calls) == 2  # nothing sent
+
+
+def test_fastembed_reports_a_wrong_dimension_and_a_broken_model():
+    with pytest.raises(LLMBadResponse, match="Set EMBEDDING_DIMENSION to 4"):
+        fastembed_with(FakeTextEmbedding(dimension=4), dimension=384).embed(["x"])
+    with pytest.raises(LLMUnavailable, match="downloads the model"):
+        fastembed_with(FakeTextEmbedding(broken=True)).embed_query("x")
+
+
+def test_the_fastembed_setting_picks_the_local_model(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setenv("EMBEDDING_PROVIDER", "fastembed")
+    monkeypatch.setenv("FASTEMBED_CACHE_DIR", "/models")
+    settings = Settings(_env_file=None)
+
+    provider = create_embedding_provider(settings)
+
+    assert isinstance(provider, FastEmbedProvider)
+    assert (provider.model, provider.dimension, provider._cache_dir) == (
+        "BAAI/bge-small-en-v1.5",
+        384,
+        "/models",
+    )
+    assert settings.embedding_identity["provider"] == "fastembed"
+    assert settings.embedding_base_url is None  # no URL, no key: it runs in-process
