@@ -22,6 +22,7 @@ from app.models.knowledge import KnowledgeChunk
 from app.models.user import Role
 from app.repositories.knowledge_repository import KnowledgeRepository
 from app.repositories.vector_repository import (
+    SearchQuery,
     VectorPoint,
     VectorRepository,
     VectorStoreUnavailable,
@@ -288,7 +289,8 @@ def test_writing_vectors_recreates_a_missing_collection(api, db_session):  # noq
     vectors = VectorRepository()
     # Wiped behind the app's back (a lost volume): the app still thinks it exists.
     vectors.client.delete_collection(vectors.collection_name(config))
-    assert vectors.search_dense(config, [1.0] * config.dimension, 5, ["document"]) == []
+    query = SearchQuery.dense_only([1.0] * config.dimension)
+    assert vectors.search(config, [query], 5, ["document"]) == []
 
     sop = upload(api, SOP, "sop")
 

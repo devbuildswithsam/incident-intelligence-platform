@@ -23,6 +23,7 @@ Qdrant that can't be reached raises VectorStoreUnavailable: an API request
 answers 503, a job step fails with the reason and can be retried.
 """
 
+import math
 import os
 from collections.abc import Iterable, Iterator, Sequence
 from contextlib import contextmanager
@@ -51,6 +52,18 @@ class VectorStoreUnavailable(RequestRejected):
 
     def __init__(self, message: str) -> None:
         super().__init__(503, message)
+
+
+@dataclass(frozen=True)
+class SearchQuery:
+    """One search text as vectors: by meaning (dense) and by words (sparse)."""
+
+    dense: list[float]
+    sparse: SparseVector
+
+    @classmethod
+    def dense_only(cls, vector: list[float]) -> "SearchQuery":
+        return cls(vector, SparseVector(indices=[], values=[]))
 
 
 @dataclass(frozen=True)
@@ -151,6 +164,7 @@ class VectorRepository:
         for field, schema in (
             ("source_type", qm.PayloadSchemaType.KEYWORD),
             ("source_id", qm.PayloadSchemaType.INTEGER),
+            ("category", qm.PayloadSchemaType.KEYWORD),  # filters (IIAPP-4)
         ):
             if self.settings.qdrant_url != IN_MEMORY:  # the in-process Qdrant has no indexes
                 self._call(self.client.create_payload_index, name, field, schema)
@@ -260,32 +274,68 @@ class VectorRepository:
 
     # --- Search --------------------------------------------------------------------------
 
-    def search_dense(
+    def search(
         self,
         config: EmbeddingConfig,
-        vector: list[float],
-        top_k: int,
+        queries: Sequence[SearchQuery],
+        limit: int,
         source_types: Sequence[KnowledgeSourceType],
+        *,
+        hybrid: bool = True,
+        candidates: int = 20,
+        categories: Sequence[str] | None = None,
     ) -> list[tuple[int, float]]:
-        """(chunk id, cosine similarity) of the `top_k` nearest chunks, best first."""
+        """The `limit` best chunks for one or more queries (IIAPP-4), best first, as
+        (chunk id, cosine similarity to the **first** query's dense vector).
+
+        - One query, dense only: the nearest vectors (as in IIAPP-3).
+        - Otherwise every query asks twice, by meaning (dense) and by words
+          (sparse, if `hybrid`), `candidates` each; Qdrant merges the lists with
+          **Reciprocal Rank Fusion** (RRF): a chunk ranked high in several lists
+          wins. RRF only looks at ranks, so lists with different score scales
+          (cosine, BM25) can be merged fairly.
+
+        The order is the fused one, but the score returned is always the cosine
+        similarity (from the dense vectors Qdrant sends back), so score floors
+        such as RAG_MIN_SCORE keep their meaning.
+        """
+        if not queries:
+            return []
+        must = [
+            qm.FieldCondition(
+                key="source_type",
+                match=qm.MatchAny(any=[KnowledgeSourceType(t).value for t in source_types]),
+            )
+        ]
+        if categories:
+            must.append(qm.FieldCondition(key="category", match=qm.MatchAny(any=list(categories))))
+        where = qm.Filter(must=must)
+        prefetch = []
+        for query in queries:
+            prefetch.append(qm.Prefetch(query=query.dense, using=DENSE, limit=candidates))
+            if hybrid and query.sparse.indices:
+                sparse = qm.SparseVector(indices=query.sparse.indices, values=query.sparse.values)
+                prefetch.append(qm.Prefetch(query=sparse, using=SPARSE, limit=candidates))
+        if len(prefetch) == 1:
+            arguments: dict[str, Any] = {"query": queries[0].dense, "using": DENSE}
+        else:
+            arguments = {"prefetch": prefetch, "query": qm.FusionQuery(fusion=qm.Fusion.RRF)}
+            for item in prefetch:
+                item.filter = where
         result = self._on_collection(
             self.client.query_points,
             self.collection_name(config),
-            query=vector,
-            using=DENSE,
-            query_filter=qm.Filter(
-                must=[
-                    qm.FieldCondition(
-                        key="source_type",
-                        match=qm.MatchAny(any=[KnowledgeSourceType(t).value for t in source_types]),
-                    )
-                ]
-            ),
-            limit=top_k,
+            query_filter=where,
+            limit=limit,
             with_payload=False,
+            with_vectors=[DENSE],
             missing=None,
+            **arguments,
         )
-        return [(int(point.id), float(point.score)) for point in result.points] if result else []
+        if not result:
+            return []
+        reference = queries[0].dense
+        return [(int(point.id), _cosine(reference, point.vector)) for point in result.points]
 
     def _call(self, method: Any, *args: Any, **kwargs: Any) -> Any:
         try:
@@ -309,6 +359,16 @@ class VectorRepository:
 
 
 MISSING = object()
+
+
+def _cosine(reference: list[float], vector: Any) -> float:
+    """Cosine similarity of two vectors (Qdrant returns its cosine vectors at length 1)."""
+    dense = vector.get(DENSE) if isinstance(vector, dict) else None
+    if not dense:
+        return 0.0
+    dot = sum(a * b for a, b in zip(reference, dense, strict=False))
+    norm = math.sqrt(sum(a * a for a in reference)) * math.sqrt(sum(b * b for b in dense))
+    return dot / norm if norm else 0.0
 
 
 def _collection_missing(error: BaseException | None) -> bool:

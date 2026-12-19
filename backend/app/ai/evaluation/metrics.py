@@ -30,9 +30,12 @@ Metrics (spec Module 8):
   rank of the expected documents (document and section level) and expected
   similar incidents in the raw ranked lists the investigation's searches
   return, plus "after the floors": the share that would actually reach the
-  evidence pack. Scenarios with no expectations don't count.
+  evidence pack. Scenarios with no expectations don't count. IIAPP-4 adds
+  hit rate@k (was at least one expected item in the first k?) and nDCG@5
+  (are the expected items near the top, each counted once?).
 """
 
+import math
 from collections.abc import Collection, Iterable, Sequence
 from dataclasses import asdict, dataclass, field
 from statistics import mean
@@ -41,7 +44,8 @@ from typing import Any
 from app.ai.evaluation.scenarios import GroundTruth
 
 TOP_K = 3
-RECALL_KS = (3, 5)  # recall@k for the retrieval metrics (OPS-45)
+RECALL_KS = (3, 5)  # recall@k and hit rate@k for the retrieval metrics (OPS-45, IIAPP-4)
+NDCG_K = 5
 RETRIEVAL_LEVELS = ("documents", "sections", "incidents")
 
 
@@ -200,6 +204,35 @@ def reciprocal_rank(ranked: Sequence[Collection[str]], expected: Collection[str]
     return 0.0
 
 
+def hit_at_k(ranked: Sequence[Collection[str]], expected: Collection[str], k: int) -> float | None:
+    """1 if any expected target is among the first k items, else 0. None: nothing expected."""
+    wanted = set(expected)
+    if not wanted:
+        return None
+    return 1.0 if any(set(targets) & wanted for targets in ranked[:k]) else 0.0
+
+
+def ndcg_at_k(ranked: Sequence[Collection[str]], expected: Collection[str], k: int) -> float | None:
+    """Normalised discounted cumulative gain of the first k items, binary relevance.
+
+    An item scores 1 if it covers an expected target **not covered higher up**
+    (five passages of the same document count once), discounted by
+    1 / log2(rank + 1), then divided by the best possible score. None: nothing
+    expected."""
+    wanted = set(expected)
+    if not wanted:
+        return None
+    seen: set[str] = set()
+    gain = 0.0
+    for rank, targets in enumerate(ranked[:k], start=1):
+        new = (set(targets) & wanted) - seen
+        if new:
+            gain += 1 / math.log2(rank + 1)
+            seen |= new
+    ideal = sum(1 / math.log2(rank + 1) for rank in range(1, min(k, len(wanted)) + 1))
+    return round(gain / ideal, 4)
+
+
 def score_ranking(
     ranked: Sequence[Collection[str]], survives: Sequence[bool], expected: Collection[str]
 ) -> dict[str, float | None]:
@@ -209,7 +242,9 @@ def score_ranking(
     scores: dict[str, float | None] = {
         f"recall@{k}": recall_at_k(ranked, expected, k) for k in RECALL_KS
     }
+    scores |= {f"hit@{k}": hit_at_k(ranked, expected, k) for k in RECALL_KS}
     scores["mrr"] = reciprocal_rank(ranked, expected)
+    scores[f"ndcg@{NDCG_K}"] = ndcg_at_k(ranked, expected, NDCG_K)
     kept = [targets for targets, kept in zip(ranked, survives, strict=True) if kept]
     scores["after_floors"] = recall_at_k(kept, expected, len(kept))
     scores["irrelevant_after_floors"] = sum(
@@ -228,7 +263,13 @@ def retrieval_scorecard(results: Sequence[ScenarioResult]) -> dict[str, Any]:
             if r.retrieval and level in r.retrieval and r.retrieval[level].get("mrr") is not None
         ]
         card[f"{level}_counted"] = len(measured)
-        for key in (*(f"recall@{k}" for k in RECALL_KS), "mrr", "after_floors"):
+        for key in (
+            *(f"recall@{k}" for k in RECALL_KS),
+            *(f"hit@{k}" for k in RECALL_KS),
+            "mrr",
+            f"ndcg@{NDCG_K}",
+            "after_floors",
+        ):
             card[f"{level}_{key}"] = _mean(m.get(key) for m in measured)
         # Noise: over every measured scenario, also those that expect nothing.
         card[f"{level}_irrelevant_after_floors"] = _mean(
@@ -348,7 +389,10 @@ RETRIEVAL_METRICS: dict[str, tuple[str, str]] = {
     for key, name, kind in (
         ("recall@3", "recall@3", "share"),
         ("recall@5", "recall@5", "share"),
+        ("hit@3", "hit rate@3", "share"),
+        ("hit@5", "hit rate@5", "share"),
         ("mrr", "MRR", "ratio"),
+        ("ndcg@5", "nDCG@5", "ratio"),
         ("after_floors", "recall after the floors", "share"),
         ("irrelevant_after_floors", "irrelevant items in the pack, mean (all scenarios)", "ratio"),
         ("counted", "scenarios counted", "count"),

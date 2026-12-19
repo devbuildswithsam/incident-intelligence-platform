@@ -32,6 +32,7 @@ from enum import StrEnum
 from sqlalchemy.orm import Session
 
 from app.ai.embeddings import EmbeddingProvider
+from app.ai.embeddings.sparse import encode_query
 from app.core.config import Settings, get_settings
 from app.core.errors import NotFoundError
 from app.evidence.ids import incident_evidence_id
@@ -45,6 +46,7 @@ from app.repositories.feedback_repository import FeedbackRepository
 from app.repositories.incident_repository import IncidentRepository
 from app.repositories.knowledge_repository import KnowledgeRepository
 from app.repositories.root_cause_repository import RootCauseRepository
+from app.repositories.vector_repository import SearchQuery
 from app.services.incident_index_service import IncidentIndexService
 from app.services.knowledge_index_service import IndexUnavailable, KnowledgeIndexService
 from app.services.knowledge_search_service import REBUILD_NOTE, REINDEXING
@@ -160,8 +162,15 @@ class SimilarIncidentService:
 
         # One extra for the incident itself, then room for the boost to reorder.
         candidates = (outcome.top_k + 1) * CANDIDATES_FACTOR
+        # Hybrid (IIAPP-4): by meaning (the profile's vector) and by its exact words
+        # (service names, error codes), fused. Scores stay cosine similarities.
         found = self.knowledge.search(
-            config, vector, candidates, source_types=(KnowledgeSourceType.INCIDENT,)
+            config,
+            [SearchQuery(vector, encode_query(profile.embedding_text))],
+            candidates,
+            source_types=(KnowledgeSourceType.INCIDENT,),
+            hybrid=settings.retrieval_mode == "hybrid",
+            candidates=max(candidates, settings.retrieval_candidates),
         )
         scores = {
             chunk.source_id: score

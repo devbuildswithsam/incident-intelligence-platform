@@ -27,7 +27,7 @@ from app.models.knowledge import (
     KnowledgeChunk,
     KnowledgeSourceType,
 )
-from app.repositories.vector_repository import VectorPoint, VectorRepository
+from app.repositories.vector_repository import SearchQuery, VectorPoint, VectorRepository
 
 
 class KnowledgeRepository:
@@ -253,19 +253,32 @@ class KnowledgeRepository:
         ):
             chunk.embedded_at = None
 
-    # --- Search (OPS-40, IIAPP-3) ------------------------------------------------------
+    # --- Search (OPS-40, IIAPP-3, IIAPP-4) -----------------------------------------------
 
     def search(
         self,
         config: EmbeddingConfig,
-        vector: list[float],
+        queries: Sequence[SearchQuery],
         top_k: int,
         source_types: Sequence[KnowledgeSourceType] = (KnowledgeSourceType.DOCUMENT,),
+        *,
+        hybrid: bool = False,
+        candidates: int = 20,
+        categories: Sequence[str] | None = None,
     ) -> list[tuple[KnowledgeChunk, float]]:
-        """The `top_k` chunks of one configuration closest to `vector` (cosine, in
-        Qdrant), best first, with their similarity score (1 = same direction).
-        Points without a chunk in Postgres are left out."""
-        found = self.vectors.search_dense(config, vector, top_k, source_types)
+        """The `top_k` best chunks of one configuration for the queries (in Qdrant: see
+        VectorRepository.search), best first, each with its cosine similarity to
+        the first query (1 = same direction). Points without a chunk in Postgres
+        are left out."""
+        found = self.vectors.search(
+            config,
+            queries,
+            top_k,
+            source_types,
+            hybrid=hybrid,
+            candidates=candidates,
+            categories=categories,
+        )
         if not found:
             return []
         chunks = self.session.scalars(

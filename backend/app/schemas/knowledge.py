@@ -23,16 +23,22 @@ QueryText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1
 TopK = Annotated[int | None, Field(default=None, ge=1, le=50)]
 
 
+# Only documents of these categories (IIAPP-4, a Qdrant payload filter). Empty: all.
+Categories = Annotated[list[DocumentCategory], Field(default_factory=list, max_length=10)]
+
+
 class SearchRequest(BaseModel):
     query: QueryText
     # How many chunks to return. Default: RAG_TOP_K.
     top_k: TopK = None
+    categories: Categories
 
 
 class AskRequest(BaseModel):
     question: QueryText
     # How many chunks to retrieve before the relevance check. Default: RAG_TOP_K.
     top_k: TopK = None
+    categories: Categories
 
 
 class SearchHitRead(BaseModel):
@@ -50,6 +56,7 @@ class SearchHitRead(BaseModel):
     score: float  # cosine similarity, 1 = same direction
     keyword_coverage: float  # share of the question's content words found in it
     relevant: bool  # passed RAG_MIN_SCORE and RAG_MIN_KEYWORD_COVERAGE
+    rerank_score: float | None = None  # the re-ranker's score, when RERANKER is on
 
     @classmethod
     def from_hit(cls, hit: SearchHit) -> "SearchHitRead":
@@ -66,6 +73,7 @@ class SearchHitRead(BaseModel):
             score=hit.score,
             keyword_coverage=hit.keyword_coverage,
             relevant=hit.relevant,
+            rerank_score=hit.rerank_score,
         )
 
 
@@ -80,6 +88,8 @@ class SearchResponse(BaseModel):
     min_score: float
     min_keyword_coverage: float
     results: list[SearchHitRead]  # best first, relevant or not
+    retrieval: str  # how: "hybrid", "dense", plus "N queries" and "re-ranked"
+    queries: list[str]  # the redacted sub-queries searched (multi-query)
 
     @classmethod
     def from_outcome(cls, outcome: SearchOutcome) -> "SearchResponse":
@@ -94,6 +104,8 @@ class SearchResponse(BaseModel):
             min_score=outcome.min_score,
             min_keyword_coverage=outcome.min_keyword_coverage,
             results=[SearchHitRead.from_hit(hit) for hit in outcome.hits],
+            retrieval=outcome.retrieval,
+            queries=outcome.queries,
         )
 
 

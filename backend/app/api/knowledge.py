@@ -39,11 +39,13 @@ ERRORS: dict[int | str, dict[str, str]] = {
 @router.post("/search", responses=ERRORS)
 @role(Role.VIEWER)  # a POST only because the query is a body; it reads
 def search(body: SearchRequest, service: Service) -> SearchResponse:
-    """The `top_k` chunks closest to the query (cosine similarity), best first, from the
-    **active** embedding configuration only. Each result has its `score` and whether it
-    is `relevant` enough to answer from (RAG_MIN_SCORE, RAG_MIN_KEYWORD_COVERAGE).
-    The query is redacted before it is embedded."""
-    return SearchResponse.from_outcome(service.search(body.query, body.top_k))
+    """The `top_k` best chunks for the query, from the **active** embedding configuration
+    only: found by meaning and by exact words (hybrid, IIAPP-4), optionally re-ranked,
+    and only from `categories` if given. Each result has its cosine `score` and whether
+    it is `relevant` enough to answer from (RAG_MIN_SCORE, RAG_MIN_KEYWORD_COVERAGE).
+    The query is redacted before it is embedded or re-ranked."""
+    categories = [category.value for category in body.categories]
+    return SearchResponse.from_outcome(service.search(body.query, body.top_k, categories))
 
 
 @router.post("/ask", responses={**ERRORS, 502: {"description": "The model's answer was invalid"}})
@@ -54,7 +56,8 @@ def ask(body: AskRequest, service: Service) -> AskResponse:
     `status`: `answered` (cited), `unsupported` (the model cited none of its passages:
     a warning), `insufficient_evidence` (nothing relevant found: no guessing) or
     `reindexing`. Only the redacted question and passages are sent to the model."""
-    return AskResponse.from_outcome(service.ask(body.question, body.top_k))
+    categories = [category.value for category in body.categories]
+    return AskResponse.from_outcome(service.ask(body.question, body.top_k, categories))
 
 
 def get_reembed_service(db: Annotated[Session, Depends(get_db)]) -> ReembedService:
