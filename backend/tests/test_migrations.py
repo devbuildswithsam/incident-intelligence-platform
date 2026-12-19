@@ -8,6 +8,7 @@ from alembic.script import ScriptDirectory
 from sqlalchemy import Engine, inspect, text
 
 from alembic import command
+from app.workflows.checkpointer import CHECKPOINT_TABLES
 
 
 def table_names(engine: Engine) -> set[str]:
@@ -41,7 +42,8 @@ def test_full_downgrade_to_empty_and_back(db_engine: Engine, alembic_cfg: Config
     assert db_engine.url.database.endswith("_test")
 
     command.downgrade(alembic_cfg, "base")
-    assert table_names(db_engine) <= {"alembic_version"}
+    # LangGraph's checkpoint tables belong to the library, not to our migrations.
+    assert table_names(db_engine) - CHECKPOINT_TABLES <= {"alembic_version"}
 
     command.upgrade(alembic_cfg, "head")
     assert "incidents" in table_names(db_engine)

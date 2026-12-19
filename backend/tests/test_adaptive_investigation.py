@@ -7,12 +7,9 @@ import pytest
 from sqlalchemy import select
 
 from app.core.config import get_settings
-from app.jobs.registry import JobStepDef, JobType, register
-from app.models.job import StepStatus
 from app.models.llm_call import LlmCall
 from app.models.log_file import LogFile, LogFileStatus
 from app.models.root_cause import RootCause
-from app.services.job_service import JobService
 from tests.test_investigations import LOG, scripted, start  # noqa: F401  (fixture)
 from tests.test_log_upload import (
     api,  # noqa: F401  (fixture)
@@ -172,82 +169,3 @@ def test_the_evidence_check_is_on_the_investigation_list(api):  # noqa: F811
 
     listed = api.get(f"/api/incidents/{incident_id}/investigations").json()
     assert listed[0]["evidence_check"]["level"] == "none"
-
-
-# --- the runner: should_run ---------------------------------------------------------------
-
-RUNS: list[str] = []
-
-
-def _record(name):
-    def run(context):
-        RUNS.append(name)
-        return f"{name} done"
-
-    return run
-
-
-def _skip_unless_flag(context):
-    context.state["checked"] = True
-    return None if context.payload.get("flag") else "Skipped: no flag."
-
-
-def _fail_once(context):
-    RUNS.append("last")
-    if context.job.attempts == 1:
-        raise ValueError("boom")
-    return "last done"
-
-
-register(
-    JobType(
-        "test_skipping",
-        (
-            JobStepDef("first", _record("first")),
-            JobStepDef("maybe", _record("maybe"), _skip_unless_flag),
-            JobStepDef("last", _fail_once),
-        ),
-    )
-)
-
-
-@pytest.fixture(autouse=True)
-def reset_runs():
-    RUNS.clear()
-
-
-def test_a_skipped_step_is_recorded_with_its_reason(db_session):
-    job = JobService(db_session).enqueue("test_skipping", {})
-
-    assert [s.status for s in job.steps] == [
-        StepStatus.SUCCEEDED,
-        StepStatus.SKIPPED,
-        StepStatus.FAILED,
-    ]
-    assert job.steps[1].message == "Skipped: no flag."
-    assert job.steps[1].finished_at is not None
-    assert job.result["checked"] is True  # the check's state was saved
-    assert RUNS == ["first", "last"]
-
-
-def test_a_retry_doesnt_run_or_recheck_skipped_steps(db_session):
-    service = JobService(db_session)
-    job = service.enqueue("test_skipping", {})
-    RUNS.clear()
-
-    job = service.retry(job.id)
-
-    assert RUNS == ["last"]
-    assert [s.status for s in job.steps] == [
-        StepStatus.SUCCEEDED,
-        StepStatus.SKIPPED,
-        StepStatus.SUCCEEDED,
-    ]
-
-
-def test_a_step_runs_when_its_check_says_so(db_session):
-    job = JobService(db_session).enqueue("test_skipping", {"flag": True})
-
-    assert job.steps[1].status == StepStatus.SUCCEEDED
-    assert job.steps[1].message == "maybe done"
-    assert RUNS == ["first", "maybe", "last"]

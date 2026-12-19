@@ -137,15 +137,24 @@ flowchart TB
 ```
 
 The **investigation** job has twelve steps, each recorded in `job_steps`
-with its status and a message the Investigations tab shows live. Since P5 it
-**adapts to its evidence** (OPS-62, ADR 0014): a step can be **skipped**
-before it runs, with the reason as its message.
+with its status and a message the Investigations tab shows live. Since
+IIAPP-5 they are the nodes of a **LangGraph graph**
+([ADR 0025](decisions/0025-investigation-graph-runner.md)):
+- **Routing:** the branches are graph edges. Nothing to analyse goes straight to the
+  report, and a weak report gets one second pass.
+- **State:** it is kept in a Postgres checkpoint after every step, so a paused or failed
+  investigation continues where it stopped, even after a restart.
+- **Skips:** the investigation **adapts to its evidence** (OPS-62). A step can be
+  **skipped**, with the reason as its message.
+- **Limits:** a step limit, a time limit and a token budget
+  (`INVESTIGATION_MAX_STEPS`, `INVESTIGATION_TIMEOUT_SECONDS`,
+  `INVESTIGATION_TOKEN_BUDGET`).
 
 | Step | What happens |
 |---|---|
 | `collect` | The incident, its parsed log files and its timeline markers |
 | `check_evidence` | Rules, no LLM (`app/preprocessing/evidence_check.py`): counts parsed / still-parsing / unreadable files, error groups, markers and ready documents, rates the evidence **none**, **thin** or **enough**, and lists **gaps** (for example a service the error lines blame, such as `upstream order-api`, that has no logs). Saved as `investigations.evidence_check` and shown in the report apart from the AI's own missing evidence |
-| `ask_engineer` | Only when the evidence is **thin** (some gaps; OPS-64): the step raises `Pause`, the job stops as **waiting** with the question in `jobs.question` ("No logs from order-api …: upload them, or continue without?"). The engineer answers (`POST /api/investigations/{id}/answer`); "I've uploaded more" runs the evidence check again, "Continue without it" goes on. No answer by the deadline (`INVESTIGATION_QUESTION_TIMEOUT_MINUTES`) means the default, "continue without" |
+| `ask_engineer` | Only when the evidence is **thin** (some gaps; OPS-64): the step calls LangGraph's `interrupt`, the job stops as **waiting** with the question in `jobs.question` ("No logs from order-api …: upload them, or continue without?"). The engineer answers (`POST /api/investigations/{id}/answer`); "I've uploaded more" runs the evidence check again, "Continue without it" goes on. No answer by the deadline (`INVESTIGATION_QUESTION_TIMEOUT_MINUTES`) means the default, "continue without" |
 | `search_knowledge` | Knowledge base passages for a search text built from the incident and its top error templates (score floor, top-k) |
 | `similar_incidents` | Past incidents with a similar profile, with their confirmed root cause and validated resolution |
 | `external_tools` | OPS-71: the read tools in each MCP server's `investigation_calls`, with the incident's values filled in (`{affected_system}`, `{started_at}`, `{incident_ref}`). OpsPilot's code picks the calls, never the model. Answers are redacted, fenced as untrusted `<tool_result>` blocks and citable as `EV-TOOL-<id>`. From P7 it also runs the reads of the active integrations (OPS-76: a related-issue search in Jira; OPS-79: Grafana metrics, annotations and alerts). Skipped with no servers and every integration off; a server that doesn't answer is never fatal |
@@ -156,11 +165,11 @@ before it runs, with the reason as its message.
 | `refine_analyse` | One more model call (prompt `second_pass_v1` around the investigation's own prompt): the first answer, what the citation check found wrong, and the extra lines. No repair call. The better-supported report is kept (`app/ai/second_pass.py`); both attempts go to `investigations.attempts`. A failed or invalid second answer keeps the first report. Never a third attempt |
 | `report` | Save the report and turn each suspected cause into a `root_causes` row with status `suspected` |
 
-Skip rules (`should_run` on the step definition; the runner records
-`skipped` and the reason):
+Skip rules (graph edges, or a skip check inside the node; either way the
+step is recorded as `skipped` with the reason):
 
-- **Nothing to analyse** (no parsed logs and no markers): the retrieval
-  steps, `preprocess`, `analyse` and `validate` are skipped. No model is
+- **Nothing to analyse** (no parsed logs and no markers): the graph goes from
+  `check_evidence` straight to `report`, skipping the rest. No model is
   called; `report` saves a short report written by the evidence check
   (model `evidence-check`, no root causes, nothing to draft actions from).
 - `search_knowledge` and `similar_incidents`: skipped for prompts without
@@ -170,20 +179,22 @@ Skip rules (`should_run` on the step definition; the runner records
   `INVESTIGATION_ASK_ENGINEER=false` (the evaluation runner always turns it off:
   nobody is there to answer).
 - `refine_retrieve` and `refine_analyse`: skipped when the first report is
-  well supported, or with `INVESTIGATION_SECOND_PASS=false`. So the cost is
-  capped: at most one extra model call per investigation.
+  well supported, with `INVESTIGATION_SECOND_PASS=false`, or when it wouldn't
+  fit the token budget. The graph has no cycle, so the cost is capped: at
+  most one extra model call per investigation.
 
-A failed step can be retried (`POST /api/jobs/{id}/retry`); the job continues
-at the step that failed, and skipped steps stay skipped.
+A failed step can be retried (`POST /api/jobs/{id}/retry`); the graph continues
+from its checkpoint at the step that failed (`app/workflows/graph_runner.py`).
 
-**Pausing for a person (OPS-64).** Any step can `raise Pause(question,
-options, default, timeout_minutes)` (`app/jobs/registry.py`). The runner marks
-the step and the job **waiting**, stores the question and records
-`job.waiting` in the audit log. A waiting job is not queued, so no worker picks
-it up, and it lives in Postgres, so restarting the worker or the API changes
+**Pausing for a person (OPS-64).** A node calls LangGraph's
+`interrupt(question)`. The graph runner marks the step and the job **waiting**,
+stores the question and records `job.waiting` in the audit log. A waiting job
+is not queued, so no worker picks it up, and its state is in Postgres (the job
+row and the LangGraph checkpoint), so restarting the worker or the API changes
 nothing (`fail_stale_jobs` only touches *running* jobs). `JobService.answer`
-writes the answer into the job's state, queues it again (`job.answered`), and
-the step runs once more with `context.answer` set. `JobService.expire_questions`
+writes the answer into the job's state and queues it again (`job.answered`);
+the runner resumes the graph with `Command(resume=answer)`, and the node runs
+once more, getting the answer back from `interrupt`. `JobService.expire_questions`
 gives the default answer at the deadline (`job.timed_out`); the worker loop
 calls it, and so does reading an investigation (for setups without a worker).
 
@@ -295,7 +306,7 @@ The worker claims one queued job at a time with `SKIP LOCKED` (several
 workers never take the same job), runs its steps and records each one. On
 start-up it marks jobs left "running" for longer than `JOB_STALE_SECONDS` as
 failed, so they can be retried. Tests run jobs inline (`JOB_EXECUTION=inline`).
-A **waiting** job (a step raised `Pause`, OPS-64) is neither queued nor
+A **waiting** job (a graph step called `interrupt`, OPS-64) is neither queued nor
 running: the worker leaves it alone and a restart doesn't fail it. An answer
 queues it again; each loop the worker also gives the default answer to
 questions past their deadline.
@@ -369,4 +380,4 @@ knowledge base; as a client it calls external MCP tools under its own
 permission rules: read tools in investigations (one more job step,
 `external_tools`, cited as `EV-TOOL-<id>`), write tools only as approved
 pending actions. P5 (v0.2.0) made the investigation adapt to its evidence
-(ADR 0014).
+(ADR 0014); IIAPP-5 rebuilt it as a LangGraph graph (ADR 0025).

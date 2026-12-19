@@ -1,24 +1,28 @@
-"""Jobs that stop to ask a person, and resume (OPS-64, ADR 0014).
+"""Jobs that stop to ask a person, and resume (OPS-64; IIAPP-5, ADR 0025).
 
-First the job system itself, with a small test job type; then the
-investigation, which asks the engineer when the evidence check finds gaps.
+First the job system itself, with a small LangGraph job type whose middle
+step asks with `interrupt`; then the investigation, which asks the engineer
+when the evidence check finds gaps.
 """
 
 from contextlib import nullcontext
 from datetime import UTC, datetime, timedelta
 
 import pytest
+from langgraph.graph import END, START, StateGraph
+from langgraph.types import interrupt
 from sqlalchemy import select
 
 from app.core.config import get_settings
 from app.core.errors import RequestRejected
 from app.jobs import worker as worker_module
-from app.jobs.registry import JobStepDef, JobType, Option, Pause, register
+from app.jobs.registry import JobStepDef, JobType, register
 from app.jobs.runner import fail_stale_jobs
 from app.models.audit_event import AuditEvent
 from app.models.job import Job, JobStatus, StepStatus
 from app.models.llm_call import LlmCall
 from app.services.job_service import TIMEOUT_ACTOR, JobService
+from app.workflows.graph_runner import WorkflowState, run_graph_job
 from tests.test_investigations import LOG, scripted, start  # noqa: F401  (fixture)
 from tests.test_log_upload import (
     api,  # noqa: F401  (fixture)
@@ -51,14 +55,17 @@ def _first(context):
 
 def _ask(context):
     RUNS.append("ask")
-    if context.answer is None:
-        raise Pause(
-            "Use the cache?",
-            [Option("yes", "Yes, use it"), Option("no", "No")],
-            default="no",
-            timeout_minutes=30,
-        )
-    return f"answered {context.answer}"
+    given = interrupt(
+        {
+            "step": context.step.name,
+            "question": "Use the cache?",
+            "options": [{"id": "yes", "label": "Yes, use it"}, {"id": "no", "label": "No"}],
+            "default": "no",
+            "timeout_minutes": 30,
+        }
+    )
+    context.state["answers"] = {context.step.name: given}
+    return f"answered {given['option']}"
 
 
 def _last(context):
@@ -67,10 +74,25 @@ def _last(context):
     return "last done"
 
 
+STEPS = (("first", _first), ("ask", _ask), ("last", _last))
+
+
+def _graph(node):
+    graph = StateGraph(WorkflowState)
+    for name, run in STEPS:
+        graph.add_node(name, node(name, run, None))
+    graph.add_edge(START, "first")
+    graph.add_edge("first", "ask")
+    graph.add_edge("ask", "last")
+    graph.add_edge("last", END)
+    return graph
+
+
 register(
     JobType(
         "test_asking",
-        (JobStepDef("first", _first), JobStepDef("ask", _ask), JobStepDef("last", _last)),
+        tuple(JobStepDef(name, run) for name, run in STEPS),
+        run=lambda session, job: run_graph_job(session, job, _graph, lambda *_: "unused"),
     )
 )
 
@@ -186,11 +208,6 @@ def test_the_worker_expires_questions(db_session):
 def test_a_failing_question_check_does_not_stop_the_worker():
     broken = worker_module.Worker(session_factory=lambda: nullcontext(None))
     assert broken.expire_questions() == 0  # logged, not raised
-
-
-def test_the_default_must_be_an_option():
-    with pytest.raises(ValueError, match="not one of the options"):
-        Pause("?", [Option("a", "A")], default="b", timeout_minutes=5)
 
 
 # --- the investigation asks the engineer ---------------------------------------------------

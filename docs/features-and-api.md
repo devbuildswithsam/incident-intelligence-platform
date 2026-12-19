@@ -440,7 +440,7 @@ Prompts and answers aren't stored there. Rate limits (429), server errors and ti
 ## Investigations (AI root cause analysis)
 
 An **investigation** runs the AI analysis of one incident as a background job
-with twelve steps. Since P5 it **adapts to its evidence** ([ADR 0014](decisions/0014-agent-workflow-orchestration.md)): a step whose work makes no sense for this incident is **skipped** before it runs, with the reason as its message.
+with twelve steps, the nodes of a LangGraph graph (IIAPP-5, [ADR 0025](decisions/0025-investigation-graph-runner.md)). It **adapts to its evidence**: a step whose work makes no sense for this incident is **skipped**, with the reason as its message. Its state is checkpointed in Postgres after every step, so a paused or failed investigation continues where it stopped, even after a restart. Limits: `INVESTIGATION_MAX_STEPS` (25), `INVESTIGATION_TIMEOUT_SECONDS` (900, waiting for an answer doesn't count) and `INVESTIGATION_TOKEN_BUDGET` (50,000 tokens: the second pass is skipped when it wouldn't fit, and no model call starts once it's used up).
 
 1. **collect**: the incident, its parsed log files and its timeline markers
 2. **check_evidence** (OPS-62): rules, no LLM. Rates the evidence **none**, **thin** or **enough** and lists **gaps**, e.g. a service the error lines blame (`upstream order-api`) that has no logs, or files still parsing. Saved as `evidence_check` and shown in the report

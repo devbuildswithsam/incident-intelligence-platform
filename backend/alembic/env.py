@@ -13,6 +13,7 @@ import app.models  # noqa: F401  (registers every table on Base.metadata)
 from alembic import context
 from app.core.config import get_settings
 from app.db.base import Base
+from app.workflows.checkpointer import CHECKPOINT_TABLES
 
 config = context.config
 
@@ -29,11 +30,18 @@ target_metadata = Base.metadata
 database_url = get_settings().sqlalchemy_database_url
 
 
+def include_object(obj, name, type_, reflected, compare_to) -> bool:
+    """Leave LangGraph's checkpoint tables alone: the library creates and
+    upgrades them itself (IIAPP-5, app/workflows/checkpointer.py)."""
+    return not (type_ == "table" and reflected and name in CHECKPOINT_TABLES)
+
+
 def run_migrations_offline() -> None:
     """Generate SQL without connecting (alembic upgrade head --sql)."""
     context.configure(
         url=database_url.render_as_string(hide_password=False),
         target_metadata=target_metadata,
+        include_object=include_object,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
     )
@@ -48,6 +56,7 @@ def run_migrations_online() -> None:
         context.configure(
             connection=connection,
             target_metadata=target_metadata,
+            include_object=include_object,
         )
         with context.begin_transaction():
             context.run_migrations()
