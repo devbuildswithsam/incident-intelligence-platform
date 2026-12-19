@@ -87,6 +87,8 @@ def run_graph_job(
         def call(state: WorkflowState) -> WorkflowState:
             data = dict(state["data"])
             skip_passed(name, data)
+            # Every node run, in order (revisits too): the evaluation's trajectory (IIAPP-9).
+            data["visited"] = [*data.get("visited", []), name]
             row = rows[name]
             row.status = StepStatus.RUNNING
             row.started_at = job.heartbeat_at = now()

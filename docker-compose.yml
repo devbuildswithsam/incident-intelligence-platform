@@ -195,7 +195,10 @@ services:
   # are written to ./evaluation/results. On Linux, add
   # --user "$(id -u):$(id -g)" so the container may write to that folder.
   evaluation:
-    build: ./backend
+    build:
+      context: ./backend
+      args:
+        EXTRA_GROUPS: "--group eval" # Ragas (IIAPP-9); not in the API image
     profiles: ["evaluation"]
     env_file: *backend-env-file
     environment:
@@ -204,6 +207,7 @@ services:
     entrypoint: ["python", "-m", "app.ai.evaluation.run"]
     volumes:
       - ./evaluation:/evaluation
+      - ./docs:/docs # python -m app.ai.evaluation.full writes docs/evaluation.md
       - ./sample_data:/sample_data:ro
       - models:/data/models
     depends_on:

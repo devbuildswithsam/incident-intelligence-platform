@@ -18,6 +18,7 @@ call: LangChain logs a tracer error and carries on.
 
 import dataclasses
 import hashlib
+import logging
 import random
 from contextlib import AbstractContextManager
 from functools import lru_cache
@@ -29,6 +30,8 @@ from pydantic import BaseModel
 
 from app.core.config import Settings
 from app.preprocessing.redaction import Redactor
+
+logger = logging.getLogger(__name__)
 
 
 def sampled(key: str | None, rate: float) -> bool:
@@ -77,6 +80,41 @@ def _client(api_key: str, endpoint: str | None) -> langsmith.Client:
     )
 
 
+def will_trace(settings: Settings, sample_key: str | None) -> bool:
+    """Whether calls with this sample key are traced (settings and sampling)."""
+    return tracing_enabled(settings) and sampled(
+        sample_key, settings.langsmith_tracing_sampling_rate
+    )
+
+
+def langsmith_client(settings: Settings) -> langsmith.Client:
+    """The redacting client (tracing must be enabled)."""
+    assert settings.langsmith_api_key is not None
+    return _client(settings.langsmith_api_key.get_secret_value(), settings.langsmith_endpoint)
+
+
+def send_feedback(
+    settings: Settings, run_ids: list[str], key: str, score: float, comment: str | None
+) -> int:
+    """Engineer feedback on traced model calls (IIAPP-9). Returns how many were sent.
+
+    The comment is redacted first, like everything that leaves for LangSmith.
+    A failing LangSmith never fails the feedback: it is saved in our database
+    anyway, and the error is logged."""
+    if not run_ids or not tracing_enabled(settings):
+        return 0
+    client = langsmith_client(settings)
+    text = scrub(comment) if comment else None
+    sent = 0
+    for run_id in run_ids:
+        try:
+            client.create_feedback(run_id, key=key, score=score, comment=text)
+            sent += 1
+        except Exception:  # noqa: BLE001 - LangSmith down: keep the user's feedback
+            logger.warning("LangSmith feedback for run %s failed", run_id, exc_info=True)
+    return sent
+
+
 def langsmith_context(
     settings: Settings,
     *,
@@ -85,14 +123,11 @@ def langsmith_context(
     metadata: dict[str, Any],
 ) -> AbstractContextManager[None]:
     """Trace the model calls inside the `with` block, or switch tracing off."""
-    if not (
-        tracing_enabled(settings) and sampled(sample_key, settings.langsmith_tracing_sampling_rate)
-    ):
+    if not will_trace(settings, sample_key):
         return langsmith.tracing_context(enabled=False)
-    assert settings.langsmith_api_key is not None
     return langsmith.tracing_context(
         enabled=True,
-        client=_client(settings.langsmith_api_key.get_secret_value(), settings.langsmith_endpoint),
+        client=langsmith_client(settings),
         project_name=settings.langsmith_project,
         tags=tags,
         metadata=metadata,

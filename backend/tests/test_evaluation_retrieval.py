@@ -319,9 +319,11 @@ def _scores(run: dict) -> dict:
     count a few more tokens. Those are checked to be close instead."""
     varies = {
         "latency_ms_mean",
+        "latency_ms_p50",
         "latency_ms_p95",
         "input_tokens",
         "output_tokens",
+        "tokens_per_investigation",  # IIAPP-9: from the token counts above
         "estimated_cost_usd",
     }
     return {

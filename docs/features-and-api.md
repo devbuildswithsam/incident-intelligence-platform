@@ -638,7 +638,7 @@ mock monitoring server) runs **only** as an approved pending action of type
 
 ## Feedback and validated resolutions
 
-- **Feedback:** under each report, engineers rate it *useful*, *partly useful* or *not useful*, with an optional comment.
+- **Feedback:** under each report, engineers rate it *useful*, *partly useful* or *not useful*, with an optional comment. With LangSmith tracing on, the rating is also sent as feedback (`engineer_rating`: 1, 0.5 or 0, the comment redacted) on the traces of that investigation's model calls (IIAPP-9).
   - Each rating stores the report's prompt version, model and schema version.
   - **Feedback by prompt version** (Investigations tab) compares prompts: useful / partly / not useful / total / useful share.
 - **Validated resolution:** on the Overview tab, an engineer records what actually fixed the incident.

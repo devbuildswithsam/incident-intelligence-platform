@@ -2,14 +2,20 @@
 
 Both are engineer writes, so both are in the audit log:
 `report_feedback.created` and `validated_resolution.saved` (with the old and
-new text). A resolution can only link a root cause that belongs to the same
+new text). A report rating also goes to LangSmith as feedback on the
+investigation's traces when tracing is on (IIAPP-9), its comment redacted.
+A resolution can only link a root cause that belongs to the same
 incident and has been **confirmed** by an engineer.
 """
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.ai.llm.tracing import send_feedback
+from app.core.config import get_settings
 from app.core.errors import NotFoundError, RequestRejected, RuleViolation
 from app.models.feedback import Rating, ReportFeedback, ValidatedResolution
+from app.models.llm_call import LlmCall
 from app.models.root_cause import RootCause, RootCauseStatus
 from app.repositories.feedback_repository import FeedbackRepository
 from app.repositories.incident_repository import IncidentRepository
@@ -20,6 +26,9 @@ from app.schemas.feedback import (
 )
 from app.services.audit_service import AuditService, snapshot
 from app.services.incident_index_service import IncidentIndexService
+
+FEEDBACK_KEY = "engineer_rating"
+RATING_SCORES = {Rating.USEFUL: 1.0, Rating.PARTLY: 0.5, Rating.NOT_USEFUL: 0.0}
 
 
 class FeedbackService:
@@ -49,7 +58,26 @@ class FeedbackService:
         self.session.flush()
         self.audit.record_created("report_feedback", feedback.id, snapshot(feedback))
         self.session.commit()
+        self._to_langsmith(report.investigation_id, feedback)
         return feedback
+
+    def _to_langsmith(self, investigation_id: int | None, feedback: ReportFeedback) -> None:
+        """Online feedback (IIAPP-9): the rating, as feedback on the traces of the
+        investigation's model calls, when they were traced to LangSmith."""
+        if investigation_id is None:
+            return
+        run_ids = self.session.scalars(
+            select(LlmCall.trace_run_id).where(
+                LlmCall.investigation_id == investigation_id, LlmCall.trace_run_id.is_not(None)
+            )
+        ).all()
+        send_feedback(
+            get_settings(),
+            [run_id for run_id in run_ids if run_id],
+            FEEDBACK_KEY,
+            RATING_SCORES[feedback.rating],
+            feedback.comment,
+        )
 
     def list_feedback(self, report_id: int) -> list[ReportFeedback]:
         if self.repository.get_report(report_id) is None:

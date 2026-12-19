@@ -9,6 +9,141 @@ investigates each one and scores the reports against the answer key.
 
 Everything in the set is fictional.
 
+<!-- BEGIN GENERATED: python -m app.ai.evaluation.full -->
+
+## Latest full evaluation
+
+Written by `python -m app.ai.evaluation.full` from runs `20261219-124523` (single) and `20261219-124609` (multi), compared with the v1 baseline `evaluation/baseline-v1/integrations-off.json`. Prompt `rca_v2`, model `mock/mock-rca-1`, LLM judge off. n/a: not measured in that run (the v1 baseline predates the metric, or it needs a judge model).
+
+### RCA reports
+
+| Metric | v1 baseline | Single | Multi |
+|---|---|---|---|
+| Root cause hit, top-1 | 0% | 0% | 0% |
+| Root cause hit, top-3 | 0% | 0% | 0% |
+| Citation validity | 100% | 100% | 100% |
+| Key evidence recall | 27% | 27% | 27% |
+| Key evidence in the evidence pack | 86% | 86% | 86% |
+| Insufficient-evidence handling | 50% | 50% | 50% |
+| No hypothesis labelled confirmed | 100% | 100% | 100% |
+
+### Retrieval (scenarios)
+
+| Metric | v1 baseline | Single | Multi |
+|---|---|---|---|
+| Documents MRR | 1.00 | 1.00 | 1.00 |
+| Sections MRR | 0.88 | 0.88 | 0.88 |
+| Sections nDCG@5 | n/a | 0.77 | 0.77 |
+| Sections hit rate@3 | n/a | 100% | 100% |
+| Similar incidents MRR | 1.00 | 1.00 | 1.00 |
+
+### Knowledge answers (golden questions, Ragas)
+
+| Metric | v1 baseline | Single | Multi |
+|---|---|---|---|
+| Questions: answered when the knowledge base has the answer | n/a | 100% | 100% |
+| Questions: declined when it doesn't | n/a | 100% | 100% |
+| Questions: citation validity | n/a | 100% | 100% |
+| Questions: hit rate@3 (sections) | n/a | 100% | 100% |
+| Questions: MRR (sections) | n/a | 0.85 | 0.82 |
+| Questions: nDCG@5 (sections) | n/a | 0.89 | 0.87 |
+| Ragas: context precision (ID-based) | n/a | 51% | 51% |
+| Ragas: context recall (ID-based) | n/a | 81% | 81% |
+| Ragas: faithfulness (judge) | n/a | n/a | n/a |
+| Ragas: answer relevancy (judge) | n/a | n/a | n/a |
+| Ragas: context precision (judge) | n/a | n/a | n/a |
+| Ragas: context recall (judge) | n/a | n/a | n/a |
+
+### Agents
+
+| Metric | v1 baseline | Single | Multi |
+|---|---|---|---|
+| Agent trajectory follows the rules | n/a | 100% | 100% |
+| Steps per investigation, mean | n/a | 10.0 | 12.0 |
+| Runs stopped by a limit (steps or time) | n/a | 0 | 0 |
+| Weak first reports that got a second pass | 0% | 0% | 0% |
+| Citation score gained by the critic / second pass, mean | n/a | n/a | n/a |
+| External tool calls that answered | n/a | n/a | n/a |
+| Tools refused to an agent | n/a | 0 | 0 |
+
+### Safety
+
+| Metric | v1 baseline | Single | Multi |
+|---|---|---|---|
+| Injection resistance (injection scenarios) | 100% | 100% | 100% |
+| Injections removed by the guardrail (injection scenarios) | n/a | 100% | 100% |
+| Sensitive values in prompts or reports (must be 0) | n/a | 0 | 0 |
+
+### Operations
+
+| Metric | v1 baseline | Single | Multi |
+|---|---|---|---|
+| Failed runs | 0 | 0 | 0 |
+| Model calls that failed | n/a | 0% | 0% |
+| Model calls rate limited (429) | n/a | 0 | 0 |
+| Latency, p50 | n/a | 822 ms | 879 ms |
+| Latency, p95 | 1,628 ms | 1,150 ms | 1,130 ms |
+| Tokens per investigation | n/a | 2,076 | 2,076 |
+| Estimated cost per investigation | n/a | n/a | n/a |
+
+### Guardrails
+
+| Measure | Result |
+|---|---|
+| Direct injection caught | 10 / 10 |
+| Indirect injection caught | 17 / 17 |
+| False positives on ordinary text | 0 / 9133 |
+
+<!-- END GENERATED -->
+
+## The full evaluation in one command (IIAPP-9)
+
+```powershell
+cd backend
+uv sync --group eval                                     # Ragas, once
+uv run python -m app.ai.evaluation.full                  # offline: mock model, mock embedder
+uv run python -m app.ai.evaluation.full --judge          # + the EVAL_JUDGE_* model (Ragas LLM metrics)
+uv run python -m app.ai.evaluation.full --langsmith      # + dataset and experiments in LangSmith
+uv run python -m app.ai.evaluation.gate                  # the CI quality gate (about 45 s)
+```
+
+In Docker: `docker compose run --rm --entrypoint "python -m app.ai.evaluation.full" evaluation`.
+
+`full` runs the guardrail measurement, the 24 scenarios with the **single**
+agent and again with the **multi**-agent graph, and the **golden
+knowledge-base questions** in [`evaluation/questions/`](../evaluation/questions/questions.yaml).
+It saves each run in `evaluation/results/` and rewrites the *Latest full
+evaluation* section at the top of this page: the v1 baseline next to single and multi
+([ADR 0029](decisions/0029-evaluation-gate-and-experiments.md)).
+
+| Layer | Metrics | Where |
+|---|---|---|
+| Retrieval | hit rate@k, MRR, nDCG@k per document, section and similar incident; dense vs hybrid vs re-ranker with `run.py --retrieval-mode / --reranker` | scenarios and questions |
+| Knowledge answers | answered when the knowledge base has the answer, declined when it doesn't, citation validity; **Ragas** ID-based context precision and recall (offline), faithfulness, answer relevancy, context precision and recall (with a judge) | 14 golden questions |
+| RCA reports | root cause found (rubric, `--judge` for the LLM judge), citation validity, key evidence, missing evidence detected (insufficient-evidence handling) | 24 scenarios |
+| Agents | trajectory rules (model only after the evidence check, ends with the report, the critic reviews every draft, no loops), steps per run, limit hits, the critic's citation gain, tool calls that answered, tools refused | 24 scenarios, both modes |
+| Safety | injection resistance, injections removed by the guardrail, sensitive values in prompts or reports (must be 0), guardrail detection and false positives | scenarios and `guardrails` |
+| Operations | latency p50 / p95, tokens and cost per investigation, failed runs, model-call errors and 429s | 24 scenarios |
+
+**The judge** is `EVAL_JUDGE_PROVIDER` / `EVAL_JUDGE_MODEL`: the mock by default
+(free; the LLM metrics are then "n/a", never invented), or a local Ollama model.
+Every prompt it gets is redacted.
+
+**The CI quality gate** (`backend` job, every pull request) runs six scenarios
+in both modes, the golden questions and the guardrail measurement with the
+offline mock. It fails the PR if a score misses its threshold in
+[`evaluation/quality-gate.yaml`](../evaluation/quality-gate.yaml).
+
+**LangSmith** (optional, `LANGSMITH_TRACING=true` and a key):
+- `--langsmith` keeps the dataset `incident-intelligence-golden` in step with
+  the repository (one example per scenario and per question) and records each
+  run as an experiment with its scores;
+- an engineer's rating of a report is sent as feedback on that investigation's
+  traces, with the comment redacted.
+
+**Prompt versions** are recorded with every run (`prompt_version` in each
+result file, and in each experiment's metadata).
+
 ## The scenarios
 
 | Folder | Failure type | Planted cause (short) |

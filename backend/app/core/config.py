@@ -564,8 +564,9 @@ class Settings(BaseSettings):
     # Guardrails (IIAPP-8, ADR 0028): AI requests (start an investigation, ask
     # the knowledge base) per signed-in user per minute; 0 = no limit.
     ai_rate_limit_per_minute: int = Field(default=20, ge=0, le=1000)
-    # Evaluation judge for Ragas and the RCA judge (IIAPP-9, ADR 0022).
-    # "mock" (free, offline) by default; "ollama" for a local model.
+    # Evaluation judge for Ragas and the RCA judge (IIAPP-9, ADR 0022). "mock"
+    # (free, offline) by default: Ragas's LLM metrics are then "n/a" and the
+    # RCA judge agrees with nothing; "ollama" for a free local model.
     eval_judge_provider: Literal["mock", "ollama", "groq", "gemini"] = "mock"
     eval_judge_model: str | None = None
 
@@ -653,9 +654,13 @@ class Settings(BaseSettings):
         keys = {"groq": self.groq_api_key, "gemini": self.google_api_key}
         if self.llm_provider != "mock" and not self.llm_model:
             raise ValueError(f"LLM_MODEL must be set when LLM_PROVIDER={self.llm_provider}.")
+        if self.eval_judge_provider != "mock" and not self.eval_judge_model:
+            raise ValueError(
+                f"EVAL_JUDGE_MODEL must be set when EVAL_JUDGE_PROVIDER={self.eval_judge_provider}."
+            )
         if bool(self.llm_fallback_provider) != bool(self.llm_fallback_model):
             raise ValueError("Set both LLM_FALLBACK_PROVIDER and LLM_FALLBACK_MODEL, or neither.")
-        for provider in {self.llm_provider, self.llm_fallback_provider}:
+        for provider in {self.llm_provider, self.llm_fallback_provider, self.eval_judge_provider}:
             if provider in keys and keys[provider] is None:
                 name = "GROQ_API_KEY" if provider == "groq" else "GOOGLE_API_KEY"
                 raise ValueError(f"{name} must be set to use {provider}.")

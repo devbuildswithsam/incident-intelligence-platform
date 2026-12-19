@@ -1,0 +1,139 @@
+# Golden knowledge-base questions (IIAPP-9). Written by hand from the sample
+# documents in sample_data/documents/ (fictional). Used by the evaluation for:
+#   - retrieval: does the search rank the expected document sections high
+#     (hit rate@k, MRR, nDCG@k; Ragas ID-based context precision and recall)?
+#   - answers: Ragas faithfulness, answer relevancy, context precision and
+#     context recall (LLM metrics: only with a judge model, EVAL_JUDGE_*).
+#
+# expected: the document file (as in manifest.json) and the sections that hold
+#           the answer ("(any part)" = any chunk of it). Empty: the knowledge
+#           base has no answer, so the system should say so.
+# reference: the answer an engineer would give, from those sections.
+
+questions:
+  - id: pool-confirm
+    question: How do I confirm that the payment gateway's database connection pool is full?
+    expected:
+      - file: sop-payment-gateway-db-pool.md
+        sections: [Confirm the pool is full]
+    reference: >-
+      Open the payment-gateway log for the last 30 minutes and search for "db-pool usage";
+      values of 100% with requests waiting confirm it. Check the transaction failure rate:
+      above 5% is P1, below is P2.
+
+  - id: pool-mitigation
+    question: What is the mitigation when the payment gateway's connection pool is exhausted?
+    expected:
+      - file: sop-payment-gateway-db-pool.md
+        sections: [Mitigation]
+    reference: >-
+      Raise db.pool.max-size for the evening peak through the config API, restart the
+      gateway pods one at a time, and watch db-pool usage for 15 minutes; it should stay
+      below 80%. Never raise the pool above 60.
+
+  - id: pool-max-size
+    question: What is the largest connection pool size allowed for the payment gateway, and why?
+    expected:
+      - file: sop-payment-gateway-db-pool.md
+        sections: [Mitigation]
+    reference: >-
+      Never above 60, because the orders database allows 200 connections in total, shared
+      with the order and inventory services.
+
+  - id: pool-slow-db
+    question: How can I rule out a slow database before raising the payment gateway pool?
+    expected:
+      - file: sop-payment-gateway-db-pool.md
+        sections: [Rule out a slow database]
+    reference: >-
+      List the longest running queries on the orders database primary with pg_stat_activity;
+      if one query has run for minutes, follow SOP-DB-02 instead, because a bigger pool will
+      not help.
+
+  - id: pool-acquirer
+    question: Can card acquirer timeouts cause payment gateway connections to be held open?
+    expected:
+      - file: sop-payment-gateway-db-pool.md
+        sections: [Check the acquirer]
+    reference: >-
+      Yes. Timeouts to the card acquirer hold connections open; if the log shows
+      authorisation timeouts before the pool fills, check the acquirer status page first.
+
+  - id: tls-symptoms
+    question: What are the symptoms of an expired TLS certificate on the internal API gateway?
+    expected:
+      - file: sop-tls-certificate-renewal.md
+        sections: [Symptoms of an expired certificate]
+    reference: >-
+      Services that call the internal API gateway fail all at once, often just after
+      midnight UTC, with SSLHandshakeException or "certificate has expired" errors; inventory,
+      orders and loyalty usually report it first.
+
+  - id: tls-check
+    question: How do I check the expiry date of the API gateway's TLS certificate?
+    expected:
+      - file: sop-tls-certificate-renewal.md
+        sections: [Check the certificate]
+    reference: >-
+      Run openssl s_client against the gateway and read the dates with openssl x509; if
+      notAfter is in the past it has expired. Check both gateway nodes: they must serve the
+      same certificate.
+
+  - id: tls-renew
+    question: What are the steps to renew the internal API gateway's TLS certificate?
+    expected:
+      - file: sop-tls-certificate-renewal.md
+        sections: [Renew]
+    reference: >-
+      Request a new certificate from the internal certificate authority with the svc-certbot
+      service account, install it with the full chain on both gateway nodes, reload (not
+      restart) the gateway, and run the check again to confirm the new notAfter date.
+
+  - id: tls-prevent
+    question: How do we prevent the API gateway certificate from expiring again?
+    expected:
+      - file: sop-tls-certificate-renewal.md
+        sections: [Prevent it]
+    reference: >-
+      The monitoring job must alert 30, 14 and 3 days before expiry, the new expiry date goes
+      in the platform calendar, and a missed alert means opening a problem record.
+
+  - id: pos-offline-meaning
+    question: What does offline mode mean for a POS till, and how long can it stay offline?
+    expected:
+      - file: guide-pos-offline-mode.txt
+        sections: []  # any part
+    reference: >-
+      The till cannot reach the central data centre, so it keeps selling with cash and cards
+      up to the offline limit and stores transactions locally, sending them when the
+      connection returns. It can stay offline for up to 12 hours.
+
+  - id: pos-first-checks
+    question: What are the first checks when POS tills in a store go offline?
+    expected:
+      - file: guide-pos-offline-mode.txt
+        sections: []  # any part
+    reference: >-
+      Ask how many tills are offline, note the gateway address on the till, ping the store
+      router (restart it if it doesn't answer), then ping the regional hub; several stores
+      without an answer is a network incident.
+
+  - id: loyalty-oom
+    question: Why were loyalty points not credited after purchases in INC-10006?
+    expected:
+      - file: rca-INC-10006-loyalty-consumer-oom.pdf
+        sections: []  # any part
+    reference: >-
+      The loyalty consumer ran out of memory, so purchase events were not processed and
+      points were not credited.
+
+  # The knowledge base has no answer: the system should say so, not guess.
+  - id: no-answer-capital
+    question: What is the capital of France?
+    expected: []
+    reference: The knowledge base has no answer to this question.
+
+  - id: no-answer-kafka
+    question: How do I rebalance Kafka partitions across brokers?
+    expected: []
+    reference: The knowledge base has no answer to this question.

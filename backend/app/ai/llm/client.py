@@ -294,6 +294,18 @@ def build_llm(
     return llm
 
 
+def build_judge_llm(
+    settings: Settings, chat_model_factory: Callable[..., BaseChatModel] = build_chat_model
+) -> ChatLlm:
+    """The evaluation's judge model (EVAL_JUDGE_*, IIAPP-9): the mock unless set."""
+    if settings.eval_judge_provider == "mock":
+        return mock_llm()
+    assert settings.eval_judge_model  # the settings check requires it
+    return _configured(
+        settings.eval_judge_provider, settings.eval_judge_model, settings, chat_model_factory
+    )
+
+
 def _configured(
     provider: str, model: str, settings: Settings, factory: Callable[..., BaseChatModel]
 ) -> ChatLlm:

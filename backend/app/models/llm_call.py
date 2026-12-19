@@ -51,6 +51,9 @@ class LlmCall(Base):
     input_tokens: Mapped[int | None] = mapped_column(Integer)
     output_tokens: Mapped[int | None] = mapped_column(Integer)
     latency_ms: Mapped[int] = mapped_column(Integer)  # including retries
+    # IIAPP-9: the LangSmith run ID when this call was traced, so an engineer's
+    # feedback on the report can be attached to the trace. None: not traced.
+    trace_run_id: Mapped[str | None] = mapped_column(String(36))
     attempts: Mapped[int] = mapped_column(Integer, default=1)
     # From the LLM_PRICES setting; None when the model has no price there.
     estimated_cost_usd: Mapped[Decimal | None] = mapped_column(Numeric(12, 6))
