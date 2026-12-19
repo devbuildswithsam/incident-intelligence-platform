@@ -21,7 +21,7 @@ from app.core.config import CHUNKING_STRATEGY_VERSION, get_settings
 from app.models.knowledge import EmbeddingConfig, EmbeddingConfigStatus, KnowledgeChunk
 from app.models.llm_call import LlmCall
 from app.repositories.knowledge_repository import KnowledgeRepository
-from app.repositories.vector_repository import DENSE, SPARSE, VectorRepository
+from app.repositories.vector_repository import DENSE, SPARSE, SearchQuery, VectorRepository
 from app.services.audit_service import AuditService
 from app.services.document_service import DocumentService
 from app.services.knowledge_index_service import KnowledgeIndexService
@@ -211,7 +211,9 @@ def test_cosine_search_in_qdrant_finds_the_right_chunk(api, db_session):
         "POS terminals offline mode queued sales"
     )
 
-    [(chunk, score)] = KnowledgeRepository(db_session).search(config, query, 1)
+    [(chunk, score)] = KnowledgeRepository(db_session).search(
+        config, [SearchQuery.dense_only(query)], 1
+    )
 
     guide_id = db_session.scalars(
         select(KnowledgeChunk.source_id).where(KnowledgeChunk.text.contains("offline"))

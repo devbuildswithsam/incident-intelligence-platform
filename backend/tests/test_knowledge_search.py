@@ -37,7 +37,7 @@ from app.models.audit_event import AuditEvent
 from app.models.knowledge import EmbeddingConfig, KnowledgeChunk
 from app.models.llm_call import LlmCall
 from app.repositories.knowledge_repository import KnowledgeRepository
-from app.repositories.vector_repository import VectorPoint
+from app.repositories.vector_repository import SearchQuery, VectorPoint
 from app.services.document_service import DocumentService
 from app.services.knowledge_index_service import KnowledgeIndexService
 from app.services.knowledge_search_service import (
@@ -304,7 +304,7 @@ def test_a_point_left_in_qdrant_without_its_chunk_is_never_shown(api, docs, db_s
         ],
     )
 
-    found = repository.search(config, vector, 5)
+    found = repository.search(config, [SearchQuery.dense_only(vector)], 5)
 
     assert found and all(chunk.id != 987_654_321 for chunk, _ in found)
     assert found[0][1] < 0.99  # the stray perfect match was left out

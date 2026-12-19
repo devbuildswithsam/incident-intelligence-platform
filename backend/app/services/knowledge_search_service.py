@@ -5,11 +5,18 @@
 1. Redact the query (it may contain an email or a token, like any text).
 2. Find the **active** embedding configuration. Searches never mix
    configurations: during a rebuild (OPS-43) the old, active index answers.
-3. Embed the query with the active configuration's embedder (rebuilt from its
-   `embedding_configs` row), recorded in `llm_calls`.
-4. Ask Qdrant for the `top_k` nearest chunks of that configuration only.
-5. Mark each chunk **relevant** or not: its score must reach RAG_MIN_SCORE,
-   and it must contain RAG_MIN_KEYWORD_COVERAGE of the question's content words.
+3. Split it into a few focused queries (multi-query, IIAPP-4: the whole text
+   and each informative line) and embed each with the active configuration's
+   embedder (rebuilt from its `embedding_configs` row), recorded in `llm_calls`.
+   Each also gets a sparse (BM25 word) vector.
+4. Ask Qdrant (that configuration only) by meaning and by words for every
+   query, fused with Reciprocal Rank Fusion (RETRIEVAL_MODE=hybrid; "dense"
+   is meaning only). Optional category filter.
+5. Optionally re-rank the candidates with a local cross-encoder (RERANKER),
+   then keep `top_k`. If the re-ranker fails, the fused order is kept.
+6. Mark each chunk **relevant** or not: its cosine similarity must reach
+   RAG_MIN_SCORE, and it must contain RAG_MIN_KEYWORD_COVERAGE of the
+   question's content words.
 
 **ask(question)**
 
@@ -30,8 +37,9 @@ different configurations.
 """
 
 import hashlib
-from collections.abc import Callable
-from dataclasses import dataclass, field
+import logging
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass, field, replace
 from enum import StrEnum
 
 from sqlalchemy.orm import Session
@@ -39,11 +47,13 @@ from sqlalchemy.orm import Session
 from app.ai.citations import InvalidCitation, split_citations
 from app.ai.embeddings import EmbeddingProvider
 from app.ai.embeddings.keywords import content_words, keyword_coverage
+from app.ai.embeddings.sparse import encode_query
 from app.ai.errors import LLMError
 from app.ai.kb_answer import InvalidKbAnswer, KbAnswer, parse_kb_answer
 from app.ai.llm import ChatLlm, StructuredRequest
 from app.ai.prompts import CURRENT_KB_PROMPT
 from app.ai.prompts.kb_answer_v1 import Source
+from app.ai.retrieval import Reranker, build_reranker, sub_queries
 from app.core.config import Settings, get_settings
 from app.core.errors import RequestRejected
 from app.evidence.ids import document_chunk_evidence_id
@@ -52,9 +62,12 @@ from app.models.knowledge import EmbeddingConfig, KnowledgeChunk
 from app.preprocessing.redaction import Redactor
 from app.repositories.document_repository import DocumentRepository
 from app.repositories.knowledge_repository import KnowledgeRepository
+from app.repositories.vector_repository import SearchQuery
 from app.services.audit_service import AuditService
 from app.services.knowledge_index_service import IndexUnavailable, KnowledgeIndexService
 from app.services.llm_service import CallContext, LlmService
+
+logger = logging.getLogger(__name__)
 
 QUERY_PURPOSE = "knowledge_query"  # embedding the question (llm_calls.purpose)
 ANSWER_PURPOSE = "knowledge_answer"
@@ -102,6 +115,7 @@ class SearchHit:
     score: float  # cosine similarity, 1 = same direction
     keyword_coverage: float  # share of the question's content words in the chunk
     relevant: bool
+    rerank_score: float | None = None  # the cross-encoder's, when re-ranked (IIAPP-4)
 
     @property
     def evidence_id(self) -> str:
@@ -133,6 +147,8 @@ class SearchOutcome:
     min_score: float
     min_keyword_coverage: float
     hits: list[SearchHit] = field(default_factory=list)
+    retrieval: str = "dense"  # how it was found, e.g. "hybrid, 3 queries, re-ranked"
+    queries: list[str] = field(default_factory=list)  # the (redacted) sub-queries
 
     @property
     def relevant(self) -> list[SearchHit]:
@@ -167,9 +183,11 @@ class KnowledgeSearchService:
         settings: Settings | None = None,
         audit: AuditService | None = None,
         embedder_for: Callable[[EmbeddingConfig], EmbeddingProvider] | None = None,
+        reranker: Reranker | None = None,
     ) -> None:
         self.session = session
         self.settings = settings or get_settings()
+        self.reranker = reranker or build_reranker(self.settings)
         self.make_llm = make_llm  # called only when an answer is needed
         self.audit = audit or AuditService(session)
         self.knowledge = KnowledgeRepository(session)
@@ -179,7 +197,9 @@ class KnowledgeSearchService:
 
     # --- Search ----------------------------------------------------------------------
 
-    def search(self, query: str, top_k: int | None = None) -> SearchOutcome:
+    def search(
+        self, query: str, top_k: int | None = None, categories: Sequence[str] | None = None
+    ) -> SearchOutcome:
         redacted = Redactor.from_settings(self.settings).redact(query)
         outcome = SearchOutcome(
             query=redacted.text,
@@ -197,15 +217,38 @@ class KnowledgeSearchService:
         outcome.config = config
         rebuilding = config.fingerprint != self.settings.embedding_fingerprint
 
+        settings = self.settings
+        outcome.queries = (
+            sub_queries(outcome.query, settings.retrieval_max_queries)
+            if settings.retrieval_multi_query
+            else [outcome.query]
+        )
         try:
-            vector = self.index.embed_for_search(
-                config, outcome.query, CallContext(QUERY_PURPOSE), embedder_for=self.embedder_for
-            )
+            queries = [
+                SearchQuery(
+                    self.index.embed_for_search(
+                        config, text, CallContext(QUERY_PURPOSE), embedder_for=self.embedder_for
+                    ),
+                    encode_query(text),
+                )
+                for text in outcome.queries
+            ]
         except IndexUnavailable:  # the old embedder is gone; never mix configurations
             outcome.status, outcome.message = SearchStatus.REINDEXING, REINDEXING
             return outcome
 
-        found = self.knowledge.search(config, vector, outcome.top_k)
+        hybrid = settings.retrieval_mode == "hybrid"
+        limit = (
+            max(outcome.top_k, settings.retrieval_candidates) if self.reranker else outcome.top_k
+        )
+        found = self.knowledge.search(
+            config,
+            queries,
+            limit,
+            hybrid=hybrid,
+            candidates=settings.retrieval_candidates,
+            categories=categories,
+        )
         documents = self.documents.get_many(sorted({chunk.source_id for chunk, _ in found}))
         words = content_words(outcome.query)
         for chunk, score in found:
@@ -217,6 +260,17 @@ class KnowledgeSearchService:
             outcome.hits.append(
                 SearchHit(chunk, document, round(score, 4), round(coverage, 4), relevant)
             )
+        reranked = self._rerank(outcome)
+        outcome.hits = outcome.hits[: outcome.top_k]
+        outcome.retrieval = ", ".join(
+            part
+            for part in (
+                "hybrid" if hybrid else "dense",
+                f"{len(queries)} queries" if len(queries) > 1 else "",
+                "re-ranked" if reranked else "",
+            )
+            if part
+        )
 
         if outcome.relevant:
             outcome.status = SearchStatus.OK
@@ -225,10 +279,30 @@ class KnowledgeSearchService:
             outcome.message = INSUFFICIENT_EVIDENCE if outcome.hits else EMPTY_KNOWLEDGE_BASE
         return outcome
 
+    def _rerank(self, outcome: SearchOutcome) -> bool:
+        """Re-order the hits with the cross-encoder (best first). False if not used or it
+        failed (then the fused order stays: a search never fails for the re-ranker)."""
+        if self.reranker is None or len(outcome.hits) < 2:
+            return False
+        passages = [f"{hit.chunk.section or ''}\n{hit.chunk.text}".strip() for hit in outcome.hits]
+        try:
+            scores = self.reranker.scores(outcome.query, passages)
+        except LLMError as error:
+            logger.warning("Re-ranking skipped (%s): %s", self.reranker.name, error)
+            return False
+        rescored = [
+            replace(hit, rerank_score=round(score, 4))
+            for hit, score in zip(outcome.hits, scores, strict=True)
+        ]
+        outcome.hits = sorted(rescored, key=lambda hit: hit.rerank_score or 0.0, reverse=True)
+        return True
+
     # --- Questions -------------------------------------------------------------------
 
-    def ask(self, question: str, top_k: int | None = None) -> AnswerOutcome:
-        search = self.search(question, top_k)
+    def ask(
+        self, question: str, top_k: int | None = None, categories: Sequence[str] | None = None
+    ) -> AnswerOutcome:
+        search = self.search(question, top_k, categories)
         if search.status != SearchStatus.OK:
             outcome = AnswerOutcome(
                 search=search,

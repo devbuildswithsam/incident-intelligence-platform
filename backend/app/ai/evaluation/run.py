@@ -652,6 +652,10 @@ OVERRIDES = {
     "embedding_dimension": ("embedding_dimension", int),
     "rag_min_score": ("investigation_rag_min_score", float),
     "similar_min_score": ("investigation_similar_min_score", float),
+    # The IIAPP-4 ablation: dense vs hybrid vs hybrid + re-ranker.
+    "retrieval_mode": ("retrieval_mode", str),
+    "multi_query": ("retrieval_multi_query", str),
+    "reranker": ("reranker", str),
 }
 
 
@@ -667,6 +671,10 @@ def retrieval_settings(corpus: Corpus | None = None) -> dict[str, Any]:
         "investigation_rag_min_score": settings.investigation_rag_min_score,
         "investigation_similar_top_k": settings.investigation_similar_top_k,
         "investigation_similar_min_score": settings.investigation_similar_min_score,
+        "retrieval_mode": settings.retrieval_mode,
+        "retrieval_multi_query": settings.retrieval_multi_query,
+        "retrieval_candidates": settings.retrieval_candidates,
+        "reranker": settings.reranker if settings.reranker == "none" else settings.reranker_model,
         "probe_depth": PROBE_DEPTH,
     }
 
@@ -748,7 +756,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     for flag, (name, kind) in OVERRIDES.items():
         tuning.add_argument(
-            f"--{flag.replace('_', '-')}", type=kind, metavar="N", help=f"sets {name.upper()}"
+            f"--{flag.replace('_', '-')}",
+            type=kind,
+            metavar="N" if kind is not str else "VALUE",
+            help=f"sets {name.upper()}",
         )
     args = parser.parse_args(argv)
     try:

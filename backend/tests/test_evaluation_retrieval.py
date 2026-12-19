@@ -72,7 +72,10 @@ def test_score_ranking_measures_what_survives_the_floors():
     assert scores == {
         "recall@3": 1.0,
         "recall@5": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
         "mrr": 1.0,
+        "ndcg@5": 0.9197,  # a at rank 1, b at rank 3 (ideal: ranks 1 and 2), IIAPP-4
         "after_floors": 0.5,  # b ranked third but scored under the floor
         "irrelevant_after_floors": 1,  # the second item got through and is noise
     }

@@ -293,6 +293,21 @@ class Settings(BaseSettings):
     chunk_size_chars: int = Field(default=1200, ge=200, le=8000)
     # Text repeated from the end of the previous chunk in the same section.
     chunk_overlap_chars: int = Field(default=200, ge=0, le=2000)
+    # How chunks are found (IIAPP-4, ADR 0024). "hybrid": by meaning (dense
+    # vectors) and by exact words (sparse BM25), merged with Reciprocal Rank
+    # Fusion; "dense": by meaning only (IIAPP-3).
+    retrieval_mode: Literal["dense", "hybrid"] = "hybrid"
+    # Multi-query: also search with each informative line of the search text
+    # (an incident's title, description, top errors), fused with the rest. Off
+    # by default: on the evaluation set it lowered document recall@3 (ADR 0024).
+    retrieval_multi_query: bool = False
+    retrieval_max_queries: int = Field(default=4, ge=1, le=8)
+    # How many candidates each vector search returns before fusion and re-ranking.
+    retrieval_candidates: int = Field(default=20, ge=5, le=200)
+    # Re-rank the candidates with a local cross-encoder: none | fastembed
+    # (downloads ~80 MB once into FASTEMBED_CACHE_DIR).
+    reranker: Literal["none", "fastembed"] = "none"
+    reranker_model: str = Field(default="Xenova/ms-marco-MiniLM-L-6-v2", min_length=1)
     # How many chunks a knowledge search returns.
     rag_top_k: int = Field(default=5, ge=1, le=50)
     # When is a chunk relevant enough to answer from (OPS-40)? Both must hold:
