@@ -23,8 +23,10 @@ connection timeouts follow.
 ## Run it
 
 1. Start OpsPilot and create a user (README [quick start](../../README.md#quick-start)).
-2. Sign in as an engineer or admin. On the **Account** page, create a token
-   under **My API tokens**, and copy it (it is shown once).
+2. Sign in as an engineer, lead or admin. On the **Account** page, create a
+   token under **My API tokens** with the scopes `incident:read`,
+   `incident:write` and `investigation:run` (new tokens are read-only), and
+   copy it (it is shown once).
 3. Run one of the scripts:
 
 ```bash
@@ -78,5 +80,6 @@ Notes:
   - From a script: `POST /api/investigations/{id}/answer` with `{"option": "uploaded"}`.
 - **Tokens and CSRF.** Requests with a token don't need the
   `X-Requested-With` header; only browser sessions do.
-- **Tokens act as their owner**, with the owner's current role. A viewer's
-  token can read but not create incidents (HTTP 403).
+- **Tokens act as their owner**, with the owner's current role, limited to
+  the token's scopes (IIAPP-6). A viewer's token, or a token without
+  `incident:write`, can read but not create incidents (HTTP 403).

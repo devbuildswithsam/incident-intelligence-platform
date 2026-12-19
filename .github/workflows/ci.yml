@@ -262,11 +262,20 @@ jobs:
           echo
           # Every later curl sends the session cookie and the CSRF header.
           printf 'cookie = "%s"\nheader = "X-Requested-With: ci"\n' "$HOME/session.jar" > "$HOME/.curlrc"
+          # A lead approves actions: whoever drafts one can't (IIAPP-6).
+          lead_password=$(openssl rand -hex 24)
+          curl --fail --silent --show-error -H 'Content-Type: application/json' \
+            -d "{\"email\": \"ci-lead@example.com\", \"password\": \"$lead_password\", \"role\": \"lead\"}" \
+            http://127.0.0.1:8080/api/users > /dev/null
+          curl -q --fail --silent --show-error -c "$HOME/lead.jar" \
+            -H 'Content-Type: application/json' -H 'X-Requested-With: ci' \
+            -d "{\"email\": \"ci-lead@example.com\", \"password\": \"$lead_password\"}" \
+            http://127.0.0.1:8080/api/auth/login > /dev/null
 
       - name: A personal API token works without the cookie (OPS-88)
         run: |
           curl --fail --silent --show-error -H 'Content-Type: application/json' \
-            -d '{"name": "CI", "expires_in_days": 1}' \
+            -d '{"name": "CI", "expires_in_days": 1, "scopes": ["incident:read", "incident:write", "investigation:run"]}' \
             http://127.0.0.1:8080/api/auth/tokens > token.json
           python3 -c "import json; print(json.load(open('token.json'))['token'])" > "$HOME/opspilot.token"
           rm token.json
@@ -274,6 +283,8 @@ jobs:
           curl -q --fail --silent --show-error -H "Authorization: Bearer $(cat "$HOME/opspilot.token")" \
             http://127.0.0.1:8080/api/auth/me | grep -q '"email":"ci-admin@example.com"'
           test "$(curl -q --silent -o /dev/null -w '%{http_code}' -H 'Authorization: Bearer opk_wrong' http://127.0.0.1:8080/api/incidents)" = 401
+          # Its scopes limit it: no user management, even for an admin's token.
+          test "$(curl -q --silent -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $(cat "$HOME/opspilot.token")" http://127.0.0.1:8080/api/users)" = 403
 
       - name: Seed sample data (twice) and list it through the frontend
         run: |
@@ -353,7 +364,10 @@ jobs:
           code=$(curl --silent -o early.json -w '%{http_code}' -X POST "http://127.0.0.1:8080/api/actions/${action}/execute")
           cat early.json
           test "$code" = 409
-          curl --fail --silent --show-error -X POST "http://127.0.0.1:8080/api/actions/${action}/approve" > /dev/null
+          # Separation of duties (IIAPP-6): the admin who drafted it can't approve it; a lead can.
+          test "$(curl --silent -o /dev/null -w '%{http_code}' -X POST "http://127.0.0.1:8080/api/actions/${action}/approve")" = 403
+          curl -q --fail --silent --show-error -b "$HOME/lead.jar" -H 'X-Requested-With: ci' \
+            -X POST "http://127.0.0.1:8080/api/actions/${action}/approve" > /dev/null
           curl --fail --silent --show-error -X POST "http://127.0.0.1:8080/api/actions/${action}/execute" | tee done.json
           python3 - <<'PY'
           import json
