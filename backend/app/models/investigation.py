@@ -43,6 +43,8 @@ class Investigation(Base):
     created_by: Mapped[str] = mapped_column(String(100))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     prompt_version: Mapped[str] = mapped_column(String(50))
+    # IIAPP-7: "single" (one agent) or "multi" (supervisor + agents), from AGENT_MODE.
+    agent_mode: Mapped[str] = mapped_column(String(10), server_default="single")
     # Filled in while it runs.
     provider: Mapped[str | None] = mapped_column(String(100))
     model: Mapped[str | None] = mapped_column(String(200))

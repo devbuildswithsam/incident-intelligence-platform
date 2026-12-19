@@ -206,6 +206,8 @@ export interface Investigation {
   created_by: string
   created_at: string
   prompt_version: string
+  /** IIAPP-7: one agent, or a supervisor with specialist agents (AGENT_MODE). */
+  agent_mode: 'single' | 'multi'
   provider: string | null
   model: string | null
   evidence_hash: string | null

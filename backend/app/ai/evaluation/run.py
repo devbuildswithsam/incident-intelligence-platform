@@ -626,6 +626,7 @@ def _run_scenarios(
         "model": meta.get("model", configured.model),
         "schema_version": RCA_SCHEMA_VERSION,
         "judge": use_judge,
+        "agent_mode": get_settings().agent_mode,
         "knowledge_corpus": (
             {
                 "embedding": corpus.config.provider,
@@ -656,6 +657,8 @@ OVERRIDES = {
     "retrieval_mode": ("retrieval_mode", str),
     "multi_query": ("retrieval_multi_query", str),
     "reranker": ("reranker", str),
+    # IIAPP-7: the same scenarios with the single agent or the multi-agent graph.
+    "agent_mode": ("agent_mode", str),
 }
 
 
@@ -752,7 +755,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "instead of the offline mock (to measure a real model's retrieval)",
     )
     tuning = parser.add_argument_group(
-        "retrieval settings for this run only (OPS-45; rca_v2; default: your settings)"
+        "settings for this run only (OPS-45, IIAPP-7; default: your settings)"
     )
     for flag, (name, kind) in OVERRIDES.items():
         tuning.add_argument(

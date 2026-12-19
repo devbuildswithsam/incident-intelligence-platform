@@ -2,6 +2,9 @@
 
 Jobs run inline in tests (JOB_EXECUTION=inline), so POST returns a finished
 investigation. The LLM is the offline mock provider, or a scripted one.
+
+Every test runs twice: with the single agent and with the multi-agent
+supervisor (AGENT_MODE, IIAPP-7). Both must give the same results.
 """
 
 import json
@@ -13,6 +16,7 @@ from app.ai.llm import MOCK_MODEL, MockLlm, StructuredRequest, mock_rca_answer
 from app.ai.prompts import rca_v1, rca_v2
 from app.ai.rca_parsing import InvalidRcaAnswer, extract_json, parse_rca_answer
 from app.ai.rca_schema import RCA_SCHEMA_VERSION, RcaReport
+from app.core.config import get_settings
 from app.jobs.types import investigation as investigation_job
 from app.models.audit_event import AuditEvent
 from app.models.investigation import Investigation, RcaReportRecord
@@ -27,6 +31,40 @@ from tests.test_log_upload import (
 )
 
 pytestmark = pytest.mark.usefixtures("require_database")
+
+SINGLE_STEPS = [
+    "collect",
+    "check_evidence",
+    "ask_engineer",
+    "search_knowledge",
+    "similar_incidents",
+    "external_tools",
+    "preprocess",
+    "analyse",
+    "validate",
+    "refine_retrieve",
+    "refine_analyse",
+    "report",
+]
+MULTI_STEPS = [
+    "supervisor",
+    "log_analyst",
+    "engineer_question",
+    "knowledge_agent",
+    "tools_agent",
+    "rca_writer",
+    "critic",
+    "rca_revision",
+    "report",
+]
+
+
+@pytest.fixture(autouse=True, params=["single", "multi"])
+def agent_mode(request, monkeypatch) -> str:
+    """Both agent modes pass the same tests (IIAPP-7)."""
+    monkeypatch.setattr(get_settings(), "agent_mode", request.param)
+    return request.param
+
 
 LOG = (
     b"2026-10-02 03:20:41 ERROR PaymentGateway timeout after 30000ms user=jane.roe@example.com\n"
@@ -96,7 +134,7 @@ def test_the_prompt_fences_the_evidence():
 # --- the job --------------------------------------------------------------
 
 
-def test_investigation_saves_a_schema_valid_report(api, db_session):  # noqa: F811
+def test_investigation_saves_a_schema_valid_report(api, db_session, agent_mode):  # noqa: F811
     incident_id = incident_with_logs(api)
 
     response = start(api, incident_id)
@@ -104,27 +142,25 @@ def test_investigation_saves_a_schema_valid_report(api, db_session):  # noqa: F8
     assert response.status_code == 202
     body = response.json()
     assert body["status"] == "succeeded", body["error"]
-    assert [s["name"] for s in body["steps"]] == [
-        "collect",
-        "check_evidence",
-        "ask_engineer",
-        "search_knowledge",
-        "similar_incidents",
-        "external_tools",
-        "preprocess",
-        "analyse",
-        "validate",
-        "refine_retrieve",
-        "refine_analyse",
-        "report",
-    ]
-    # No knowledge documents in the test database: that search is skipped (OPS-62).
-    # The mock's report is well supported: no second pass (OPS-63).
+    assert body["agent_mode"] == agent_mode
     statuses = {s["name"]: s["status"] for s in body["steps"]}
-    assert statuses.pop("ask_engineer") == "skipped"  # enough evidence: nothing to ask (OPS-64)
-    assert statuses.pop("search_knowledge") == "skipped"
-    assert statuses.pop("external_tools") == "skipped"  # no MCP server (OPS-71)
-    assert statuses.pop("refine_retrieve") == statuses.pop("refine_analyse") == "skipped"
+    if agent_mode == "single":
+        assert list(statuses) == SINGLE_STEPS
+        # No knowledge documents in the test database: that search is skipped (OPS-62).
+        # The mock's report is well supported: no second pass (OPS-63).
+        assert statuses.pop("ask_engineer") == "skipped"  # enough evidence (OPS-64)
+        assert statuses.pop("search_knowledge") == "skipped"
+        assert statuses.pop("external_tools") == "skipped"  # no MCP server (OPS-71)
+        assert statuses.pop("refine_retrieve") == statuses.pop("refine_analyse") == "skipped"
+    else:
+        assert list(statuses) == MULTI_STEPS
+        # Nothing to ask; the critic accepts the mock's well supported report.
+        assert statuses.pop("engineer_question") == statuses.pop("rca_revision") == "skipped"
+        messages = {s["name"]: s["message"] for s in body["steps"]}
+        assert "Accepted the report" in messages["critic"]
+        assert messages["supervisor"].endswith(
+            "log_analyst → knowledge_agent → tools_agent → rca_writer → critic → report."
+        )
     assert set(statuses.values()) == {"succeeded"}
     assert body["evidence_check"]["level"] == "enough"
     assert body["prompt_version"] == rca_v2.VERSION  # the default (OPS-42)
@@ -208,7 +244,12 @@ def test_an_answer_the_provider_refused_for_its_schema_is_repaired(
     assert purposes == ["rca", "rca_repair"]
 
 
-def test_a_second_invalid_answer_fails_the_investigation(api, db_session, scripted):  # noqa: F811
+def test_a_second_invalid_answer_fails_the_investigation(
+    api,  # noqa: F811
+    db_session,
+    scripted,
+    agent_mode,
+):
     scripted("{}", '{"summary": ""}')
     incident_id = incident_with_logs(api)
 
@@ -217,7 +258,8 @@ def test_a_second_invalid_answer_fails_the_investigation(api, db_session, script
     assert body["status"] == "failed"
     assert "Still invalid after one repair attempt" in body["error"]
     steps = {s["name"]: s["status"] for s in body["steps"]}
-    assert steps["validate"] == "failed" and steps["report"] == "pending"
+    writer = "validate" if agent_mode == "single" else "rca_writer"
+    assert steps[writer] == "failed" and steps["report"] == "pending"
     assert body["report"] is None
     assert db_session.scalars(select(RcaReportRecord)).all() == []
 

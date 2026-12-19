@@ -40,15 +40,19 @@ def authorize(session: Session, permission: Permission, what: str) -> None:
     )
 
 
-def principal_for(session: Session, actor: str | None) -> Principal | None:
+def principal_for(
+    session: Session, actor: str | None, scopes: list[str] | None = None
+) -> Principal | None:
     """The principal a background job acts as: the user who queued it, with
-    their current role (IIAPP-6). A system actor (no such user, or sign-in
-    off) is trusted; a deactivated user may do nothing."""
+    their current role (IIAPP-6), narrowed to the permissions they had when
+    they queued it (`scopes`, e.g. an API token's; IIAPP-7). A system actor
+    (no such user, or sign-in off) is trusted; a deactivated user may do
+    nothing."""
     if not actor or not get_settings().auth_enabled:
         return None
     user = UserRepository(session).by_email(actor)
     if user is None:
         return None
     role = Role(user.role)
-    granted = permissions_for(role) if user.is_active else frozenset()
+    granted = permissions_for(role, scopes) if user.is_active else frozenset()
     return Principal(user.email, role, granted)

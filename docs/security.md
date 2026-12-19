@@ -88,6 +88,11 @@ How it works is in [ADR 0026](decisions/0026-jwt-sign-in-and-permission-matrix.m
 - **Object-level checks**: only the person who drafted an action (or a lead)
   edits it; only the person who started an investigation (or a lead) answers
   its question.
+- **Agents act on behalf of the user** (IIAPP-7, ADR 0027): each
+  investigation agent has its own tool allow-list, and each tool needs the
+  user's permission too. The job keeps the permissions of whoever started it
+  (an API token's scopes included); refusals are audited as
+  `agent.tool_denied`.
 - **API tokens** (`opk_…`) have **scopes**: a token can do what its owner's
   role allows *and* its scopes list (default `incident:read`,
   `knowledge:read`). The MCP server checks each tool's permission against the
@@ -129,6 +134,7 @@ secret) and `GET /api/metrics` (its own check).
 | `user.signed_out` | Sign-out (the sign-in is revoked) |
 | `api_token.created` / `api_token.revoked` | With the token's name, prefix and scopes (never the token) |
 | `permission.denied` | Every refusal: the permission, the route or service, the user |
+| `agent.tool_denied` | An investigation agent refused a tool (not on its allow-list, or the user lacks the permission) |
 | `user.created` / `user.updated` / `user.password_changed` | User management, including role changes |
 | `action.approved` / `action.rejected` / `action.executed` | Every decision on an external write |
 
@@ -143,6 +149,7 @@ secret) and `GET /api/metrics` (its own check).
 | A stolen refresh token | Rotation and reuse detection revoke the sign-in | `test_jwt_auth.py::test_a_reused_refresh_token_revokes_the_whole_sign_in` |
 | A forged or `alg=none` JWT | HS256 only, required claims, our key | `test_jwt_auth.py::test_an_access_token_is_signed_short_lived_and_strict` |
 | A copied access token after sign-out | The sign-in's family is checked on every request | `test_jwt_auth.py::test_signing_out_revokes_even_a_copied_access_token` |
+| An agent used to do more than its user | Per-agent allow-lists plus the user's permissions, carried into the job | `test_multi_agent.py::test_a_token_without_tool_call_cant_make_an_agent_call_tools` |
 | A leaked API token | Read-only by default, scopes never exceed the role, tools checked per scope | `test_api_tokens.py::test_scopes_narrow_a_token_and_default_to_read_only`, `test_jwt_auth.py::test_mcp_tools_follow_the_tokens_scopes` |
 
 Run only the security tests:

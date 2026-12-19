@@ -186,6 +186,35 @@ step is recorded as `skipped` with the reason):
 A failed step can be retried (`POST /api/jobs/{id}/retry`); the graph continues
 from its checkpoint at the step that failed (`app/workflows/graph_runner.py`).
 
+**Multi-agent mode (IIAPP-7, [ADR 0027](decisions/0027-multi-agent-investigation.md)).**
+With `AGENT_MODE=multi` the job type is `investigation_multi`: a second graph
+on the same runner, whose agents run the steps above.
+
+```mermaid
+flowchart LR
+    S{supervisor} --> LA[log_analyst]
+    S --> Q[engineer_question]
+    S --> K[knowledge_agent]
+    S --> T[tools_agent]
+    S --> W[rca_writer]
+    S --> C[critic]
+    S --> R[rca_revision]
+    S --> REP[report]
+    LA --> S
+    Q --> S
+    K --> S
+    T --> S
+    W --> S
+    C --> S
+    R --> S
+```
+
+The supervisor (`app/agents/supervisor.py`) is a pure function of the state.
+The critic can send a draft back once; after `rca_revision` the only way on
+is the report. Each agent's tools are on an allow-list
+(`app/agents/toolbox.py`) and need the user's permission too; the job acts
+with the permissions of whoever started it (an API token's scopes included).
+
 **Pausing for a person (OPS-64).** A node calls LangGraph's
 `interrupt(question)`. The graph runner marks the step and the job **waiting**,
 stores the question and records `job.waiting` in the audit log. A waiting job
@@ -297,6 +326,7 @@ flowchart LR
 |---|---|---|
 | `parse_log_file` | a log upload | `parse` |
 | `investigation` | **Investigate** (`POST /api/incidents/{id}/investigations`) | `collect`, `check_evidence`, `ask_engineer`, `search_knowledge`, `similar_incidents`, `preprocess`, `analyse`, `validate`, `refine_retrieve`, `refine_analyse`, `report` (some may be `skipped`, OPS-62/63; `ask_engineer` may wait for an answer, OPS-64) |
+| `investigation_multi` | **Investigate** with `AGENT_MODE=multi` (IIAPP-7) | `supervisor`, `log_analyst`, `engineer_question`, `knowledge_agent`, `tools_agent`, `rca_writer`, `critic`, `rca_revision`, `report` (the supervisor runs between agents; `engineer_question` may wait for an answer) |
 | `ingest_document` | a document upload, `load_documents` | `extract`, `redact`, `chunk`, `embed`, `finish` |
 | `embed_incident` | incident changes (at most one waiting per incident) | `embed` |
 | `reembed` | `reembed --start`, **Rebuild index** | `prepare`, `documents`, `incidents`, `switch` |

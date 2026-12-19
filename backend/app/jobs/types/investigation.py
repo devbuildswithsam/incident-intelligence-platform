@@ -62,6 +62,12 @@ doesn't run is shown as skipped, with the reason, in "How it ran":
   or when the token budget is nearly used up. There is never a third
   attempt (app/ai/second_pass.py).
 
+**Tools (IIAPP-7, app/agents/toolbox.py):** each step uses its tools through
+the toolbox, so it never does more than the user who started it may do: a
+refused optional tool (knowledge, external tools, the question) is skipped
+and audited; a refused model call fails the investigation. The multi-agent
+graph (investigation_multi.py) runs these same steps inside its agents.
+
 **Limits (brief 7.2):** INVESTIGATION_MAX_STEPS and
 INVESTIGATION_TIMEOUT_SECONDS (app/workflows/graph_runner.py), and
 INVESTIGATION_TOKEN_BUDGET: no model call starts once the investigation's
@@ -82,6 +88,8 @@ from langgraph.types import interrupt
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.agents import toolbox
+from app.agents.toolbox import Tool
 from app.ai import second_pass
 from app.ai.citations import NOT_IN_PACK, as_json, check_citations, describe
 from app.ai.errors import LLMError
@@ -177,6 +185,26 @@ def _investigation(context: JobContext) -> Investigation:
     return investigation
 
 
+# The agent of a multi-agent node (investigation_multi.py); every other step
+# belongs to the single agent, which may use every tool.
+AGENT_OF_STEP: dict[str, str] = {}
+
+
+def _agent(context: JobContext) -> str:
+    return AGENT_OF_STEP.get(context.step.name, toolbox.INVESTIGATOR)
+
+
+def _refusal(context: JobContext, tool: Tool) -> str | None:
+    """Why this step's agent may not use `tool` (audited), or None."""
+    investigation_id = int(context.payload["investigation_id"])
+    return toolbox.refusal(context.session, _agent(context), tool, investigation_id)
+
+
+def _require(context: JobContext, tool: Tool) -> None:
+    investigation_id = int(context.payload["investigation_id"])
+    toolbox.require(context.session, _agent(context), tool, investigation_id)
+
+
 def _request(messages) -> StructuredRequest:
     return StructuredRequest(messages=messages, schema=RcaReport)
 
@@ -199,6 +227,7 @@ def collect(context: JobContext) -> str:
 
 def check_evidence_step(context: JobContext) -> str:
     """What there is to work with and what's missing (OPS-62). No LLM."""
+    _require(context, Tool.LOGS_READ)
     investigation = _investigation(context)
     incident_id = context.state["incident_id"]
     session = context.session
@@ -256,7 +285,7 @@ def skip_unless_gaps(context: JobContext) -> str | None:
     check = _evidence(context)
     if check is None or check.level != THIN or not check.gaps:
         return NO_GAPS
-    return None
+    return _refusal(context, Tool.ASK_ENGINEER)
 
 
 def _question(check: EvidenceCheck) -> str:
@@ -327,11 +356,14 @@ def skip_knowledge_search(context: JobContext) -> str | None:
         check = _evidence(context)
         if check is not None and check.knowledge_documents == 0:
             reason = NO_DOCUMENTS
+    if reason is None:
+        reason = _refusal(context, Tool.KNOWLEDGE_SEARCH)
     return _record_skip(context, "knowledge_search", reason)
 
 
 def skip_similar_incidents(context: JobContext) -> str | None:
-    return _record_skip(context, "similar_incidents", _retrieval_off(context))
+    reason = _retrieval_off(context) or _refusal(context, Tool.SIMILAR_INCIDENTS)
+    return _record_skip(context, "similar_incidents", reason)
 
 
 def search_knowledge(context: JobContext) -> str:
@@ -355,16 +387,26 @@ def similar_incidents(context: JobContext) -> str:
 
 
 def skip_external_tools(context: JobContext) -> str | None:
+    """Skip when nothing is set up, or when the user may use none of it. What
+    may be used goes into the state for external_tools ("tools_allowed")."""
     settings = get_settings()
     if not settings.investigation_external_tools:
         return TOOLS_OFF
-    if any(server.investigation_calls for server in settings.mcp_servers):
-        return None
     from app.services.integration_service import IntegrationService
 
+    wanted = []
+    if any(server.investigation_calls for server in settings.mcp_servers):
+        wanted.append(Tool.MCP_READ)
     if IntegrationService(context.session).active():  # P7: Jira, Grafana, CRM
-        return None
-    return NO_TOOLS
+        wanted.append(Tool.INTEGRATION_READ)
+    if not wanted:
+        return NO_TOOLS
+    refusals = {tool: _refusal(context, tool) for tool in wanted}
+    allowed = [tool.value for tool, reason in refusals.items() if reason is None]
+    context.state["tools_allowed"] = allowed
+    if not allowed:
+        return " ".join(reason for reason in refusals.values() if reason)
+    return None
 
 
 def _placeholder_values(context: JobContext) -> dict[str, str]:
@@ -390,6 +432,8 @@ def external_tools(context: JobContext) -> str:
 
     investigation = _investigation(context)
     values = _placeholder_values(context)
+    allowed = context.state.get("tools_allowed", [Tool.MCP_READ, Tool.INTEGRATION_READ])
+    servers = get_settings().mcp_servers if Tool.MCP_READ in allowed else []
     service = McpToolService(context.session, actor=TOOL_ACTOR)
     answered: list[int] = []
     notes: list[str] = []
@@ -403,7 +447,7 @@ def external_tools(context: JobContext) -> str:
         notes.append(f"{name}: {call.status.value} ({(call.error or '')[:160]})")
         return (call.error or "").startswith(UNREACHABLE)
 
-    for server in get_settings().mcp_servers:
+    for server in servers:
         unreachable = False
         for planned in server.investigation_calls:
             total += 1
@@ -425,7 +469,7 @@ def external_tools(context: JobContext) -> str:
 
     integrations = IntegrationService(context.session, actor=TOOL_ACTOR)
     incident = IncidentRepository(context.session).get(context.state["incident_id"])
-    if incident is not None:
+    if incident is not None and Tool.INTEGRATION_READ in allowed:
         facts = integrations.incident_facts(incident)
         for adapter in integrations.active():
             unreachable = False
@@ -579,6 +623,7 @@ def analyse(context: JobContext) -> str:
     from app.services.llm_service import CallContext, LlmService
 
     investigation = _investigation(context)
+    _require(context, Tool.MODEL_CALL)
     _within_budget(context, "analysis")
     prompt = PROMPTS[investigation.prompt_version]
     llm = make_llm()
@@ -765,8 +810,9 @@ def refine_analyse(context: JobContext) -> str:
         context.state.get("extra_lines", 0),
     )
     try:
+        _require(context, Tool.MODEL_CALL)
         _within_budget(context, "second analysis")
-    except LimitExceeded as error:
+    except (LimitExceeded, toolbox.ToolNotAllowed) as error:
         return _keep_first(context, str(error))
     llm = make_llm()
     context.progress(f"Second analysis: waiting for {llm.name} / {llm.model}…")
