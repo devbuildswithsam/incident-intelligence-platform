@@ -28,21 +28,12 @@ target_metadata = Base.metadata
 
 database_url = get_settings().sqlalchemy_database_url
 
-# Created at run time, one per embedding configuration (ADR 0011), so they are
-# not in the models: autogenerate must not try to drop them.
-RUNTIME_INDEX_PREFIX = "ix_knowledge_chunks_hnsw_cfg_"
-
-
-def include_object(obj, name, type_, reflected, compare_to) -> bool:
-    return not (type_ == "index" and name and name.startswith(RUNTIME_INDEX_PREFIX))
-
 
 def run_migrations_offline() -> None:
     """Generate SQL without connecting (alembic upgrade head --sql)."""
     context.configure(
         url=database_url.render_as_string(hide_password=False),
         target_metadata=target_metadata,
-        include_object=include_object,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
     )
@@ -57,7 +48,6 @@ def run_migrations_online() -> None:
         context.configure(
             connection=connection,
             target_metadata=target_metadata,
-            include_object=include_object,
         )
         with context.begin_transaction():
             context.run_migrations()

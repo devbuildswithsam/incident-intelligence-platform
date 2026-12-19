@@ -11,10 +11,10 @@ configurations are never compared.
 **knowledge_chunks**: one row per chunk **per configuration**. Documents
 (OPS-39) and incidents (OPS-41: one "incident profile" chunk each, see
 app/evidence/incident_profile.py) share the same table, told apart by
-`source_type` + `source_id`. The `embedding` column is a pgvector
-`vector` with no fixed dimension, so configurations with different models can
-live side by side; each configuration gets its own partial HNSW index (see
-KnowledgeRepository.create_vector_index).
+`source_type` + `source_id`. The vectors are not here: they live in Qdrant,
+one collection per configuration, one point per chunk with the chunk's ID
+(IIAPP-3, ADR 0020, app/repositories/vector_repository.py). `embedded_at`
+says the chunk's vectors are there.
 
 A chunk's full metadata is its own columns plus its configuration's:
 provider, model, model_version, dimension, chunking_version and created_at.
@@ -23,7 +23,6 @@ provider, model, model_version, dimension, chunking_version and created_at.
 from datetime import datetime
 from enum import StrEnum
 
-from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
     DateTime,
     Enum,
@@ -120,9 +119,9 @@ class KnowledgeChunk(Base):
     # SHA-256 of what was embedded (OPS-41, incidents only for now): an
     # unchanged incident is not sent to the embedding provider again.
     content_hash: Mapped[str | None] = mapped_column(String(64))
-    # NULL between the "chunk" and the "embed" steps of ingestion.
-    embedding: Mapped[list[float] | None] = mapped_column(Vector())
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # When its vectors were stored in Qdrant. NULL between the "chunk" and the
+    # "embed" steps of ingestion, and for chunks whose vectors must be rebuilt.
     embedded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     embedding_config: Mapped[EmbeddingConfig] = relationship(lazy="joined")

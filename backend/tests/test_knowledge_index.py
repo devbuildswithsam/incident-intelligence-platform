@@ -1,6 +1,6 @@
-"""Tests for chunking + embedding during ingestion, stored in pgvector (OPS-39).
+"""Tests for chunking + embedding during ingestion, vectors stored in Qdrant (OPS-39, IIAPP-3).
 
-The real database (pgvector image) is used; every change is rolled back.
+The real database is used (every change is rolled back) with an in-process Qdrant.
 Ingestion runs inline (conftest) with the default mock embedder, so no
 network or model is needed.
 """
@@ -14,12 +14,14 @@ from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from app.ai.embeddings import MockEmbeddingProvider
+from app.ai.embeddings.sparse import encode_document
 from app.ai.errors import LLMRateLimited
 from app.api.documents import get_document_service
 from app.core.config import CHUNKING_STRATEGY_VERSION, get_settings
 from app.models.knowledge import EmbeddingConfig, EmbeddingConfigStatus, KnowledgeChunk
 from app.models.llm_call import LlmCall
-from app.repositories.knowledge_repository import KnowledgeRepository, vector_index_name
+from app.repositories.knowledge_repository import KnowledgeRepository
+from app.repositories.vector_repository import DENSE, SPARSE, VectorRepository
 from app.services.audit_service import AuditService
 from app.services.document_service import DocumentService
 from app.services.knowledge_index_service import KnowledgeIndexService
@@ -68,7 +70,7 @@ def test_the_vector_extension_is_enabled(db_session):
 # --- Embedding configurations ---------------------------------------------------------------
 
 
-def test_the_first_configuration_is_registered_active_with_its_own_hnsw_index(db_session):
+def test_the_first_configuration_is_registered_active_with_its_own_collection(db_session):
     service = KnowledgeIndexService(db_session)
     config = service.current_config()
 
@@ -80,13 +82,13 @@ def test_the_first_configuration_is_registered_active_with_its_own_hnsw_index(db
     assert config.status == EmbeddingConfigStatus.ACTIVE and config.activated_at is not None
     assert service.current_config().id == config.id  # registered once
 
-    indexdef = db_session.execute(
-        text("SELECT indexdef FROM pg_indexes WHERE indexname = :name"),
-        {"name": vector_index_name(config)},
-    ).scalar()
-    assert "hnsw" in indexdef and "vector_cosine_ops" in indexdef
-    assert f"vector({config.dimension})" in indexdef
-    assert f"embedding_config_id = {config.id}" in indexdef
+    vectors = VectorRepository()
+    name = vectors.collection_name(config)
+    assert name == f"incident_intelligence_cfg{config.id}_{config.fingerprint}"
+    info = vectors.client.get_collection(name)
+    dense = info.config.params.vectors[DENSE]  # type: ignore[index]
+    assert dense.size == config.dimension and dense.distance.value == "Cosine"
+    assert info.config.params.sparse_vectors[SPARSE].modifier.value == "idf"  # type: ignore[index]
     events = AuditService(db_session).history("embedding_config", config.id)
     assert [event.action for event in events] == ["embedding_config.registered"]
 
@@ -101,7 +103,7 @@ def test_changed_settings_register_a_building_configuration(db_session, monkeypa
     assert second.chunking_version.endswith(":800:200")
     assert second.status == EmbeddingConfigStatus.BUILDING  # until re-embedding (OPS-43)
     assert first.status == EmbeddingConfigStatus.ACTIVE  # searches keep using it
-    assert KnowledgeRepository(db_session).vector_index_exists(second)
+    assert KnowledgeRepository(db_session).collection_exists(second)
 
 
 # --- Ingestion: chunk and embed ---------------------------------------------------------------
@@ -143,18 +145,40 @@ def test_a_markdown_sop_is_chunked_and_embedded_with_full_metadata(api, db_sessi
     assert "payments-oncall@abc-tech.example" not in everything
     assert "<EMAIL_1>" in everything
 
-    # The vectors themselves: 384 numbers, length 1, the mock's exact output.
+    # The vectors themselves, in Qdrant: one point per chunk, with the chunk's ID.
     rows = db_session.scalars(
         select(KnowledgeChunk)
         .where(KnowledgeChunk.source_id == body["id"])
         .order_by(KnowledgeChunk.chunk_index)
     ).all()
+    config = KnowledgeIndexService(db_session).current_config()
+    vectors = VectorRepository()
+    points = {
+        point.id: point
+        for point in vectors.client.retrieve(
+            vectors.collection_name(config), [row.id for row in rows], with_vectors=True
+        )
+    }
     mock = MockEmbeddingProvider(dimension=384)
     for row in rows:
-        assert len(row.embedding) == 384
-        assert math.sqrt(sum(x * x for x in row.embedding)) == pytest.approx(1.0, abs=1e-5)
-        expected = mock.vector(f"{row.section}\n\n{row.text}" if row.section else row.text)
-        assert row.embedding == pytest.approx(expected, abs=1e-6)
+        assert row.embedded_at is not None
+        point = points[row.id]
+        dense = point.vector[DENSE]  # type: ignore[index]
+        assert len(dense) == 384
+        assert math.sqrt(sum(x * x for x in dense)) == pytest.approx(1.0, abs=1e-5)
+        embedded = f"{row.section}\n\n{row.text}" if row.section else row.text
+        assert dense == pytest.approx(mock.vector(embedded), abs=1e-5)
+        sparse = point.vector[SPARSE]  # type: ignore[index]
+        assert sparse.indices == encode_document(embedded).indices
+        assert point.payload == {
+            "source_type": "document",
+            "source_id": body["id"],
+            "chunk_index": row.chunk_index,
+            "document_id": body["id"],
+            "category": body["category"],
+            "file_type": "markdown",
+            "uploaded_at": point.payload["uploaded_at"],  # type: ignore[index]
+        }
 
 
 def test_each_embedding_batch_is_recorded_in_llm_calls(api, db_session, monkeypatch):
@@ -179,7 +203,7 @@ def test_a_pdf_keeps_page_numbers_on_its_chunks(api):
     assert "priya.menon@abc-tech.example" not in everything
 
 
-def test_cosine_search_on_the_index_expression_finds_the_right_chunk(api, db_session):
+def test_cosine_search_in_qdrant_finds_the_right_chunk(api, db_session):
     upload(api, SOP, "sop")
     upload(api, GUIDE, "guide")
     config = KnowledgeIndexService(db_session).current_config()
@@ -187,21 +211,13 @@ def test_cosine_search_on_the_index_expression_finds_the_right_chunk(api, db_ses
         "POS terminals offline mode queued sales"
     )
 
-    dim = int(config.dimension)
-    best = db_session.execute(
-        text(
-            f"SELECT source_id, 1 - (embedding::vector({dim}) <=> CAST(:query AS vector({dim}))) "
-            f"FROM knowledge_chunks WHERE embedding_config_id = :config "
-            f"ORDER BY embedding::vector({dim}) <=> CAST(:query AS vector({dim})) LIMIT 1"
-        ),
-        {"query": str(query).replace(" ", ""), "config": config.id},
-    ).one()
+    [(chunk, score)] = KnowledgeRepository(db_session).search(config, query, 1)
 
     guide_id = db_session.scalars(
         select(KnowledgeChunk.source_id).where(KnowledgeChunk.text.contains("offline"))
     ).first()
-    assert best[0] == guide_id
-    assert 0 < best[1] <= 1
+    assert chunk.source_id == guide_id
+    assert 0 < score <= 1
 
 
 def test_a_provider_error_fails_the_document_and_a_retry_resumes(api, db_session, monkeypatch):

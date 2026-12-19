@@ -893,11 +893,12 @@ With the defaults (run `20261204-182245`, mock embedder): documents and similar 
 
 ## Knowledge base (RAG)
 
-The design is in [ADR 0011](decisions/0011-rag-chunking-embeddings-and-pgvector.md):
+The design is in [ADR 0011](decisions/0011-rag-chunking-embeddings-and-pgvector.md), with the vectors in Qdrant since IIAPP-3 ([ADR 0020](decisions/0020-qdrant-vector-database.md), [ADR 0023](decisions/0023-local-embeddings-and-sparse-vectors.md)):
 
 - **Chunking:** plain Python (no LangChain). Markdown is split at headings, PDFs per page. Chunks are about 1200 characters with a 200-character overlap inside a section.
-- **Embeddings:** `EMBEDDING_PROVIDER=mock` (the default) is a built-in hashing embedder that needs no download or network. For real semantic search, use a local Ollama: `EMBEDDING_PROVIDER=openai_compatible`, `EMBEDDING_BASE_URL=http://localhost:11434/v1`, `EMBEDDING_MODEL=nomic-embed-text`, `EMBEDDING_DIMENSION=768`.
-- **Storage:** pgvector, with every vector tagged by its embedding configuration (provider, model, version, dimension, chunking version), and one HNSW index per configuration.
+- **Embeddings:** `EMBEDDING_PROVIDER=mock` (the default) is a built-in hashing embedder that needs no download or network. For real semantic search for free, set `EMBEDDING_PROVIDER=fastembed`: a small local model (`BAAI/bge-small-en-v1.5`, 384 dimensions) on the CPU, downloaded once (~67 MB) into `FASTEMBED_CACHE_DIR`. Or use a local Ollama: `EMBEDDING_PROVIDER=openai_compatible`, `EMBEDDING_BASE_URL=http://localhost:11434/v1`, `EMBEDDING_MODEL=nomic-embed-text`, `EMBEDDING_DIMENSION=768`.
+- **Storage:** chunk text and metadata in Postgres (`knowledge_chunks`); the vectors in **Qdrant**, one collection per embedding configuration (provider, model, version, dimension, chunking version). Each chunk is one point (its ID = the chunk's ID) with a **dense** vector, a **sparse** BM25 vector (exact words such as error codes, for hybrid search in IIAPP-4) and a payload for filters: source type and ID, document category and file type, or the incident's service, category, environment and start time.
+- **Keeping them in sync:** vectors are written before a chunk is marked embedded, deleting a source deletes its points, and search drops any point without a chunk. `uv run python -m app.scripts.reindex` compares the two and repairs any difference (`--fresh` rebuilds everything); run it once after upgrading to IIAPP-3.
 - **Re-embedding:** changing any embedding or chunking setting changes the configuration's fingerprint. A job rebuilds the vectors, and searches keep using the old ones until it's done (see [Re-embedding](#re-embedding-after-changing-the-embedding-settings-ops-43) below).
 
 Only redacted text is ever embedded. All the settings are in `.env.example`.
@@ -910,6 +911,7 @@ Only redacted text is ever embedded. All the settings are in `.env.example`.
 | `GET /api/documents?category=&status=&limit=&offset=` | Documents, newest first, with status, page count, character count and redaction counts, plus (OPS-44) `chunk_count` / `embedded_chunk_count` and the `embedding_model` (provider, model, version, dimension) in the current embedding configuration, from one grouped query for the page |
 | `GET /api/documents/{id}` | One document plus its ingestion job and each step's progress, and `chunk_count` / `embedded_chunk_count`. Poll it while it runs |
 | `GET /api/documents/{id}/pages` | The cleaned, **redacted** text, one item per page (`page_number`, `text`) |
+| `DELETE /api/documents/{id}` | **Admins only** (IIAPP-3). Deletes the document everywhere: its chunks in every embedding configuration, their vectors in Qdrant, its pages and its file → 204. 409 while its ingestion job is queued or running. Audited as `document.deleted` |
 | `GET /api/documents/{id}/chunks` | Its chunks (OPS-39): `section` (heading path) or `page`, character offsets, text, `embedded`, plus the `embedding_config` that made them (provider, model, model version, dimension, chunking version, fingerprint) |
 
 Load the synthetic samples (two Markdown SOPs, a TXT guide and a three-page PDF

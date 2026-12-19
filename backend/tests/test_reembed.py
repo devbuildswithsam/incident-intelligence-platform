@@ -3,7 +3,8 @@
 Two fake embedding models: the built-in mock at 384 dimensions (the default
 settings) and the same mock at 128 dimensions (EMBEDDING_DIMENSION changed),
 which gives a new fingerprint and vectors that can't be compared with the
-old ones. The real database (pgvector) is used; every change is rolled back.
+old ones. The real database is used (every change is rolled back) with an
+in-process Qdrant.
 Jobs run inline (conftest), so POST /api/knowledge/reembed runs the whole job.
 """
 
@@ -113,6 +114,14 @@ def assert_search_answers(api: TestClient, config_id: int, query: str = TLS_QUES
     return body
 
 
+def vector_of(db_session, row: KnowledgeChunk) -> list[float]:
+    """The chunk's dense vector, read back from its configuration's Qdrant collection."""
+    config = db_session.get(EmbeddingConfig, row.embedding_config_id)
+    vector = KnowledgeRepository(db_session).stored_vector(config, row)
+    assert vector is not None, f"chunk {row.id} has no vector"
+    return vector
+
+
 def chunks_of(db_session: Session, config_id: int, source_type: str, source_id: int) -> list:
     query = select(KnowledgeChunk).where(
         KnowledgeChunk.embedding_config_id == config_id,
@@ -204,7 +213,7 @@ def test_search_answers_through_every_step_and_the_switch_waits_for_the_end(
     new_rows = chunks_of(db_session, target.id, "document", indexed["tls"])
     old_rows = chunks_of(db_session, old, "document", indexed["tls"])
     assert [r.text for r in new_rows] == [r.text for r in old_rows]
-    assert all(len(r.embedding) == NEW_DIMENSION for r in new_rows)
+    assert all(len(vector_of(db_session, r)) == NEW_DIMENSION for r in new_rows)
 
 
 @pytest.mark.usefixtures("new_model")
@@ -296,9 +305,9 @@ def test_new_content_during_a_rebuild_is_embedded_into_both_indexes(api, indexed
 
     for config_id, dimension in ((old, 384), (target.id, NEW_DIMENSION)):
         rows = chunks_of(db_session, config_id, "document", pos)
-        assert rows and all(len(row.embedding) == dimension for row in rows)
+        assert rows and all(len(vector_of(db_session, row)) == dimension for row in rows)
         [profile] = chunks_of(db_session, config_id, "incident", incident)
-        assert len(profile.embedding) == dimension
+        assert len(vector_of(db_session, profile)) == dimension
     assert outcome.config.id == target.id and outcome.embedded
     # The old index, still answering, already finds the new document.
     body = assert_search_answers(api, old, POS_QUESTION)
@@ -328,7 +337,8 @@ def test_the_switch_first_catches_up_with_content_only_the_old_index_has(
 
     assert not service.missing(target)
     assert all(
-        len(r.embedding) == NEW_DIMENSION for r in chunks_of(db_session, target.id, "document", pos)
+        len(vector_of(db_session, r)) == NEW_DIMENSION
+        for r in chunks_of(db_session, target.id, "document", pos)
     )
     body = assert_search_answers(api, target.id, POS_QUESTION)
     assert body["results"][0]["document_id"] == pos
@@ -357,8 +367,8 @@ def test_cleanup_drops_the_retired_vectors_and_refuses_the_active_index(
     assert cleaned.config.id == old.id and cleaned.deleted_chunks > 15
     knowledge = KnowledgeRepository(db_session)
     assert old.id not in knowledge.config_chunk_counts()
-    assert not knowledge.vector_index_exists(old)
-    assert knowledge.vector_index_exists(new)  # type: ignore[arg-type]
+    assert not knowledge.collection_exists(old)
+    assert knowledge.collection_exists(new)  # type: ignore[arg-type]
     assert_search_answers(api, new.id)  # type: ignore[union-attr]
     assert config_events(db_session)[-1] == ("embedding_config.cleaned_up", old.id)
     assert service.cleanup() == []  # nothing left
@@ -379,7 +389,7 @@ def test_switching_back_rebuilds_the_retired_configuration(api, indexed, db_sess
     assert_search_answers(api, old)
     assert db_session.get(EmbeddingConfig, old).status == EmbeddingConfigStatus.ACTIVE
     assert ("embedding_config.revived", old) in config_events(db_session)
-    assert KnowledgeRepository(db_session).vector_index_exists(db_session.get(EmbeddingConfig, old))
+    assert KnowledgeRepository(db_session).collection_exists(db_session.get(EmbeddingConfig, old))
 
 
 def test_an_abandoned_building_configuration_is_retired_by_the_next_rebuild(

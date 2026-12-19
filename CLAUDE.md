@@ -143,7 +143,7 @@ identifiers from v1 (`OPSPILOT_*` port variables, the session cookie, metric nam
 
 ## Commands
 
-- Database only: `docker compose up -d db` · migrations: `cd backend` → `uv run alembic upgrade head`
+- Database only: `docker compose up -d db qdrant` · migrations: `cd backend` → `uv run alembic upgrade head` · vectors: `uv run python -m app.scripts.reindex`
 - Backend: `cd backend` → `uv run uvicorn app.main:app --reload` · `uv run pytest` · `uv run ruff check .` · `uv run ruff format --check .`
 - Frontend: `cd frontend` → `npm ci` · `npm run dev` · `npm test` · `npm run lint` · `npm run format:check` · `npm run build`
 - Everything: `docker compose up --build` → <http://localhost:8080> (API docs on :8000/docs).

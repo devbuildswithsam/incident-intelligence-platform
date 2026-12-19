@@ -25,8 +25,10 @@ the expected documents and similar incidents (retrieval.py, OPS-45).
 
 Everything runs inside one database transaction that is rolled back at the
 end, so the database is left as it was. (Only the incident number counter
-moves on: database sequences ignore rollbacks.) Uploaded files go to a
-temporary folder. The results are written to evaluation/results/:
+moves on: database sequences ignore rollbacks.) Vectors go to scratch Qdrant
+collections (`<prefix>_eval_...`) that are dropped at the end, since Qdrant
+can't roll back (IIAPP-3). Uploaded files go to a temporary folder. The
+results are written to evaluation/results/:
 <run id>.json (everything) and <run id>.md (the scorecard, compared with the
 previous run).
 """
@@ -91,6 +93,7 @@ from app.models.root_cause import RootCause, RootCauseStatus
 from app.preprocessing.grouping import fingerprint
 from app.preprocessing.templates import message_template
 from app.repositories.log_entry_repository import LogEntryRepository
+from app.repositories.vector_repository import scratch_collections
 from app.schemas.incident import IncidentCreate
 from app.services.evidence_service import EvidenceService
 from app.services.incident_service import IncidentService
@@ -763,7 +766,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             parser.error(f"unknown scenario(s): {', '.join(sorted(unknown))}")
         scenarios = [s for s in scenarios if s.name in args.scenario]
 
-    with get_engine().connect() as connection:
+    with scratch_collections("eval"), get_engine().connect() as connection:
         transaction = connection.begin()
         session = Session(bind=connection, join_transaction_mode="create_savepoint")
         try:

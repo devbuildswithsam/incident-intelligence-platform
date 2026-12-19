@@ -9,7 +9,7 @@
 Change EMBEDDING_* or CHUNK_* in .env, run `--start`, and the index is
 rebuilt with the new settings while searches keep using the old one; the
 switch happens only when the new index is complete. `--cleanup` then deletes
-the old vectors and their HNSW index (never the active configuration's).
+the old chunks and their Qdrant collection (never the active configuration's).
 See ADR 0011, section 7, and app/services/reembed_service.py.
 """
 
@@ -80,7 +80,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             for item in cleaned:
                 print(
                     f"Configuration {item.config.id}: deleted {item.deleted_chunks:,} chunks "
-                    f"and dropped {item.dropped_index}."
+                    f"and dropped {item.dropped_collection}."
                 )
             return 0
 

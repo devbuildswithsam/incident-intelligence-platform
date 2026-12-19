@@ -33,10 +33,10 @@ facts whose changes are already in the audit log. The job and its
 
 import logging
 from dataclasses import dataclass
-from datetime import UTC, datetime
 
 from sqlalchemy.orm import Session
 
+from app.ai.embeddings.sparse import encode_document
 from app.ai.errors import LLMError
 from app.core.config import Settings, get_settings
 from app.core.errors import NotFoundError
@@ -74,6 +74,18 @@ class IncidentEmbedOutcome:
     embedded: bool  # False: the stored profile was already up to date
     chars: int
     config: EmbeddingConfig
+
+
+def incident_payload(incident: Incident, redactor: Redactor) -> dict[str, object]:
+    """An incident's metadata on its Qdrant point, for filters (IIAPP-3). The service
+    name is redacted like the profile; no title or description."""
+    return {
+        "incident_id": incident.id,
+        "service": redactor.redact(incident.affected_system).text,
+        "category": incident.category.value,
+        "environment": incident.environment.value,
+        "started_at": incident.started_at.isoformat() if incident.started_at else None,
+    }
 
 
 class IncidentIndexService:
@@ -183,7 +195,7 @@ class IncidentIndexService:
         if (
             stored is not None
             and stored.content_hash == profile.content_hash
-            and stored.embedding is not None
+            and stored.embedded_at is not None
         ):
             return outcome
 
@@ -192,23 +204,26 @@ class IncidentIndexService:
             [profile.embedding_text], CallContext(EMBEDDING_PURPOSE, job_id=job_id)
         )
         self.knowledge.delete_chunks(config.id, INCIDENT, incident.id)
-        self.knowledge.add_chunks(
-            [
-                KnowledgeChunk(
-                    embedding_config_id=config.id,
-                    source_type=INCIDENT,
-                    source_id=incident.id,
-                    chunk_index=0,
-                    section=None,
-                    page=None,
-                    char_start=0,
-                    char_end=len(profile.text),
-                    text=profile.text,
-                    content_hash=profile.content_hash,
-                    embedding=vector,
-                    embedded_at=datetime.now(UTC),
-                )
-            ]
+        row = KnowledgeChunk(
+            embedding_config_id=config.id,
+            source_type=INCIDENT,
+            source_id=incident.id,
+            chunk_index=0,
+            section=None,
+            page=None,
+            char_start=0,
+            char_end=len(profile.text),
+            text=profile.text,
+            content_hash=profile.content_hash,
+        )
+        self.knowledge.add_chunks([row])
+        self.session.flush()  # the point's ID is the row's
+        self.knowledge.store_vectors(
+            config,
+            [row],
+            [vector],
+            [encode_document(profile.embedding_text)],
+            incident_payload(incident, Redactor.from_settings(self.settings)),
         )
         self.session.flush()
         return IncidentEmbedOutcome(

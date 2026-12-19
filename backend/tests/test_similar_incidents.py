@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 
 from app.ai.embeddings import MockEmbeddingProvider
 from app.ai.embeddings.keywords import keyword_text
+from app.ai.embeddings.sparse import encode_document
 from app.ai.errors import LLMUnavailable
 from app.api.logs import get_log_file_service
 from app.core.config import get_settings
@@ -308,18 +309,21 @@ def test_only_the_active_configuration_is_searched(api, seeded, db_session):
     )
     # A perfect match for INC-10025, but made by another configuration.
     profile = IncidentIndexService(db_session).profile(by_ref(db_session, "INC-10025"))
-    db_session.add(
-        KnowledgeChunk(
-            embedding_config_id=other.id,
-            source_type="incident",
-            source_id=seeded["INC-10017"],
-            chunk_index=0,
-            char_start=0,
-            char_end=1,
-            text="copy",
-            embedding=MockEmbeddingProvider(active.dimension).vector(profile.embedding_text),
-        )
+    repository = KnowledgeRepository(db_session)
+    repository.create_collection(other)
+    row = KnowledgeChunk(
+        embedding_config_id=other.id,
+        source_type="incident",
+        source_id=seeded["INC-10017"],
+        chunk_index=0,
+        char_start=0,
+        char_end=1,
+        text="copy",
     )
+    repository.add_chunks([row])
+    db_session.flush()
+    vector = MockEmbeddingProvider(active.dimension).vector(profile.embedding_text)
+    repository.store_vectors(other, [row], [vector], [encode_document("copy")], {})
     db_session.flush()
 
     body = similar(api, seeded["INC-10025"])

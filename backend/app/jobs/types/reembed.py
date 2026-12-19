@@ -3,7 +3,7 @@
 Payload: {"embedding_config_id": 7} (the configuration to build). Steps:
 
     prepare    get the configuration ready (revive it if it was retired, make
-               sure its HNSW index exists, retire abandoned "building" ones)
+               sure its Qdrant collection exists, retire abandoned "building" ones)
     documents  re-chunk every ready document from its redacted pages and embed
                it with the new configuration ("3 of 4 documents")
     incidents  embed every incident's profile with it ("12 of 15 incidents")

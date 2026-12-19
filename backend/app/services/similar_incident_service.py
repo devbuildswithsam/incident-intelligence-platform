@@ -7,7 +7,7 @@
 2. Take the **active** embedding configuration (never mix configurations).
    If the incident's stored profile there is current (same hash), reuse its
    vector; otherwise embed the profile now with that configuration's embedder.
-3. Ask pgvector for the nearest incident profiles of that configuration (the
+3. Ask Qdrant for the nearest incident profiles of that configuration (the
    same repository query as the knowledge search, limited to source type
    "incident"), leaving out the incident itself.
 4. Drop those below SIMILAR_INCIDENTS_MIN_SCORE. There is **no keyword
@@ -137,13 +137,12 @@ class SimilarIncidentService:
         rebuilding = config.fingerprint != settings.embedding_fingerprint
 
         stored = self.profiles.stored_chunk(config, incident.id)
-        if (
-            stored is not None
-            and stored.content_hash == profile.content_hash
-            and stored.embedding is not None
-        ):
-            vector = list(stored.embedding)
-        else:
+        vector = (
+            self.knowledge.stored_vector(config, stored)  # its own point in Qdrant
+            if stored is not None and stored.content_hash == profile.content_hash
+            else None
+        )
+        if vector is None:
             try:
                 # A profile is compared with profiles: embed it as a document, not a query.
                 vector = self.index.embed_for_search(

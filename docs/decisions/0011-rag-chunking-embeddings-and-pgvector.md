@@ -1,6 +1,9 @@
 # 0011. Knowledge base: chunking, embeddings and the pgvector schema
 
-- **Status:** Accepted
+- **Status:** Accepted; the vector storage (section 6, the `embedding` column and HNSW
+  indexes) is **Superseded by [0020](0020-qdrant-vector-database.md)** (IIAPP-3). Chunking,
+  embedding configurations and re-embedding still apply, with Qdrant collections in place of
+  HNSW indexes.
 - **Date:** 2026-12-04
 - **Jira:** OPS-37 (P4 design note; used by OPS-38 to OPS-45)
 
@@ -205,6 +208,10 @@ Documents, incidents and validated resolutions share one table, so there is
 one search path. Incidents and resolutions are short: usually one chunk each.
 
 ### 6. Vector column and index: unconstrained `vector` plus one HNSW index per configuration
+
+> **Superseded by [0020](0020-qdrant-vector-database.md) (IIAPP-3).** Vectors now live in
+> Qdrant, one collection per configuration; migration 0032 dropped this column and the
+> indexes. Kept below as history.
 
 Different models have different dimensions, and during re-embedding the old
 and the new vectors live side by side. So:

@@ -54,12 +54,12 @@ from app.models.job import JobStatus
 from app.models.knowledge import (
     EmbeddingConfig,
     EmbeddingConfigStatus,
-    KnowledgeChunk,
     KnowledgeSourceType,
 )
 from app.repositories.document_repository import DocumentRepository
 from app.repositories.incident_repository import IncidentRepository
 from app.repositories.job_repository import JobRepository
+from app.repositories.knowledge_repository import KnowledgeRepository
 from app.services.document_service import DocumentService
 from app.services.incident_index_service import IncidentIndexService
 from app.services.knowledge_index_service import KnowledgeIndexService
@@ -266,12 +266,9 @@ def scenario_documents(
         yield ids
     finally:
         session.rollback()  # a failed scenario may have left the session unusable
-        session.execute(
-            delete(KnowledgeChunk).where(
-                KnowledgeChunk.source_type == KnowledgeSourceType.DOCUMENT,
-                KnowledgeChunk.source_id.in_(ids),
-            )
-        )
+        knowledge = KnowledgeRepository(session)
+        for document_id in ids:  # chunks and their Qdrant points
+            knowledge.delete_source(KnowledgeSourceType.DOCUMENT, document_id)
         session.execute(delete(Document).where(Document.id.in_(ids)))
         session.commit()
         corpus.chunks = shared_chunks

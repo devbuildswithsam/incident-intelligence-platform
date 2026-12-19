@@ -23,13 +23,14 @@ flowchart LR
         api["backend<br/>FastAPI (uvicorn)<br/>:8000"]
         worker["worker<br/>python -m app.jobs.worker"]
         mcp["mcp<br/>OpsPilot MCP server (read-only)<br/>:8001"]
-        db[("db<br/>PostgreSQL 16 + pgvector<br/>:5432")]
+        db[("db<br/>PostgreSQL 16<br/>:5432")]
+        qdrant[("qdrant<br/>vectors + payload<br/>:6333")]
         uploads[["uploads volume<br/>log files, documents"]]
         monitoring["mcp-monitoring<br/>mock external monitoring (MCP)<br/>:8002"]
     end
 
     llm["Chat model via LangChain<br/>mock (default) · Groq · Gemini · Ollama"]
-    emb["Embedding provider<br/>mock (default) · Ollama · hosted"]
+    emb["Embedding provider<br/>mock (default) · FastEmbed (local) · Ollama · hosted"]
 
     aiclient([AI client<br/>Claude Code / Desktop])
     user -->|"pages, /api/*"| fe
@@ -39,6 +40,8 @@ flowchart LR
     fe -->|"/api/* proxied"| api
     api --> db
     worker --> db
+    api --> qdrant
+    worker --> qdrant
     api --> uploads
     worker --> uploads
     api -.->|"knowledge answers,<br/>question embedding"| llm
@@ -58,14 +61,16 @@ flowchart LR
 | **Integrations** | Not a container: REST adapters for Jira, Grafana and the CRM (P7, ADR 0016). Each system is `off`, `mock` or `real` (`JIRA_ADAPTER`, …). `IntegrationService` picks the adapter from `registry.py`, records every read in `mcp_tool_calls` (`transport` = `rest`, `EV-TOOL-<id>`), redacts and shortens the answer, and audits it (`integration.called`). HTTP goes through one small `urllib` helper with a swappable transport (fake in tests) | `backend/app/integrations/adapters/`, `backend/app/integrations/http.py`, `backend/app/services/integration_service.py` |
 | **CRM context** | Not a container: customer and order context (OPS-81). `IntegrationService.crm_references` finds `ORD-…` / `CUST-…` references in the incident and its log messages (`LogEntryRepository.messages_matching`). The CRM adapter looks them up and answers only `CRM_FIELDS`, never personal fields. The answers are then redacted, recorded and cited like other integration reads | `backend/app/integrations/adapters/crm/` |
 | **Alert triggers** | Not a container: Grafana alerts open incidents (OPS-80). The webhook (`POST /api/integrations/grafana/webhook`, Bearer secret) and the optional worker polling (`GRAFANA_POLL_SECONDS`) both parse alerts into `AlertNotice`s. `AlertTriggerService` creates or updates the open incident for each alert's fingerprint (a partial unique index prevents duplicates) and audits it. It never changes an incident's status | `backend/app/integrations/adapters/grafana/alerts.py`, `backend/app/services/alert_trigger_service.py`, `backend/app/api/integrations.py` |
-| **db** | PostgreSQL 16 with the pgvector extension: all data, the job queue, the audit log and the vectors | `backend/app/models/`, `backend/alembic/` |
+| **db** | PostgreSQL 16: all data, the job queue, the audit log, and every knowledge chunk's redacted text and metadata (the source of truth) | `backend/app/models/`, `backend/alembic/` |
+| **qdrant** | Qdrant vector database (IIAPP-3, [ADR 0020](decisions/0020-qdrant-vector-database.md)): one collection per embedding configuration, one point per chunk (ID = `knowledge_chunks.id`) with a dense and a sparse (BM25) vector and a small metadata payload. Written before a chunk is marked embedded; searches drop points without a chunk; `python -m app.scripts.reindex` repairs any difference | `backend/app/repositories/vector_repository.py`, `backend/app/services/reindex_service.py` |
 | **Chat model** | Writes RCA reports and knowledge answers. Called through LangChain (IIAPP-2, [ADR 0019](decisions/0019-langchain-and-langgraph.md)): `build_llm` picks `mock` (default, offline, no key), Groq, Gemini or a local Ollama from `LLM_PROVIDER`. `ChatLlm.generate_structured` asks for structured output (`with_structured_output`), maps SDK errors to `app/ai/errors.py`, retries 429/5xx/timeouts with backoff and can fall back to a second model. `LlmService` records every call in `llm_calls` and traces it to LangSmith when switched on ([ADR 0021](decisions/0021-langsmith-tracing-and-experiments.md)) | `backend/app/ai/llm/`, `backend/app/services/llm_service.py` |
-| **Embedding provider** | Turns redacted text into vectors. `mock` by default (a hashing embedder, keyword-level); Ollama or a hosted OpenAI-compatible API for real semantic search ([ADR 0011](decisions/0011-rag-chunking-embeddings-and-pgvector.md)) | `backend/app/ai/embeddings/` |
+| **Embedding provider** | Turns redacted text into vectors. `mock` by default (a hashing embedder, keyword-level); `fastembed` (a small local model on the CPU, free) or Ollama / a hosted OpenAI-compatible API for real semantic search ([ADR 0011](decisions/0011-rag-chunking-embeddings-and-pgvector.md), [ADR 0023](decisions/0023-local-embeddings-and-sparse-vectors.md)). Sparse BM25 vectors are computed in-process (`sparse.py`) | `backend/app/ai/embeddings/` |
 
-There is no Redis, no message broker and no separate vector database: the job
-queue is a Postgres table (`SELECT … FOR UPDATE SKIP LOCKED`) and the vectors
-live next to the data in pgvector. That keeps the app to one database and
-five containers (plus the optional mock monitoring server), all self-hostable.
+There is no Redis and no message broker: the job queue is a Postgres table
+(`SELECT … FOR UPDATE SKIP LOCKED`). Qdrant (IIAPP-3) is the one extra service:
+it holds only vectors and a small payload, and can always be rebuilt from
+Postgres. Six containers (plus the optional mock monitoring server), all
+self-hostable.
 
 ## 2. Backend layers
 
@@ -247,7 +252,7 @@ flowchart LR
     doc["Upload PDF / TXT / Markdown<br/>POST /api/documents"] --> extract["extract<br/>pypdf per page; clean headers,<br/>footers, page numbers"]
     extract --> redact["redact<br/>same rules as logs<br/>→ document_pages (redacted only)"]
     redact --> chunk["chunk<br/>Markdown at headings, PDF per page,<br/>CHUNK_SIZE_CHARS / CHUNK_OVERLAP_CHARS"]
-    chunk --> embed["embed<br/>EMBEDDING_BATCH_SIZE per call<br/>→ knowledge_chunks (pgvector)"]
+    chunk --> embed["embed<br/>EMBEDDING_BATCH_SIZE per call<br/>dense + sparse vectors → Qdrant"]
     embed --> ready["finish<br/>document ready"]
 
     inc["Incident changes<br/>(title, logs, confirmed cause, resolution)"] --> profile["embed_incident job<br/>redacted incident profile<br/>(only if its hash changed)"]

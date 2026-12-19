@@ -15,9 +15,19 @@ Create Date: 2026-12-04 18:23:47.985011
 from collections.abc import Sequence
 
 import sqlalchemy as sa
-from pgvector.sqlalchemy import Vector
 
 from alembic import op
+
+
+class Vector(sa.types.UserDefinedType):
+    """pgvector's `vector` column type, for this migration's DDL only. (The
+    `pgvector` package left with IIAPP-3: vectors now live in Qdrant.)"""
+
+    cache_ok = True
+
+    def get_col_spec(self, **_kw) -> str:
+        return "vector"
+
 
 # revision identifiers, used by Alembic.
 revision: str = "0017"

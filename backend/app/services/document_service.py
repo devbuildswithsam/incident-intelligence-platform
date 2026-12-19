@@ -25,6 +25,11 @@ redacted text (app/preprocessing/titles.py), once it has read the file.
 
 Uploaded files are untrusted data. They're stored under a name we generate
 (`documents/<random>.pdf`), never under the name the user sent.
+
+Deleting (IIAPP-3, admins only) removes the document everywhere: its chunks
+in every embedding configuration, their vectors in Qdrant, its pages, its row
+and its file. The audit log keeps what it was. Refused (409) while its
+ingestion job is still queued or running.
 """
 
 import codecs
@@ -45,10 +50,11 @@ from app.models.document import (
     DocumentStatus,
     DocumentType,
 )
-from app.models.job import Job
-from app.models.knowledge import EmbeddingConfig, KnowledgeChunk
+from app.models.job import Job, JobStatus
+from app.models.knowledge import EmbeddingConfig, KnowledgeChunk, KnowledgeSourceType
 from app.repositories.document_repository import DocumentRepository
 from app.repositories.job_repository import JobRepository
+from app.repositories.knowledge_repository import KnowledgeRepository
 from app.services.audit_service import AuditService, snapshot
 from app.services.job_service import JobService
 from app.services.knowledge_index_service import KnowledgeIndexService
@@ -228,6 +234,40 @@ class DocumentService:
         self.session.commit()
         self.session.refresh(document)  # ingested already if JOB_EXECUTION=inline
         return job
+
+    # --- Deleting (IIAPP-3) ------------------------------------------------------
+
+    def delete(self, document_id: int) -> int:
+        """Delete the document, its chunks and vectors, pages and file. Commits.
+        Returns how many chunks were deleted (all configurations)."""
+        document = self.get(document_id)
+        job = self.job_of(document)
+        if job is not None and job.status in (JobStatus.QUEUED, JobStatus.RUNNING):
+            raise RequestRejected(
+                409,
+                f"Document {document.id} is still being ingested (job {job.id} is "
+                f"{job.status}). Delete it once the job has finished.",
+            )
+        before = snapshot(document)
+        path = self.upload_dir / document.storage_path
+        # Chunks first, then their Qdrant points: if the commit below failed, a
+        # chunk could be left without vectors, which `app.scripts.reindex` repairs.
+        chunks = KnowledgeRepository(self.session).delete_source(
+            KnowledgeSourceType.DOCUMENT, document.id
+        )
+        self.documents.delete(document)
+        self.audit.record(
+            action="document.deleted",
+            entity_type=ENTITY,
+            entity_id=document_id,
+            before={**before, "chunks": chunks},
+            note="Deleted with its chunks, vectors, pages and file.",
+        )
+        self.session.commit()
+        root = self.upload_dir.resolve()
+        if path.resolve().is_relative_to(root):
+            path.unlink(missing_ok=True)
+        return chunks
 
     # --- Internals ---------------------------------------------------------------
 

@@ -24,6 +24,7 @@ ADMIN_ONLY = {
     ("PATCH", "/api/users/{user_id}"),
     ("POST", "/api/users/{user_id}/password"),
     ("POST", "/api/knowledge/reembed"),
+    ("DELETE", "/api/documents/{document_id}"),  # IIAPP-3: removes shared knowledge
 }
 
 
