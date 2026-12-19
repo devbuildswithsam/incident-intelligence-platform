@@ -12,7 +12,8 @@ copy. Every answer records the prompt version it was made with.
 import re
 from dataclasses import dataclass
 
-from app.ai.providers import Message
+from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage
+from langchain_core.prompts import ChatPromptTemplate
 
 VERSION = "kb_answer_v1"
 
@@ -91,21 +92,23 @@ def _attribute(value: str) -> str:
     return " ".join(_fence_safe(value).replace('"', "'").split())
 
 
-def build_messages(question: str, sources: list[Source]) -> list[Message]:
+# The system prompt is a fixed message (its JSON examples contain braces); the
+# user message is a template filled with the fenced evidence.
+PROMPT = ChatPromptTemplate.from_messages([SystemMessage(SYSTEM), ("human", USER)])
+
+
+def build_messages(question: str, sources: list[Source]) -> list[BaseMessage]:
     blocks = "\n\n".join(source.block() for source in sources)
-    return [
-        Message("system", SYSTEM),
-        Message("user", USER.format(sources=blocks, question=_fence_safe(question))),
-    ]
+    return PROMPT.format_messages(sources=blocks, question=_fence_safe(question))
 
 
 def build_repair_messages(
     question: str, sources: list[Source], answer: str, problems: list[str]
-) -> list[Message]:
+) -> list[BaseMessage]:
     """Ask once more, showing the model its own answer and what was wrong with it."""
     listed = "\n".join(f"- {problem}" for problem in problems)
     return [
         *build_messages(question, sources),
-        Message("assistant", answer),
-        Message("user", REPAIR.format(problems=listed)),
+        AIMessage(answer),
+        HumanMessage(REPAIR.format(problems=listed)),
     ]

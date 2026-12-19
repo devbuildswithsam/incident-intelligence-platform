@@ -16,6 +16,11 @@ dependencies = [
     "pypdf>=7.2",
     "pgvector>=0.4",
     "mcp>=2.3,<3",
+    "langchain-core>=1.9.5",
+    "langchain-groq>=1.2.1",
+    "langchain-google-genai>=4.6.0",
+    "langchain-ollama>=1.2.0",
+    "langsmith>=0.18.0",
 ]
 
 # Tools only needed while developing (not inside the production image).

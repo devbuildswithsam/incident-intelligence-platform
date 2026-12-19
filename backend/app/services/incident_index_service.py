@@ -37,7 +37,7 @@ from datetime import UTC, datetime
 
 from sqlalchemy.orm import Session
 
-from app.ai.providers import LLMError
+from app.ai.errors import LLMError
 from app.core.config import Settings, get_settings
 from app.core.errors import NotFoundError
 from app.evidence.incident_profile import (

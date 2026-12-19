@@ -1,6 +1,8 @@
 # 0008. Investigation pipeline, RCA schema and citation rules
 
-- **Status:** Accepted
+- **Status:** Accepted. The LLM provider part (`app/ai/providers/`, the OpenAI-compatible
+  adapter) is **Superseded by [0019](0019-langchain-and-langgraph.md)** (IIAPP-2: chat models
+  through LangChain, `app/ai/llm/`). The RCA schema, citation rules and repair step stay.
 - **Date:** 2026-12-03
 - **Jira:** OPS-25 (P3 design note; used by OPS-26 to OPS-35)
 

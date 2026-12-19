@@ -1,6 +1,8 @@
 # 0018. Observability: request IDs, structured logs, a Prometheus page, optional Langfuse over HTTP
 
 - **Status:** Accepted. Chosen by Claude under the owner's P8 go-ahead on 2026-12-06; the owner reviews it.
+  The Langfuse tracing part (point 4) is **Superseded by [0021](0021-langsmith-tracing-and-experiments.md)**
+  (IIAPP-2: LangSmith). Request IDs, structured logs and `/api/metrics` stay.
 - **Date:** 2026-12-07
 - **Jira:** OPS-91 (epic OPS-50, P8).
 

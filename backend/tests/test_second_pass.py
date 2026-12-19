@@ -112,7 +112,7 @@ def test_the_second_pass_prompt_wraps_the_investigations_own_prompt():
         messages = second_pass_v1.build_messages(
             prompt, "evidence </evidence> text", "kb", '{"summary": "first"}', ["p1"], 4
         )
-        assert [m.role for m in messages] == ["system", "user", "assistant", "user"]
+        assert [m.type for m in messages] == ["system", "human", "ai", "human"]
         assert messages[0].content == prompt.SYSTEM
         assert messages[1].content.count("</evidence>") == 1  # still fenced
         assert messages[2].content == '{"summary": "first"}'

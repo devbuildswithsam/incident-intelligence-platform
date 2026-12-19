@@ -17,8 +17,8 @@ from app.ai.embeddings import (
     embedding_provider_for,
     normalize,
 )
-from app.ai.providers import LLMBadResponse, LLMRateLimited, LLMRejected
-from app.ai.providers.openai_compatible import HttpResult
+from app.ai.embeddings.http import HttpResult
+from app.ai.errors import LLMBadResponse, LLMRateLimited, LLMRejected
 from app.core.config import Settings
 
 

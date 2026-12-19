@@ -12,7 +12,7 @@ Never edit a released prompt in place: copy it to second_pass_v2.
 
 from types import ModuleType
 
-from app.ai.providers import Message
+from langchain_core.messages import AIMessage, BaseMessage, HumanMessage
 
 VERSION = "second_pass_v1"
 
@@ -44,7 +44,7 @@ def build_messages(
     first_answer: str,
     problems: list[str],
     extra_lines: int,
-) -> list[Message]:
+) -> list[BaseMessage]:
     """`prompt` is the investigation's own prompt module; `evidence` already
     holds the extra lines (redacted). The base prompt fences both blocks."""
     if getattr(prompt, "USES_KNOWLEDGE", False):
@@ -55,6 +55,6 @@ def build_messages(
     extra = EXTRA.format(count=extra_lines) if extra_lines else NO_EXTRA
     return [
         *base,
-        Message("assistant", first_answer),
-        Message("user", FEEDBACK.format(problems=listed, extra=extra)),
+        AIMessage(first_answer),
+        HumanMessage(FEEDBACK.format(problems=listed, extra=extra)),
     ]

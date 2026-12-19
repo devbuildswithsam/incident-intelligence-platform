@@ -11,9 +11,8 @@ import re
 import pytest
 from sqlalchemy import select
 
-from app.ai.providers import StructuredRequest
-from app.ai.providers.base import LLMUnavailable
-from app.ai.providers.mock import mock_rca_answer
+from app.ai.errors import LLMUnavailable
+from app.ai.llm import StructuredRequest, mock_rca_answer
 from app.core.config import get_settings
 from app.models.llm_call import LlmCall
 from app.models.root_cause import RootCause
@@ -107,7 +106,7 @@ def test_a_weak_report_gets_exactly_one_second_pass(api, db_session, scripted): 
 
     # The second request: first answer, the problem, and the line now in the evidence.
     messages = seen["request"].messages
-    assert [m.role for m in messages] == ["system", "user", "assistant", "user"]
+    assert [m.type for m in messages] == ["system", "human", "ai", "human"]
     assert "Connection pool shrank" in messages[2].content
     assert f"{pool_id} (not in the evidence pack" in messages[3].content
     evidence = messages[1].content

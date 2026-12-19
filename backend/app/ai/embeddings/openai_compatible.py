@@ -5,9 +5,8 @@ OpenAI endpoint or OpenAI itself all accept the same request:
 
     {"model": "nomic-embed-text", "input": ["text one", "text two"]}
 
-and answer with one vector per input. The HTTP transport, the error classes
-and the retries with backoff on 429 / 5xx / timeouts are shared with the chat
-adapter (app/ai/providers/openai_compatible.py).
+and answer with one vector per input. The HTTP transport and the retries with
+backoff on 429 / 5xx / timeouts are in app/ai/embeddings/http.py.
 
 Every vector is checked to have EMBEDDING_DIMENSION numbers, and normalised to
 length 1. Callers send batches (EMBEDDING_BATCH_SIZE texts per call).
@@ -19,14 +18,14 @@ from collections.abc import Callable, Sequence
 from urllib.parse import urlparse
 
 from app.ai.embeddings.base import EmbeddingResult, normalize
-from app.ai.providers.base import LLMBadResponse
-from app.ai.providers.openai_compatible import (
+from app.ai.embeddings.http import (
     Transport,
     json_headers,
     post_json,
     urllib_transport,
     with_retries,
 )
+from app.ai.errors import LLMBadResponse
 
 
 class OpenAICompatibleEmbeddingProvider:

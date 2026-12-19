@@ -7,7 +7,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
-from app.ai.providers import create_provider
+from app.ai.llm import build_llm
 from app.api.security import role
 from app.core.config import get_settings
 from app.db.session import get_db
@@ -27,7 +27,7 @@ router = APIRouter(prefix="/knowledge", tags=["knowledge"])
 
 
 def get_knowledge_service(db: Annotated[Session, Depends(get_db)]) -> KnowledgeSearchService:
-    return KnowledgeSearchService(db, llm_provider=lambda: create_provider(get_settings()))
+    return KnowledgeSearchService(db, make_llm=lambda: build_llm(get_settings()))
 
 
 Service = Annotated[KnowledgeSearchService, Depends(get_knowledge_service)]

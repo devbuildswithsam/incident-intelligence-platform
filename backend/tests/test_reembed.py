@@ -18,7 +18,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.ai.embeddings import MockEmbeddingProvider
-from app.ai.providers import LLMRateLimited, MockProvider
+from app.ai.errors import LLMRateLimited
+from app.ai.llm import MockLlm
 from app.api.documents import get_document_service
 from app.api.knowledge import get_knowledge_service
 from app.core.config import get_settings
@@ -63,9 +64,7 @@ def api(client: TestClient, db_session: Session, tmp_path: Path) -> TestClient:
     overrides[get_document_service] = lambda: DocumentService(
         db_session, tmp_path / "uploads", 100_000
     )
-    overrides[get_knowledge_service] = lambda: KnowledgeSearchService(
-        db_session, llm_provider=MockProvider
-    )
+    overrides[get_knowledge_service] = lambda: KnowledgeSearchService(db_session, make_llm=MockLlm)
     return client
 
 

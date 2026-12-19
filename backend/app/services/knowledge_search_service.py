@@ -39,10 +39,11 @@ from sqlalchemy.orm import Session
 from app.ai.citations import InvalidCitation, split_citations
 from app.ai.embeddings import EmbeddingProvider
 from app.ai.embeddings.keywords import content_words, keyword_coverage
-from app.ai.kb_answer import SCHEMA_NAME, InvalidKbAnswer, KbAnswer, parse_kb_answer
+from app.ai.errors import LLMError
+from app.ai.kb_answer import InvalidKbAnswer, KbAnswer, parse_kb_answer
+from app.ai.llm import ChatLlm, StructuredRequest
 from app.ai.prompts import CURRENT_KB_PROMPT
 from app.ai.prompts.kb_answer_v1 import Source
-from app.ai.providers import LLMError, LLMProvider, StructuredRequest
 from app.core.config import Settings, get_settings
 from app.core.errors import RequestRejected
 from app.evidence.ids import document_chunk_evidence_id
@@ -162,14 +163,14 @@ class KnowledgeSearchService:
     def __init__(
         self,
         session: Session,
-        llm_provider: Callable[[], LLMProvider],
+        make_llm: Callable[[], ChatLlm],
         settings: Settings | None = None,
         audit: AuditService | None = None,
         embedder_for: Callable[[EmbeddingConfig], EmbeddingProvider] | None = None,
     ) -> None:
         self.session = session
         self.settings = settings or get_settings()
-        self.llm_provider = llm_provider  # called only when an answer is needed
+        self.make_llm = make_llm  # called only when an answer is needed
         self.audit = audit or AuditService(session)
         self.knowledge = KnowledgeRepository(session)
         self.documents = DocumentRepository(session)
@@ -244,28 +245,28 @@ class KnowledgeSearchService:
         prompt = CURRENT_KB_PROMPT
         sources = search.relevant
         shown = [hit.source() for hit in sources]
-        provider = self.llm_provider()
-        llm = LlmService(self.session, provider)
+        chat = self.make_llm()
+        llm = LlmService(self.session, chat)
         outcome = AnswerOutcome(
             search=search,
             status=AnswerStatus.ANSWERED,
             answer="",
             sources=sources,
-            provider=provider.name,
+            provider=chat.name,
             prompt_version=prompt.VERSION,
         )
 
         def call(messages, purpose: str) -> str:
             try:
                 response = llm.generate_structured(
-                    StructuredRequest(messages, KbAnswer.model_json_schema(), SCHEMA_NAME),
+                    StructuredRequest(messages, KbAnswer),
                     CallContext(purpose, prompt_version=prompt.VERSION),
                 )
             except LLMError as error:
                 raise RequestRejected(
                     503, f"The language model could not answer ({error.kind}): {error}"
                 ) from error
-            outcome.model = response.model
+            outcome.provider, outcome.model = response.provider, response.model
             return response.text
 
         text = call(prompt.build_messages(search.query, shown), ANSWER_PURPOSE)

@@ -1,23 +1,29 @@
-"""Calling the configured LLM, and recording every call in `llm_calls`.
+"""Calling the configured chat model, recording every call and tracing it (IIAPP-2).
 
-All LLM calls go through `LlmService.generate_structured`, so none is missed:
-it times the call, works out the estimated cost and writes one row, whether
-the call worked or failed. The row is committed right away, so a call is
-recorded even if the work that asked for it fails later.
+All model calls go through `LlmService.generate_structured`, so none is missed:
+- it times the call, works out the estimated cost and writes one `llm_calls` row,
+  whether the call worked or failed. The row is committed right away, so a call is
+  recorded even if the work that asked for it fails later;
+- it runs the call inside the LangSmith context (`app.ai.llm.tracing`), tagged with
+  the purpose, prompt version, request ID and the acting user's role, when tracing is
+  switched on and the call is sampled. Never user secrets: only redacted prompts
+  reach a model, and the tags carry a role, not a name.
 """
 
 import time
 from dataclasses import dataclass
-from datetime import UTC, datetime
 from decimal import Decimal
 
 from sqlalchemy.orm import Session
 
-from app.ai import tracing
-from app.ai.providers import LLMError, LLMProvider, LLMResponse, StructuredRequest
+from app.ai.errors import LLMError
+from app.ai.llm import ChatLlm, LLMResponse, StructuredRequest
+from app.ai.llm.tracing import langsmith_context
 from app.core.config import LlmPrice, get_settings
+from app.core.request_context import current_request_id, signed_in_actor
 from app.models.llm_call import LlmCall, LlmCallStatus
 from app.repositories.llm_call_repository import LlmCallRepository
+from app.repositories.user_repository import UserRepository
 
 MAX_ERROR_MESSAGE = 500
 PER_MILLION = Decimal(1_000_000)
@@ -49,63 +55,58 @@ def estimate_cost(
 
 class LlmService:
     def __init__(
-        self,
-        session: Session,
-        provider: LLMProvider,
-        prices: dict[str, LlmPrice] | None = None,
-        tracer: tracing.LangfuseTracer | None = None,
+        self, session: Session, llm: ChatLlm, prices: dict[str, LlmPrice] | None = None
     ) -> None:
         self.session = session
-        self.provider = provider
-        self.tracer = tracer  # None: use Langfuse when the settings switch it on
+        self.llm = llm
         self.prices = prices if prices is not None else get_settings().llm_prices
         self.calls = LlmCallRepository(session)
 
     def generate_structured(self, request: StructuredRequest, context: CallContext) -> LLMResponse:
-        """Ask the provider and record the call. Re-raises the provider's LLMError."""
+        """Ask the model and record the call. Re-raises the model's LLMError."""
         started = time.perf_counter()
-        started_at = datetime.now(UTC)
+        tags, metadata = self._trace_labels(context)
+        sample_key = (
+            f"investigation-{context.investigation_id}"
+            if context.investigation_id is not None
+            else current_request_id()
+        )
         try:
-            response = self.provider.generate_structured(request)
+            with langsmith_context(
+                get_settings(), sample_key=sample_key, tags=tags, metadata=metadata
+            ):
+                response = self.llm.generate_structured(
+                    request, config={"tags": tags, "metadata": metadata}
+                )
         except LLMError as error:
             self._record(context, started, error=error)
-            self._trace(request, context, started_at, error=error)
             raise
         self._record(context, started, response=response)
-        self._trace(request, context, started_at, response=response)
         return response
 
-    def _trace(
-        self,
-        request: StructuredRequest,
-        context: CallContext,
-        started_at: datetime,
-        response: LLMResponse | None = None,
-        error: LLMError | None = None,
-    ) -> None:
-        """Send the call to Langfuse, when it is on (OPS-91). Never raises."""
-        if context.investigation_id is None:
-            return
-        tracer = self.tracer if self.tracer is not None else tracing.make_tracer()
-        if tracer is None:
-            return
-        tracer.record(
-            tracing.Generation(
-                investigation_id=context.investigation_id,
-                name=context.purpose,
-                model=response.model if response else self.provider.model,
-                provider=self.provider.name,
-                request=request,
-                output=response.text if response else None,
-                input_tokens=response.input_tokens if response else None,
-                output_tokens=response.output_tokens if response else None,
-                started_at=started_at,
-                finished_at=datetime.now(UTC),
-                error=f"{error.kind}: {error}"[:MAX_ERROR_MESSAGE] if error else None,
-                prompt_version=context.prompt_version,
-                job_id=context.job_id,
-            )
-        )
+    def _trace_labels(self, context: CallContext) -> tuple[list[str], dict[str, object]]:
+        """Tags and metadata for the trace: what the call is for, never who exactly."""
+        role = self._actor_role()
+        metadata: dict[str, object] = {
+            "purpose": context.purpose,
+            "prompt_version": context.prompt_version,
+            "request_id": current_request_id(),
+            "user_role": role,
+            "investigation_id": context.investigation_id,
+            "job_id": context.job_id,
+        }
+        tags = [f"purpose:{context.purpose}"]
+        if context.prompt_version:
+            tags.append(f"prompt:{context.prompt_version}")
+        if role:
+            tags.append(f"role:{role}")
+        return tags, {key: value for key, value in metadata.items() if value is not None}
+
+    def _actor_role(self) -> str | None:
+        """The acting user's role (from the request or the job's requester), if known."""
+        actor = signed_in_actor()
+        user = UserRepository(self.session).by_email(actor) if actor else None
+        return str(user.role) if user is not None else None
 
     def _record(
         self,
@@ -114,10 +115,10 @@ class LlmService:
         response: LLMResponse | None = None,
         error: LLMError | None = None,
     ) -> None:
-        model = response.model if response else self.provider.model
+        model = response.model if response else self.llm.model
         self.calls.add(
             LlmCall(
-                provider=self.provider.name,
+                provider=response.provider if response else self.llm.name,
                 model=model,
                 purpose=context.purpose,
                 prompt_version=context.prompt_version,

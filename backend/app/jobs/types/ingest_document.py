@@ -45,7 +45,7 @@ import logging
 from datetime import UTC, datetime
 from pathlib import Path
 
-from app.ai.providers import LLMError
+from app.ai.errors import LLMError
 from app.core.config import get_settings
 from app.jobs.registry import JobContext, JobStepDef, JobType, register
 from app.models.document import Document, DocumentPage, DocumentStatus

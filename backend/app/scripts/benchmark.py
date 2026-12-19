@@ -246,7 +246,7 @@ def prepare_settings(upload_dir: Path) -> None:
         "grafana_adapter": "off",
         "crm_adapter": "off",
         "upload_dir": upload_dir,
-        "langfuse_enabled": False,
+        "langsmith_tracing": False,
         "log_level": "WARNING",
     }
     for name, value in overrides.items():

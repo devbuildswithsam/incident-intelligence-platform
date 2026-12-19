@@ -5,7 +5,7 @@ import json
 import pytest
 
 from app.ai.citations import NOT_IN_PACK, check_citations, describe
-from app.ai.providers.base import StructuredRequest
+from app.ai.llm import StructuredRequest
 from app.ai.rca_schema import RcaReport
 from app.core.config import get_settings
 from app.evidence.ids import find_evidence_ids

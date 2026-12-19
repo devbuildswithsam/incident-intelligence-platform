@@ -9,10 +9,8 @@ import json
 import pytest
 from sqlalchemy import select
 
+from app.ai.llm import MOCK_MODEL, MockLlm, StructuredRequest, mock_rca_answer
 from app.ai.prompts import rca_v1, rca_v2
-from app.ai.providers import MockProvider
-from app.ai.providers.base import StructuredRequest
-from app.ai.providers.mock import MOCK_MODEL, mock_rca_answer
 from app.ai.rca_parsing import InvalidRcaAnswer, extract_json, parse_rca_answer
 from app.ai.rca_schema import RCA_SCHEMA_VERSION, RcaReport
 from app.jobs.types import investigation as investigation_job
@@ -20,6 +18,7 @@ from app.models.audit_event import AuditEvent
 from app.models.investigation import Investigation, RcaReportRecord
 from app.models.job import Job, JobStatus
 from app.models.llm_call import LlmCall
+from tests.test_llm_client import groq_tool_use_failed
 from tests.test_log_upload import (
     api,  # noqa: F401  (fixture)
     create_incident,
@@ -38,9 +37,9 @@ LOG = (
 
 @pytest.fixture
 def scripted(monkeypatch):
-    """Replace the job's LLM provider with a MockProvider answering from a script."""
+    """Replace the job's LLM provider with a MockLlm answering from a script."""
 
-    def use(*answers) -> MockProvider:
+    def use(*answers) -> MockLlm:
         """Each answer is a text, or a function of the request returning one."""
         queue = list(answers)
 
@@ -50,8 +49,8 @@ def scripted(monkeypatch):
             answer = queue.pop(0)
             return answer(request) if callable(answer) else answer
 
-        provider = MockProvider(responder)
-        monkeypatch.setattr(investigation_job, "make_provider", lambda: provider)
+        provider = MockLlm(responder)
+        monkeypatch.setattr(investigation_job, "make_llm", lambda: provider)
         return provider
 
     return use
@@ -178,9 +177,33 @@ def test_an_invalid_answer_is_repaired_once(api, db_session, scripted):  # noqa:
     assert body["report"]["repaired"] is True
     assert len(provider.requests) == 2
     repair = provider.requests[1].messages
-    assert repair[-2].role == "assistant"
+    assert repair[-2].type == "ai"
     assert repair[-2].content == "Sorry, I can't produce JSON today."
     assert "not valid JSON" in repair[-1].content
+    purposes = [c.purpose for c in db_session.scalars(select(LlmCall).order_by(LlmCall.id))]
+    assert purposes == ["rca", "rca_repair"]
+
+
+def test_an_answer_the_provider_refused_for_its_schema_is_repaired(
+    api,  # noqa: F811
+    db_session,
+    scripted,
+):
+    """IIAPP-12: Groq's "tool_use_failed" 400 is a bad answer, so it gets the repair step."""
+    refused = "The time '10:02 to 10:28' is not a valid date-time, so I can't call the tool."
+
+    def groq_refuses(_request):
+        raise groq_tool_use_failed(refused)
+
+    provider = scripted(groq_refuses)
+    incident_id = incident_with_logs(api)
+
+    body = start(api, incident_id).json()
+
+    assert body["status"] == "succeeded", body["error"]
+    assert body["report"]["repaired"] is True
+    assert len(provider.requests) == 2
+    assert provider.requests[1].messages[-2].content == refused  # shown its own answer
     purposes = [c.purpose for c in db_session.scalars(select(LlmCall).order_by(LlmCall.id))]
     assert purposes == ["rca", "rca_repair"]
 
@@ -200,7 +223,7 @@ def test_a_second_invalid_answer_fails_the_investigation(api, db_session, script
 
 
 def test_a_cause_cannot_be_saved_as_confirmed(api, scripted):  # noqa: F811
-    answer = json.loads(mock_rca_answer(StructuredRequest([], {}, "x")))
+    answer = json.loads(mock_rca_answer(StructuredRequest([], RcaReport)))
     answer["suspected_causes"] = [
         {"title": "DB pool exhausted", "explanation": "x", "confidence": "high",
          "status": "confirmed"}
