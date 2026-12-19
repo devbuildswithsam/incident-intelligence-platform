@@ -14,6 +14,7 @@ from app.api import (
     auth,
     documents,
     error_groups,
+    evaluation,
     evidence,
     feedback,
     health,
@@ -92,6 +93,7 @@ def create_app() -> FastAPI:
     app.include_router(root_causes.router, prefix="/api")
     app.include_router(actions.router, prefix="/api")
     app.include_router(feedback.router, prefix="/api")
+    app.include_router(evaluation.router, prefix="/api")
     app.include_router(documents.router, prefix="/api")
     app.include_router(knowledge.router, prefix="/api")
     app.include_router(similar_incidents.router, prefix="/api")

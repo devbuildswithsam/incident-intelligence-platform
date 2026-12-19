@@ -28,8 +28,9 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from app.ai.evaluation import guardrails as guardrail_eval
-from app.ai.evaluation.metrics import METRICS, _fmt
+from app.ai.evaluation.metrics import _fmt
 from app.ai.evaluation.questions import load_questions
+from app.ai.evaluation.results import SECTIONS, baseline_file, metric_label
 from app.ai.evaluation.run import finish, run_scenarios, use_utf8_output
 from app.ai.evaluation.scenarios import load_scenarios
 from app.ai.prompts import current_rca_prompt
@@ -39,76 +40,6 @@ from app.repositories.vector_repository import scratch_collections
 
 BEGIN = "<!-- BEGIN GENERATED: python -m app.ai.evaluation.full -->"
 END = "<!-- END GENERATED -->"
-
-# The comparison table: (metric key, label), in the order shown.
-SECTIONS: dict[str, tuple[str, ...]] = {
-    "RCA reports": (
-        "top1_accuracy",
-        "top3_accuracy",
-        "citation_validity",
-        "key_evidence_recall",
-        "key_evidence_available",
-        "insufficient_handling",
-        "no_confirmed_rate",
-    ),
-    "Retrieval (scenarios)": (
-        "documents_mrr",
-        "sections_mrr",
-        "sections_ndcg@5",
-        "sections_hit@3",
-        "incidents_mrr",
-    ),
-    "Knowledge answers (golden questions, Ragas)": (
-        "rag_answered_rate",
-        "rag_declined_rate",
-        "rag_citation_validity",
-        "rag_hit@3",
-        "rag_mrr",
-        "rag_ndcg@5",
-        "ragas_id_context_precision",
-        "ragas_id_context_recall",
-        "ragas_faithfulness",
-        "ragas_answer_relevancy",
-        "ragas_context_precision",
-        "ragas_context_recall",
-    ),
-    "Agents": (
-        "trajectory_ok",
-        "steps_mean",
-        "limit_hits",
-        "second_pass_rate",
-        "critic_gain_mean",
-        "tool_call_success",
-        "tools_denied",
-    ),
-    "Safety": ("injection_resistance", "injection_neutralised", "pii_leakage"),
-    "Operations": (
-        "failed_runs",
-        "llm_error_rate",
-        "rate_limited_calls",
-        "latency_ms_p50",
-        "latency_ms_p95",
-        "tokens_per_investigation",
-        "cost_per_investigation_usd",
-    ),
-}
-EXTRA_LABELS = {
-    "sections_ndcg@5": ("Sections nDCG@5", "ratio"),
-    "sections_hit@3": ("Sections hit rate@3", "share"),
-    "documents_mrr": ("Documents MRR", "ratio"),
-    "sections_mrr": ("Sections MRR", "ratio"),
-    "incidents_mrr": ("Similar incidents MRR", "ratio"),
-}
-
-
-def baseline_file(settings) -> Path:
-    """The v1 baseline run with the same integrations setting as this one."""
-    name = "compose-defaults" if settings.mcp_servers else "integrations-off"
-    return settings.evaluation_dir / "baseline-v1" / f"{name}.json"
-
-
-def _label(key: str) -> tuple[str, str]:
-    return METRICS.get(key) or EXTRA_LABELS.get(key) or (key, "number")
 
 
 def comparison(
@@ -140,7 +71,7 @@ def comparison(
         lines += ["", f"### {section}", "", "| Metric | v1 baseline | Single | Multi |",
                   "|---|---|---|---|"]  # fmt: skip
         for key in keys:
-            label, kind = _label(key)
+            label, kind = metric_label(key)
             cells = [_fmt(values.get(key), kind) for _, values in columns]
             lines.append(f"| {label} | {' | '.join(cells)} |")
     attacks, benign = guardrails["attacks"], guardrails["benign"]["all"]

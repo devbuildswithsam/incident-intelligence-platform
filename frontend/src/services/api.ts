@@ -5,6 +5,7 @@
 // the backend, so no backend address is hard-coded in browser code.
 
 import type { Integration, McpServer, McpToolCall } from '../types/mcp'
+import type { Comparison, RunDetail, RunSummary } from '../types/evaluation'
 import type { ApiToken, ManagedUser, Me, NewApiToken, Permission, Role, User } from '../types/auth'
 import type {
   AuditEvent,
@@ -586,4 +587,18 @@ export function createApiToken(
 
 export function revokeApiToken(id: number): Promise<ApiToken> {
   return request<ApiToken>(`/api/auth/tokens/${id}`, { method: 'DELETE' })
+}
+
+// --- evaluation results (IIAPP-10, leads and admins) ---------------------------------
+
+export function fetchEvaluationComparison(signal?: AbortSignal): Promise<Comparison> {
+  return getJson<Comparison>('/api/evaluation/comparison', signal)
+}
+
+export function fetchEvaluationRuns(signal?: AbortSignal): Promise<RunSummary[]> {
+  return getJson<RunSummary[]>('/api/evaluation/runs', signal)
+}
+
+export function fetchEvaluationRun(runId: string, signal?: AbortSignal): Promise<RunDetail> {
+  return getJson<RunDetail>(`/api/evaluation/runs/${encodeURIComponent(runId)}`, signal)
 }

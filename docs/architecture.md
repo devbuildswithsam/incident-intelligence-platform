@@ -1,8 +1,9 @@
 # Architecture
 
-How OpsPilot AI is put together at the end of Milestone 1 (phases P0 to P4):
-the running pieces, the code layers, and how data flows from an uploaded log
-file to a cited root cause analysis (RCA) report. The *why* behind each choice
+How Incident Intelligence is put together: the running pieces, the code
+layers, how a user's permissions are checked, and how data flows from an
+uploaded log file through the agents and the guardrails to a cited root cause
+analysis (RCA) report. The *why* behind each choice
 is in the [decision notes](decisions/); the endpoints and rules are in
 [features and API](features-and-api.md); the product plan is in the
 [specification](spec/opspilot-spec-v2.md).
@@ -11,7 +12,7 @@ The diagrams are [Mermaid](https://mermaid.js.org/) and render on GitHub.
 
 ## 1. Components
 
-Five OpsPilot containers, plus one mock external server for development, started by
+Six Incident Intelligence containers, plus one mock external server for development, started by
 `docker compose up --build`:
 
 ```mermaid
@@ -52,7 +53,7 @@ flowchart LR
 
 | Component | What it does | Code |
 |---|---|---|
-| **frontend** | The React single-page app (incidents, logs, timeline, investigations, knowledge, status). In Docker, nginx serves the built files and forwards `/api` to the backend, so the browser talks to one origin ([ADR 0003](decisions/0003-nginx-serves-frontend-in-docker.md)) | `frontend/src/` |
+| **frontend** | The React single-page app (incidents, logs, timeline, investigations, knowledge, evaluation results, users, status). Role-aware: `<Can permission>` hides controls and `<RequirePermission>` guards pages a role can't use; the API checks again. In Docker, nginx serves the built files and forwards `/api` to the backend, so the browser talks to one origin ([ADR 0003](decisions/0003-nginx-serves-frontend-in-docker.md)) | `frontend/src/` |
 | **backend** | The FastAPI app: HTTP endpoints, validation, business rules. Its container applies the database migrations (Alembic) before it starts | `backend/app/main.py` |
 | **worker** | Runs slow work as **jobs**: log parsing, AI investigations, document ingestion, incident embedding and re-embedding. Same image and settings as the backend, different command ([ADR 0009](decisions/0009-postgres-backed-background-jobs.md)). Its Docker healthcheck checks a heartbeat file the worker touches each loop (`python -m app.jobs.healthcheck`) | `backend/app/jobs/` |
 | **mcp** | OpsPilot's own **MCP server** (OPS-68, [ADR 0015](decisions/0015-mcp-client-and-server.md)): read-only tools for AI clients (`search_incidents`, `get_incident`, `search_knowledge`, `evidence`) over streamable HTTP at `/mcp`. Same image as the backend; it calls `McpReadService`, which only reads, redacts every result and never calls a model. Every call is audited (`mcp.tool_called`). Over HTTP it needs a personal API token when sign-in is on (OPS-88). Over stdio: `python -m app.mcp.server` | `backend/app/mcp/`, `backend/app/services/mcp_read_service.py` |
@@ -69,8 +70,38 @@ flowchart LR
 There is no Redis and no message broker: the job queue is a Postgres table
 (`SELECT … FOR UPDATE SKIP LOCKED`). Qdrant (IIAPP-3) is the one extra service:
 it holds only vectors and a small payload, and can always be rebuilt from
-Postgres. Six containers (plus the optional mock monitoring server), all
+Postgres. Six containers (plus the mock monitoring server), all
 self-hostable.
+
+### Sign-in and permissions
+
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant N as nginx (frontend)
+    participant A as FastAPI
+    participant P as Permission matrix
+    participant S as Service
+    B->>N: POST /api/auth/login (email, password)
+    N->>A: forwards
+    A-->>B: access JWT (15 min) + refresh token (httpOnly cookies)
+    B->>A: GET /api/evaluation/runs (cookie)
+    A->>A: check the JWT (app/api/security.py)
+    A->>P: @requires(eval:run) for this user's role
+    alt the role has it
+        P-->>A: allowed
+        A->>S: EvaluationService.list_runs()
+        S-->>B: 200 + data
+    else it doesn't
+        P-->>A: refused
+        A-->>B: 403, and a permission.denied audit event
+    end
+    Note over B,A: An expired access token: the client calls /api/auth/refresh once<br/>(the refresh token rotates) and repeats the request.
+```
+
+Jobs act as the user who started them, so an investigation's agents can use
+only what that user may (`authorize()` in the services, per-agent tools in
+`app/agents/toolbox.py`). Personal API tokens are limited to their scopes.
 
 ## 2. Backend layers
 
@@ -366,48 +397,38 @@ questions past their deadline.
 | Everything important is audited | `AuditService` writes `audit_events` for incidents, uploads, markers, investigations, root causes, actions, feedback, resolutions, documents and knowledge questions |
 | Observability never leaks data | `/api/metrics` holds counts and durations only, admins or `METRICS_TOKEN` when sign-in is on; LangSmith tracing (off by default, sampled) receives redacted text only, is redacted once more on the way out and can never stop an investigation ([ADR 0021](decisions/0021-langsmith-tracing-and-experiments.md)). Every request and job has a request ID in its log lines |
 | Limits on input | Upload size and type limits (logs and documents), PDF page limit, evidence size limit, all from settings |
+| Instructions hidden in data don't reach the model | The guardrails (`app/guardrails/`, IIAPP-8, [ADR 0028](decisions/0028-in-house-guardrails.md)): an injection in a knowledge question is refused; in logs, passages and tool results it is replaced with `[instruction removed by guardrail]` before the model reads it; the model's answer is checked for unredacted data before it is saved; each user has an AI rate limit. The investigation lists what was removed and why (`investigations.guardrails`), and each event is audited |
+| Model output is never HTML | The frontend renders every model answer as text (React escapes it) |
 | Self-hostable, no paid services | Mock LLM, mock embedder and mock executor are the defaults; all ports are bound to `127.0.0.1` |
 
 ## 9. Evaluation
 
+```mermaid
+flowchart LR
+    scen["24 scenarios<br/>+ answer keys"] --> full
+    qs["14 golden<br/>knowledge questions"] --> full
+    gr["guardrail cases"] --> full
+    full["python -m app.ai.evaluation.full<br/>single run + multi run<br/>(database rolled back)"] --> results[("evaluation/results/<br/>one JSON per run")]
+    full --> doc["docs/evaluation.md<br/>v1 baseline vs single vs multi"]
+    full -.->|"--langsmith"| ls["LangSmith dataset<br/>+ experiments"]
+    results --> page["Evaluation page<br/>/api/evaluation (leads, admins)"]
+    gate["CI quality gate<br/>python -m app.ai.evaluation.gate<br/>subset, mock model"] -->|"a score below<br/>quality-gate.yaml"| fail["PR fails"]
+```
+
 `evaluation/scenarios/` holds 24 synthetic incidents with a known, planted
-root cause (two of them prompt-injection attacks) and a hand-written answer key. `python -m app.ai.evaluation.run`
-runs a real investigation for each (leaving nothing in the database), scores
-root cause hits, citation validity, key evidence recall, key evidence in the
-pack, retrieval recall@k and MRR, and writes `evaluation/results/<run>.md`.
-See [evaluation](evaluation.md).
+root cause (two of them prompt-injection attacks) and a hand-written answer
+key; `evaluation/questions/` holds the golden knowledge-base questions.
+`python -m app.ai.evaluation.full` runs a real investigation for each scenario
+in both agent modes (leaving nothing in the database) and asks each question.
+It scores retrieval, the answers (Ragas), the reports, the agents' trajectories,
+safety and cost, and writes the comparison with the v1 baseline. The app's
+Evaluation page reads the saved runs (`app/ai/evaluation/results.py`, read only).
+The quality gate runs a subset on every pull request. See
+[evaluation](evaluation.md) and [ADR 0029](decisions/0029-evaluation-gate-and-experiments.md).
 
 ## 10. What comes next
 
-**v1.0.0: the planned roadmap is complete.** P9, the public release, added:
-- a quick start tested from a clean clone, with host ports that can be changed in `.env`;
-- a contribution guide;
-- examples (API scripts, provider snippets, MCP, Prometheus, redaction), which CI runs;
-- a demo video.
-
-The architecture didn't change in P9. Follow-ups are listed in the README under
-[Beyond v1.0](../README.md#beyond-v10).
-
-P8 (v0.5.0) is done: hardening.
-
-- **Users, roles and tokens.** Users sign in (scrypt passwords, database sessions in a cookie, ADR 0017; since IIAPP-6 JWT access tokens with rotating refresh tokens, ADR 0026). Roles: viewer, engineer, admin (lead added in IIAPP-6). Personal API tokens are used by scripts, CI and the MCP server. Sign-in is on by default.
-- **Tests and evaluation.** A security test suite with a threat model ([security](security.md)). The evaluation has 24 scenarios, including two prompt-injection scenarios that must be resisted.
-- **Observability** (ADR 0018). The middleware (`app/api/middleware.py`) gives every request an ID, which also goes into its log lines and the jobs it queues. Logs can be text or JSON. `/api/metrics` serves Prometheus text, and optional Langfuse tracing receives redacted prompts.
-- **Performance.** A benchmark with before/after numbers ([performance](performance.md)). Log entries are stored with `COPY`.
-
-
-P7 (v0.4.0) is done: real integrations behind one adapter interface (ADR
-0016). Jira (related issues as evidence; an approved defect creates the
-issue), Grafana (metrics, annotations and alerts as evidence; an alert opens
-an incident by webhook or polling) and a CRM (mock, or HubSpot free:
-minimised customer and order context). Each is `off`, `mock` or `real`, every
-read is recorded as `EV-TOOL-<id>`, and with all of them off a run is
-identical to v0.3.0.
-
-P6 (v0.3.0) is done: OpsPilot speaks MCP both ways (ADR 0015). Its own
-read-only MCP server lets AI clients search incidents, reports and the
-knowledge base; as a client it calls external MCP tools under its own
-permission rules: read tools in investigations (one more job step,
-`external_tools`, cited as `EV-TOOL-<id>`), write tools only as approved
-pending actions. P5 (v0.2.0) made the investigation adapt to its evidence
-(ADR 0014); IIAPP-5 rebuilt it as a LangGraph graph (ADR 0025).
+The rebuild (IIAPP-1 to IIAPP-10 in [`PROJECT_BRIEF.md`](../PROJECT_BRIEF.md)) is
+complete. IIAPP-11 removes what is left of v1 (unused code, old naming, v1-only
+documents) and squashes the database migrations. Further ideas are in the
+README under [Beyond v1.0](../README.md#beyond-v10).

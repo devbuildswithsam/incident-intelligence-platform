@@ -115,6 +115,9 @@ knowledge-base questions** in [`evaluation/questions/`](../evaluation/questions/
 It saves each run in `evaluation/results/` and rewrites the *Latest full
 evaluation* section at the top of this page: the v1 baseline next to single and multi
 ([ADR 0029](decisions/0029-evaluation-gate-and-experiments.md)).
+Leads and admins see the same runs in the app, on the **Evaluation** page
+(<http://localhost:8080/evaluation>): the comparison, every saved run, and
+each run's scenarios and questions (IIAPP-10).
 
 | Layer | Metrics | Where |
 |---|---|---|

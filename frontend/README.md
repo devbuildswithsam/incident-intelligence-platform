@@ -20,11 +20,15 @@ Pages:
 | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `/`                   | redirects to `/incidents`                                                                                                                                                    |
 | `/incidents`          | incident list: search, filters, sort, pages. All of them live in the URL, e.g. `/incidents?status=New&priority=P1`                                                           |
-| `/incidents/new`      | create an incident                                                                                                                                                           |
+| `/incidents/new`      | create an incident (engineers and up; others get an explanation)                                                                                                             |
 | `/incidents/:id`      | incident detail: fields, status change, audit history (incl. uploads, markers, investigations, causes, actions); `?tab=logs` / `timeline` / `investigations` open those tabs |
 | `/incidents/:id/edit` | edit an incident (sends only the changed fields)                                                                                                                             |
 | `/knowledge`          | knowledge base: ask (cited answer), search, upload documents and follow their ingestion, list with status and embedding model, search index status                           |
 | `/status`             | system status (backend and database health)                                                                                                                                  |
+| `/evaluation`         | evaluation results (leads and admins): v1 baseline vs single vs multi-agent, every saved run, per-scenario and per-question detail                                           |
+| `/users`              | users and roles (admins)                                                                                                                                                     |
+| `/account`            | your password and personal API tokens                                                                                                                                        |
+| `/login`              | sign in                                                                                                                                                                      |
 
 Layout:
 

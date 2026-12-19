@@ -42,13 +42,15 @@ describe('safeNext and roleHas', () => {
     expect(safeNext('/login?next=/x')).toBe('/incidents')
   })
 
-  it('orders the roles viewer < engineer < admin', () => {
+  it('orders the roles viewer < engineer < lead < admin', () => {
     expect(roleHas('admin', 'user:manage')).toBe(true)
     expect(roleHas('engineer', 'incident:write')).toBe(true)
     expect(roleHas('viewer', 'incident:write')).toBe(false)
     expect(roleHas('engineer', 'action:approve')).toBe(false)
     expect(roleHas('lead', 'action:approve')).toBe(true)
     expect(roleHas('lead', 'user:manage')).toBe(false)
+    expect(roleHas('lead', 'eval:run')).toBe(true)
+    expect(roleHas('engineer', 'eval:run')).toBe(false)
   })
 })
 
@@ -174,10 +176,34 @@ describe('what each role sees', () => {
     expect(screen.queryByRole('link', { name: 'Users' })).not.toBeInTheDocument()
   })
 
-  it('an admin has the Users page in the navigation', async () => {
+  it('an admin has the Users and Evaluation pages in the navigation', async () => {
     mockApp()
     renderWithProviders(<App />, { route: '/incidents', me: signedInAs('admin') })
     expect(await screen.findByRole('link', { name: 'Users' })).toBeVisible()
+    expect(screen.getByRole('link', { name: 'Evaluation' })).toBeVisible()
+  })
+
+  it('a lead has the Evaluation page but not the Users page (IIAPP-10)', async () => {
+    mockApp()
+    renderWithProviders(<App />, { route: '/incidents', me: signedInAs('lead') })
+    expect(await screen.findByRole('link', { name: 'Evaluation' })).toBeVisible()
+    expect(screen.queryByRole('link', { name: 'Users' })).not.toBeInTheDocument()
+  })
+
+  it.each([
+    ['/incidents/new', 'create incidents'],
+    ['/incidents/1/edit', 'edit incidents'],
+  ])('a viewer who opens %s gets an explanation, not a form (IIAPP-10)', async (route, what) => {
+    mockApp()
+    renderWithProviders(<App />, { route, me: signedInAs('viewer') })
+    expect(await screen.findByRole('alert')).toHaveTextContent(`Your role (viewer) can't ${what}`)
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+  })
+
+  it('an engineer opens the New incident form', async () => {
+    mockApp()
+    renderWithProviders(<App />, { route: '/incidents/new', me: signedInAs('engineer') })
+    expect(await screen.findByRole('heading', { name: 'New incident' })).toBeVisible()
   })
 })
 

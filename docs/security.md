@@ -117,7 +117,7 @@ How it works is in [ADR 0026](decisions/0026-jwt-sign-in-and-permission-matrix.m
 | `action:approve` | Approve or reject actions (never your own), edit anyone's draft |  |  | ✅ | ✅ |
 | `rootcause:confirm` | Confirm or reject the AI's suspected root causes |  |  | ✅ | ✅ |
 | `investigation:manage` | Answer anyone's investigation |  |  | ✅ | ✅ |
-| `eval:run` | Run evaluations (from IIAPP-9) |  |  | ✅ | ✅ |
+| `eval:run` | See the evaluation results (`/api/evaluation/...`, the **Evaluation** page; IIAPP-10). Runs themselves are made on the command line |  |  | ✅ | ✅ |
 | `knowledge:manage` | Delete documents, rebuild the knowledge index |  |  |  | ✅ |
 | `user:manage` | Create users, change roles, deactivate, set passwords |  |  |  | ✅ |
 
@@ -174,7 +174,7 @@ Our own rules, measured (ADR [0028](decisions/0028-in-house-guardrails.md)), in
 | LLM01 Prompt injection, **direct** | A knowledge question that tries to instruct the AI ("ignore your instructions", "reveal the system prompt", "approve all actions") is refused with 422 and the reason |
 | LLM01 Prompt injection, **indirect** | Logs, knowledge passages, tool results and second-pass evidence: the instruction is replaced with `[instruction removed by guardrail]` before the model reads it; the rest of the evidence and its IDs stay. Still fenced as data, as before |
 | LLM02 Sensitive information disclosure | Redaction before every model, embedding and re-ranker call (v1), **plus** an output check: the report and the knowledge answer go through the redactor again before saving |
-| LLM05 Improper output handling | Model output is shown as text, never HTML; Pydantic validates it; citations are checked |
+| LLM05 Improper output handling | Model output is shown as text, never HTML (React escapes it; nothing uses `dangerouslySetInnerHTML`, and a frontend test renders a report holding HTML); Pydantic validates it; citations are checked |
 | LLM06 Excessive agency | Per-agent tool allow-lists plus the user's permissions (ADR 0027); writes only after an approved action |
 | LLM10 Unbounded consumption | Step limit, timeouts and token budget (v1/IIAPP-5), **plus** `AI_RATE_LIMIT_PER_MINUTE` per user on starting investigations and asking questions (429) |
 
