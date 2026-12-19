@@ -9,6 +9,7 @@ from app.ai.citations import InvalidCitation
 from app.models.document import DocumentCategory
 from app.models.knowledge import EmbeddingConfig
 from app.schemas.document import EmbeddingConfigRead
+from app.schemas.guardrails import GuardrailEntry
 from app.schemas.job import JobRead
 from app.services.knowledge_search_service import (
     AnswerOutcome,
@@ -123,6 +124,8 @@ class AskResponse(BaseModel):
     model: str | None
     prompt_version: str | None
     repaired: bool  # the first answer was invalid and one repair call fixed it
+    # IIAPP-8: what the guardrails removed (instructions in passages, unredacted data).
+    guardrails: list[GuardrailEntry] = []
 
     @classmethod
     def from_outcome(cls, outcome: AnswerOutcome) -> "AskResponse":
@@ -140,6 +143,7 @@ class AskResponse(BaseModel):
             model=outcome.model,
             prompt_version=outcome.prompt_version,
             repaired=outcome.repaired,
+            guardrails=[GuardrailEntry(**entry) for entry in outcome.guardrails],
         )
 
 

@@ -1,6 +1,7 @@
 import { useAskKnowledge } from '../../hooks/useKnowledge'
 import type { AskResponse, SearchHit } from '../../types/knowledge'
 import { formatScore } from '../../utils/score'
+import { GuardrailNotice } from '../GuardrailNotice'
 import { QueryForm } from './QueryForm'
 import { plainSnippet, splitAnswer, whereOf } from './passages'
 
@@ -106,6 +107,7 @@ function Answer({ answer, onOpen }: { answer: AskResponse; onOpen: (hit: SearchH
         )}
       </p>
       {answer.status === 'answered' && answer.message && <p className="muted">{answer.message}</p>}
+      <GuardrailNotice entries={answer.guardrails ?? []} />
       {answer.citations.length > 0 && (
         <>
           <h3>Sources</h3>

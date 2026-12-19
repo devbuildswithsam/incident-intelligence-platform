@@ -45,6 +45,9 @@ class Investigation(Base):
     prompt_version: Mapped[str] = mapped_column(String(50))
     # IIAPP-7: "single" (one agent) or "multi" (supervisor + agents), from AGENT_MODE.
     agent_mode: Mapped[str] = mapped_column(String(10), server_default="single")
+    # IIAPP-8: what the guardrails removed or redacted, with the reason (shown
+    # to the engineer). None: nothing (or made before the guardrails).
+    guardrails: Mapped[list | None] = mapped_column(JSONB)
     # Filled in while it runs.
     provider: Mapped[str | None] = mapped_column(String(100))
     model: Mapped[str | None] = mapped_column(String(200))

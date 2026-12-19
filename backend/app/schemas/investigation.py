@@ -9,6 +9,7 @@ from app.ai.citations import CitationCheck
 from app.ai.rca_schema import RcaReport
 from app.models.investigation import Investigation
 from app.models.job import JobStatus
+from app.schemas.guardrails import GuardrailEntry
 from app.schemas.job import JobStepRead
 from app.schemas.mcp import McpToolCallRead
 from app.schemas.root_cause import RootCauseRead
@@ -148,6 +149,8 @@ class InvestigationRead(BaseModel):
     prompt_version: str
     # IIAPP-7: "single" or "multi" (which agents ran it, see `steps`).
     agent_mode: str
+    # IIAPP-8: what the guardrails removed from the evidence or the report, and why.
+    guardrails: list[GuardrailEntry] = []
     provider: str | None
     model: str | None
     evidence_hash: str | None
@@ -182,6 +185,7 @@ class InvestigationRead(BaseModel):
             created_at=investigation.created_at,
             prompt_version=investigation.prompt_version,
             agent_mode=investigation.agent_mode,
+            guardrails=[GuardrailEntry(**entry) for entry in investigation.guardrails or []],
             provider=investigation.provider,
             model=investigation.model,
             evidence_hash=investigation.evidence_hash,

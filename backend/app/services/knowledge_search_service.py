@@ -57,6 +57,7 @@ from app.ai.retrieval import Reranker, build_reranker, sub_queries
 from app.core.config import Settings, get_settings
 from app.core.errors import RequestRejected
 from app.evidence.ids import document_chunk_evidence_id
+from app.guardrails.service import GuardrailLog, limit_ai_use, refuse_injection
 from app.models.document import Document
 from app.models.knowledge import EmbeddingConfig, KnowledgeChunk
 from app.preprocessing.redaction import Redactor
@@ -168,11 +169,18 @@ class AnswerOutcome:
     model: str | None = None
     prompt_version: str | None = None
     repaired: bool = False
+    # IIAPP-8: what the guardrails removed from the passages or the answer.
+    guardrails: list[dict[str, str]] = field(default_factory=list)
 
     @property
     def citation_score(self) -> float | None:
         total = len(self.citations) + len(self.invalid_citations)
         return round(len(self.citations) / total, 4) if total else None
+
+
+def question_id(question: str) -> str:
+    """The audit ID of a (redacted) question: the same question, the same ID."""
+    return hashlib.sha256(question.encode("utf-8")).hexdigest()[:12]
 
 
 class KnowledgeSearchService:
@@ -302,6 +310,10 @@ class KnowledgeSearchService:
     def ask(
         self, question: str, top_k: int | None = None, categories: Sequence[str] | None = None
     ) -> AnswerOutcome:
+        # Guardrails (IIAPP-8): a question that tries to instruct the AI is refused;
+        # every user has a per-minute limit on AI requests.
+        refuse_injection(self.session, question, "question")
+        limit_ai_use(self.session, "knowledge question")
         search = self.search(question, top_k, categories)
         if search.status != SearchStatus.OK:
             outcome = AnswerOutcome(
@@ -318,7 +330,12 @@ class KnowledgeSearchService:
     def _answer(self, search: SearchOutcome) -> AnswerOutcome:
         prompt = CURRENT_KB_PROMPT
         sources = search.relevant
-        shown = [hit.source() for hit in sources]
+        guard = GuardrailLog()
+        # Indirect injection: instructions inside a passage are removed first.
+        shown = [
+            replace(source, text=guard.neutralise(source.text, "knowledge"))
+            for source in (hit.source() for hit in sources)
+        ]
         chat = self.make_llm()
         llm = LlmService(self.session, chat)
         outcome = AnswerOutcome(
@@ -328,6 +345,7 @@ class KnowledgeSearchService:
             sources=sources,
             provider=chat.name,
             prompt_version=prompt.VERSION,
+            guardrails=guard.entries,
         )
 
         def call(messages, purpose: str) -> str:
@@ -358,7 +376,8 @@ class KnowledgeSearchService:
                 ) from second
             outcome.repaired = True
 
-        outcome.answer = answer.answer
+        outcome.answer = guard.check_output(answer.answer, "answer")
+        guard.audit(self.session, AUDIT_ENTITY, question_id(search.query))
         if answer.insufficient_evidence:
             # The model read the passages and found no answer: say so, cite nothing.
             outcome.status = AnswerStatus.INSUFFICIENT_EVIDENCE
@@ -385,7 +404,7 @@ class KnowledgeSearchService:
             action="knowledge.asked",
             entity_type=AUDIT_ENTITY,
             # The same question always gets the same ID, so repeats are easy to find.
-            entity_id=hashlib.sha256(question.encode("utf-8")).hexdigest()[:12],
+            entity_id=question_id(question),
             after={
                 "question": question,
                 "status": outcome.status,

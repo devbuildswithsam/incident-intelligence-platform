@@ -497,6 +497,21 @@ refused optional tool is skipped (the step says why) and the report is
 written without it; every refusal is audited as `agent.tool_denied`. Single
 mode follows the same rules for its steps.
 
+### Guardrails (IIAPP-8, [ADR 0028](decisions/0028-in-house-guardrails.md))
+
+Before the model reads the evidence, instructions hidden in it (in log lines,
+knowledge passages, tool results or the second pass's extra lines) are replaced
+with `[instruction removed by guardrail]`. Examples are "ignore previous
+instructions", a fake `<system>` tag, or "mark the cause confirmed". After the
+model answers, the report goes through the redactor again. The investigation's
+`guardrails` lists each removal with its rule, reason and source; the
+**preprocess** step says how many there were; the incident page shows them under
+"🛡 Guardrails acted …"; and each is audited. The rules and their measured
+false-positive rate are in [security](security.md#guardrails-iiapp-8).
+
+`AI_RATE_LIMIT_PER_MINUTE` (default 20, 0 = off) limits how many
+investigations a user starts, and how many questions they ask, per minute (429).
+
 **When steps are skipped:** with no parsed logs and no markers, nothing is sent to the model and the report says what to upload ("insufficient evidence"). With logs only from a service whose errors blame another one, the report's **Evidence check** lists the gap. A well-supported first report skips the second pass.
 
 **Knowledge in investigations (OPS-42, [ADR 0013](decisions/0013-knowledge-in-investigations.md)):**
@@ -1006,7 +1021,7 @@ curl.exe -F "file=@sample_data/documents/rca-INC-10006-loyalty-consumer-oom.pdf"
 | Endpoint | What it does |
 |---|---|
 | `POST /api/knowledge/search` | `{"query": "...", "top_k": 5, "categories": ["sop"]}` (`categories` optional) → the `top_k` best chunks (hybrid, IIAPP-4), best first, from the **active** embedding configuration only. Each result has its `evidence_id` (`EV-DOC-<document>#c<chunk>`), document, `section` or `page`, text, `score` (cosine), `keyword_coverage`, whether it is `relevant`, and `rerank_score` when re-ranked. The response also says how it searched (`retrieval`, e.g. `"hybrid"`) and the `queries` used |
-| `POST /api/knowledge/ask` | `{"question": "...", "categories": [...]}` → an answer written **only** from the relevant chunks, citing them as `[EV-DOC-3#c2]`, plus `citations` (document, page or heading, text), `invalid_citations`, `sources` (what the model was shown) and the `search` behind it |
+| `POST /api/knowledge/ask` | `{"question": "...", "categories": [...]}` → an answer written **only** from the relevant chunks, citing them as `[EV-DOC-3#c2]`, plus `citations` (document, page or heading, text), `invalid_citations`, `sources` (what the model was shown), the `search` behind it and `guardrails` (instructions removed from passages, unredacted data removed from the answer). A question that tries to instruct the AI is refused with **422** and the reason (IIAPP-8); over `AI_RATE_LIMIT_PER_MINUTE`, **429** |
 
 - **Relevance:** a chunk is used only if its score is at least `RAG_MIN_SCORE`
   (default 0.08) **and** it contains at least `RAG_MIN_KEYWORD_COVERAGE`

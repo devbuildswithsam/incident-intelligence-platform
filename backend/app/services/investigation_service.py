@@ -18,6 +18,7 @@ from app.ai.prompts import current_rca_prompt
 from app.core.config import get_settings
 from app.core.errors import NotFoundError, RequestRejected
 from app.core.permissions import Permission, current_principal
+from app.guardrails.service import limit_ai_use
 from app.jobs.types import investigation as investigation_job
 from app.jobs.types import investigation_multi
 from app.models.investigation import Investigation
@@ -49,6 +50,7 @@ class InvestigationService:
         `agent_mode` (default: AGENT_MODE) are only chosen by the evaluation
         runner; the API always uses the settings."""
         authorize(self.session, Permission.INVESTIGATION_RUN, "start an investigation")
+        limit_ai_use(self.session, "investigation")  # per-user AI rate limit (IIAPP-8)
         version = prompt_version or current_rca_prompt().VERSION
         if version not in investigation_job.PROMPTS:
             raise RequestRejected(422, f"Unknown prompt version {version!r}.")
