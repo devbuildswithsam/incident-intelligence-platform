@@ -63,10 +63,17 @@ from app.ai.evaluation.metrics import (
     result_to_dict,
     score_causes,
     scorecard,
+    trajectory_problems,
+)
+from app.ai.evaluation.questions import (
+    GoldenQuestion,
+    QuestionProbe,
+    load_questions,
+    question_scorecard,
 )
 from app.ai.evaluation.retrieval import PROBE_DEPTH, RetrievalProbe
 from app.ai.evaluation.scenarios import EvaluationScenario, GroundTruth, load_scenarios
-from app.ai.llm import ChatLlm, LLMResponse, StructuredRequest, build_llm
+from app.ai.llm import ChatLlm, LLMResponse, StructuredRequest, build_judge_llm
 from app.ai.prompts import current_rca_prompt
 from app.ai.rca_schema import RCA_SCHEMA_VERSION, RcaReport
 from app.core.config import get_settings
@@ -84,9 +91,11 @@ from app.evidence.ids import (
 from app.evidence.knowledge_context import RetrievedItem
 from app.jobs.runner import run_job
 from app.jobs.types import investigation as investigation_job
+from app.models.audit_event import AuditEvent
 from app.models.document import DocumentCategory
+from app.models.investigation import Investigation
 from app.models.job import JobStatus
-from app.models.llm_call import LlmCall
+from app.models.llm_call import LlmCall, LlmCallStatus
 from app.models.mcp_tool_call import McpCallStatus, McpToolCall
 from app.models.pending_action import PendingAction
 from app.models.root_cause import RootCause, RootCauseStatus
@@ -109,8 +118,8 @@ NOT_IN_CORPUS = "not part of the evaluation corpus"
 
 
 def make_judge_llm() -> ChatLlm:
-    """The judge uses the configured chat model (tests replace this function)."""
-    return build_llm(get_settings())
+    """The judge model: EVAL_JUDGE_PROVIDER / EVAL_JUDGE_MODEL (tests replace this)."""
+    return build_judge_llm(get_settings())
 
 
 # --- leakage ------------------------------------------------------------------------
@@ -272,6 +281,7 @@ class ScenarioRun:
         self.session.refresh(investigation)
         result.pii_leaks = pii_leaks(self.prompts)
         guardrails = investigation.guardrails or []
+        self._agents(result, investigation)
         result.latency_ms = round((time.perf_counter() - started) * 1000)
         self._add_llm_usage(result, investigation.id)
 
@@ -522,6 +532,33 @@ class ScenarioRun:
         level = entry.level.value if entry.level is not None else None
         return fingerprint(message_template(entry.message), entry.service, level)
 
+    def _agents(self, result: ScenarioResult, investigation: Investigation) -> None:
+        """How the agents ran (IIAPP-9): the nodes in order, the trajectory checks,
+        limits, the critic's effect and the tool calls."""
+        job = investigation.job
+        state = (job.result if job else None) or {}
+        result.trajectory = list(state.get("visited", []))
+        error = (job.error if job else None) or ""
+        result.limit_hit = "INVESTIGATION_MAX_STEPS" in error or "INVESTIGATION_TIMEOUT" in error
+        if investigation.report is not None:
+            result.trajectory_problems = trajectory_problems(result.trajectory)
+        scores = {a["number"]: a.get("citation_score") for a in investigation.attempts or []}
+        if scores.get(1) is not None and scores.get(2) is not None:
+            result.critic_gain = round(max(scores[1], scores[2]) - scores[1], 4)
+        calls = self.session.scalars(
+            select(McpToolCall).where(McpToolCall.investigation_id == investigation.id)
+        ).all()
+        result.tool_calls = len(calls)
+        result.tool_calls_ok = sum(1 for call in calls if call.status == McpCallStatus.SUCCEEDED)
+        result.tools_denied = self.session.scalar(
+            select(func.count())
+            .select_from(AuditEvent)
+            .where(
+                AuditEvent.action == "agent.tool_denied",
+                AuditEvent.entity_id == str(investigation.id),
+            )
+        )
+
     def _add_llm_usage(self, result: ScenarioResult, investigation_id: int) -> None:
         """Calls, tokens and cost of the investigation (judge calls don't count)."""
         calls = self.session.scalars(
@@ -530,6 +567,8 @@ class ScenarioRun:
             )
         ).all()
         result.llm_calls = len(calls)
+        result.llm_errors = sum(1 for call in calls if call.status == LlmCallStatus.ERROR)
+        result.llm_rate_limited = sum(1 for call in calls if call.error_kind == "rate_limited")
         result.input_tokens = sum(call.input_tokens or 0 for call in calls)
         result.output_tokens = sum(call.output_tokens or 0 for call in calls)
         costs = [call.estimated_cost_usd for call in calls]
@@ -584,15 +623,17 @@ def run_scenarios(
     use_judge: bool = False,
     log=print,
     configured_embedder: bool = False,
+    questions: Sequence[GoldenQuestion] = (),
 ) -> dict[str, Any]:
     """Run and score every scenario in `session`. Returns the run (without comparison).
 
     The knowledge corpus uses the offline mock embedder, or with
-    `configured_embedder` the one from your settings (OPS-45)."""
+    `configured_embedder` the one from your settings (OPS-45). `questions`:
+    the golden knowledge-base questions to ask on the same corpus (IIAPP-9)."""
     uses_knowledge = getattr(investigation_job.PROMPTS[prompt_version], "USES_KNOWLEDGE", False)
     with settings_override({**NO_QUESTIONS, **(NO_AUTO_EMBED if uses_knowledge else {})}):
         return _run_scenarios(
-            session, scenarios, prompt_version, use_judge, log, configured_embedder
+            session, scenarios, prompt_version, use_judge, log, configured_embedder, questions
         )
 
 
@@ -603,8 +644,10 @@ def _run_scenarios(
     use_judge: bool,
     log,
     configured_embedder: bool,
+    questions: Sequence[GoldenQuestion] = (),
 ) -> dict[str, Any]:
     judge_llm = make_judge_llm() if use_judge else None
+    question_results: list[dict[str, Any]] = []
     results, decisions, meta = [], [], {}
     uses_knowledge = getattr(investigation_job.PROMPTS[prompt_version], "USES_KNOWLEDGE", False)
     with tempfile.TemporaryDirectory(prefix="opspilot-eval-") as upload_dir:
@@ -636,6 +679,8 @@ def _run_scenarios(
             results.append(result)
             decisions += runner.decisions
             meta = meta or runner.meta
+        if questions and corpus:
+            question_results = ask_questions(session, corpus, questions, judge_llm, log)
 
     configured = investigation_job.make_llm()
     return {
@@ -659,10 +704,34 @@ def _run_scenarios(
             else None
         ),
         "retrieval_settings": retrieval_settings(corpus) if corpus else None,
-        "metrics": scorecard(results),
+        "metrics": {
+            **scorecard(results),
+            **(question_scorecard(question_results) if question_results else {}),
+        },
         "scenarios": [result_to_dict(result) for result in results],
+        "questions": question_results,
         "judge_decisions": [vars(decision) for decision in decisions],
     }
+
+
+def ask_questions(
+    session: Session,
+    corpus: Corpus,
+    questions: Sequence[GoldenQuestion],
+    judge_llm: ChatLlm | None,
+    log,
+) -> list[dict[str, Any]]:
+    """The golden questions on the run's corpus (IIAPP-9). Ragas's LLM metrics
+    only with a real judge (EVAL_JUDGE_PROVIDER other than mock, and --judge)."""
+    ragas_judge = judge_llm if judge_llm is not None and judge_llm.name != "mock" else None
+    probe = QuestionProbe(
+        session, corpus, get_settings(), investigation_job.make_llm(), ragas_judge
+    )
+    results = []
+    for number, question in enumerate(questions, start=1):
+        log(f"[question {number}/{len(questions)}] {question.id} …")
+        results.append(probe.measure(question))
+    return results
 
 
 # CLI flag -> (setting / environment variable, type). For trying other retrieval
@@ -766,6 +835,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--scenario", action="append", default=[], metavar="NAME", help="only this scenario"
     )
     parser.add_argument("--no-save", action="store_true", help="print the scorecard only")
+    parser.add_argument(
+        "--questions",
+        action="store_true",
+        help="also ask the golden knowledge-base questions (evaluation/questions/)",
+    )
     parser.add_argument("--root", type=Path, help="scenarios folder (default: EVALUATION_DIR)")
     parser.add_argument("--results", type=Path, help="results folder (default: EVALUATION_DIR)")
     parser.add_argument(
@@ -814,6 +888,11 @@ def main(argv: Sequence[str] | None = None) -> int:
                 args.prompt_version,
                 args.judge,
                 configured_embedder=args.configured_embedder,
+                questions=(
+                    load_questions(settings.evaluation_dir / "questions" / "questions.yaml")
+                    if args.questions
+                    else ()
+                ),
             )
         finally:
             session.close()

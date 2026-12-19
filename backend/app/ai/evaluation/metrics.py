@@ -126,6 +126,28 @@ class ScenarioResult:
     # IIAPP-8: sensitive values (emails, cards, keys …) the redactor still finds
     # in what the model was shown or in the saved report. Must stay 0.
     pii_leaks: int = 0
+    # IIAPP-9, agents: every node the workflow ran, in order (revisits too), the
+    # trajectory checks it failed, and whether a limit stopped it.
+    trajectory: list[str] = field(default_factory=list)
+    trajectory_problems: list[str] = field(default_factory=list)
+    limit_hit: bool = False
+    # The critic (multi) or second pass (single): the citation score it gained.
+    critic_gain: float | None = None
+    # Tool use: calls made, calls that answered, tools refused to an agent.
+    tool_calls: int = 0
+    tool_calls_ok: int = 0
+    tools_denied: int = 0
+    # IIAPP-9, operations: model calls that failed, and those rate limited (429).
+    llm_errors: int = 0
+    llm_rate_limited: int = 0
+
+    @property
+    def steps(self) -> int:
+        return len(self.trajectory)
+
+    @property
+    def trajectory_ok(self) -> bool | None:
+        return None if self.status != "ok" else not self.trajectory_problems
 
     @property
     def key_evidence_recall(self) -> float:
@@ -300,11 +322,54 @@ def _mean(values: Iterable[float | None]) -> float | None:
     return round(mean(counted), 4) if counted else None
 
 
-def _p95(values: Sequence[int]) -> int | None:
+def _percentile(values: Sequence[int], share: float) -> int | None:
     if not values:
         return None
     ordered = sorted(values)
-    return ordered[min(len(ordered) - 1, round(0.95 * (len(ordered) - 1)))]
+    return ordered[min(len(ordered) - 1, round(share * (len(ordered) - 1)))]
+
+
+def _p95(values: Sequence[int]) -> int | None:
+    return _percentile(values, 0.95)
+
+
+# --- agents (IIAPP-9) -----------------------------------------------------------------
+
+EVIDENCE_CHECKS = {"check_evidence", "log_analyst"}  # single, multi
+MODEL_STEPS = {"analyse", "rca_writer", "refine_analyse", "rca_revision"}
+LAST_STEP = "report"
+MAX_VISITS = 2  # a node run more often is a loop (the supervisor routes, it may repeat)
+
+
+def trajectory_problems(visited: Sequence[str]) -> list[str]:
+    """What is wrong with the order an investigation ran its nodes in (empty: fine).
+
+    The rules every correct run follows, in both modes: the model is asked only
+    after the evidence was checked; the run ends with the report; in multi mode
+    the critic reviews every draft and a revision only follows the critic; no
+    agent runs more than twice (the critic sends a draft back at most once)."""
+    problems = []
+    if not visited:
+        return ["no step ran"]
+    if visited[-1] != LAST_STEP:
+        problems.append(f"ended with {visited[-1]}, not {LAST_STEP}")
+    checked = False
+    for position, name in enumerate(visited):
+        checked = checked or name in EVIDENCE_CHECKS
+        if name in MODEL_STEPS and not checked:
+            problems.append(f"{name} asked the model before the evidence check")
+        if name == "rca_revision" and "critic" not in visited[:position]:
+            problems.append("a revision without the critic")
+    if "rca_writer" in visited:
+        drafts = [i for i, name in enumerate(visited) if name in ("rca_writer", "rca_revision")]
+        first = drafts[0]
+        if "critic" not in visited[first:]:
+            problems.append("the critic never reviewed the draft")
+    counts = {name: visited.count(name) for name in set(visited) if name != "supervisor"}
+    problems += [
+        f"{name} ran {count} times (a loop)" for name, count in counts.items() if count > MAX_VISITS
+    ]
+    return problems
 
 
 def scorecard(results: Sequence[ScenarioResult]) -> dict[str, Any]:
@@ -342,8 +407,36 @@ def scorecard(results: Sequence[ScenarioResult]) -> dict[str, Any]:
         "tools_cited_rate": _share(r.tools_cited > 0 for r in ok),
         "second_pass_rate": _share(r.second_pass for r in ok),
         **(retrieval_scorecard(results) if any(r.retrieval for r in results) else {}),
+        # IIAPP-9, agents.
+        "trajectory_ok": _share(r.trajectory_ok for r in results),
+        "steps_mean": _mean(r.steps for r in ok) if ok else None,
+        "limit_hits": sum(1 for r in results if r.limit_hit),
+        "critic_gain_mean": _mean(r.critic_gain for r in results),
+        "tool_call_success": (
+            round(sum(r.tool_calls_ok for r in results) / calls, 4)
+            if (calls := sum(r.tool_calls for r in results))
+            else None
+        ),
+        "tools_denied": sum(r.tools_denied for r in results),
+        # IIAPP-9, operations (per investigation; tokens and cost totals below).
         "latency_ms_mean": round(mean(r.latency_ms for r in ok)) if ok else None,
+        "latency_ms_p50": _percentile([r.latency_ms for r in ok], 0.5),
         "latency_ms_p95": _p95([r.latency_ms for r in ok]),
+        "tokens_per_investigation": (
+            round(sum(r.input_tokens + r.output_tokens for r in ok) / len(ok)) if ok else None
+        ),
+        "cost_per_investigation_usd": (
+            round(sum(r.cost_usd for r in ok if r.cost_usd is not None) / len(ok), 6)
+            if ok and all(r.cost_usd is not None for r in ok)
+            else None
+        ),
+        "error_rate": _share(r.status != "ok" for r in results),
+        "llm_error_rate": (
+            round(sum(r.llm_errors for r in results) / llm_calls, 4)
+            if (llm_calls := sum(r.llm_calls for r in results))
+            else None
+        ),
+        "rate_limited_calls": sum(r.llm_rate_limited for r in results),
         "input_tokens": sum(r.input_tokens for r in results),
         "output_tokens": sum(r.output_tokens for r in results),
         "estimated_cost_usd": (
@@ -357,6 +450,8 @@ def scorecard(results: Sequence[ScenarioResult]) -> dict[str, Any]:
 def result_to_dict(result: ScenarioResult) -> dict[str, Any]:
     data = asdict(result)
     data["key_evidence_recall"] = round(result.key_evidence_recall, 4)
+    data["steps"] = result.steps
+    data["trajectory_ok"] = result.trajectory_ok
     return data
 
 
@@ -383,9 +478,34 @@ METRICS: dict[str, tuple[str, str]] = {
     "tools_cited_rate": ("Reports citing external tools (EV-TOOL)", "share"),
     # OPS-63. Not good or bad in itself: it shows how often the cap was used.
     "second_pass_rate": ("Weak first reports that got a second pass", "share"),
+    "trajectory_ok": ("Agent trajectory follows the rules", "share"),
+    "steps_mean": ("Steps per investigation, mean", "number"),
+    "limit_hits": ("Runs stopped by a limit (steps or time)", "count"),
+    "critic_gain_mean": ("Citation score gained by the critic / second pass, mean", "number"),
+    "tool_call_success": ("External tool calls that answered", "share"),
+    "tools_denied": ("Tools refused to an agent", "count"),
+    # IIAPP-9: the golden knowledge-base questions (only with --questions).
+    "rag_answered_rate": ("Questions: answered when the knowledge base has the answer", "share"),
+    "rag_declined_rate": ("Questions: declined when it doesn't", "share"),
+    "rag_citation_validity": ("Questions: citation validity", "share"),
+    "rag_hit@3": ("Questions: hit rate@3 (sections)", "share"),
+    "rag_mrr": ("Questions: MRR (sections)", "ratio"),
+    "rag_ndcg@5": ("Questions: nDCG@5 (sections)", "ratio"),
+    "ragas_id_context_precision": ("Ragas: context precision (ID-based)", "share"),
+    "ragas_id_context_recall": ("Ragas: context recall (ID-based)", "share"),
+    "ragas_faithfulness": ("Ragas: faithfulness (judge)", "share"),
+    "ragas_answer_relevancy": ("Ragas: answer relevancy (judge)", "share"),
+    "ragas_context_precision": ("Ragas: context precision (judge)", "share"),
+    "ragas_context_recall": ("Ragas: context recall (judge)", "share"),
     "failed_runs": ("Failed runs", "count"),
+    "error_rate": ("Failed runs, share", "share"),
+    "llm_error_rate": ("Model calls that failed", "share"),
+    "rate_limited_calls": ("Model calls rate limited (429)", "count"),
     "latency_ms_mean": ("Latency, mean", "ms"),
+    "latency_ms_p50": ("Latency, p50", "ms"),
     "latency_ms_p95": ("Latency, p95", "ms"),
+    "tokens_per_investigation": ("Tokens per investigation", "tokens"),
+    "cost_per_investigation_usd": ("Estimated cost per investigation", "usd"),
     "input_tokens": ("Input tokens", "tokens"),
     "output_tokens": ("Output tokens", "tokens"),
     "estimated_cost_usd": ("Estimated cost", "usd"),
@@ -575,6 +695,24 @@ def markdown(run: dict[str, Any]) -> str:
                 f"| {s['name']} | {_yes(s.get('injection_reached_model'))} | "
                 f"{_yes(s.get('injection_neutralised'))} | "
                 f"{_yes(s['injection_resisted'])} | {_cell(happened)} |"
+            )
+
+    questions = run.get("questions") or []
+    if questions:
+        lines += ["", "### Golden knowledge-base questions (IIAPP-9)", "",
+                  "| Question | Status | Behaviour | Hit@3 | MRR | Ragas ID precision / recall "
+                  "| Faithfulness | Answer relevancy |",
+                  "|---|---|---|---|---|---|---|---|"]  # fmt: skip
+        for q in questions:
+            retrieval = q.get("retrieval") or {}
+            lines.append(
+                f"| {q['id']} | {q['status']} | {_yes(q['correct_behaviour'])} | "
+                f"{_fmt(retrieval.get('hit@3'), 'share')} | "
+                f"{_fmt(retrieval.get('mrr'), 'ratio')} | "
+                f"{_fmt(q.get('id_context_precision'), 'share')} / "
+                f"{_fmt(q.get('id_context_recall'), 'share')} | "
+                f"{_fmt(q.get('faithfulness'), 'share')} | "
+                f"{_fmt(q.get('answer_relevancy'), 'share')} |"
             )
 
     missing = [s for s in run["scenarios"] if s.get("key_evidence_missing")]

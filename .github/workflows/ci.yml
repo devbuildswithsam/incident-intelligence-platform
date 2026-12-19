@@ -21,7 +21,7 @@ jobs:
   backend:
     name: backend
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: backend
@@ -62,8 +62,9 @@ jobs:
       # --locked: fail if uv.lock is out of date with pyproject.toml,
       # instead of silently resolving new versions.
       # uv reads backend/.python-version and installs Python 3.12 itself.
+      # The `eval` group (Ragas) too: the tests and the quality gate use it.
       - name: Install dependencies
-        run: uv sync --locked
+        run: uv sync --locked --group eval
 
       - name: Lint (ruff check)
         run: uv run ruff check .
@@ -76,6 +77,13 @@ jobs:
 
       - name: Tests (pytest)
         run: uv run pytest
+
+      # IIAPP-9 (ADR 0029): a subset of the evaluation with the offline mock
+      # model; fails the PR if a score drops below evaluation/quality-gate.yaml.
+      - name: Evaluation quality gate
+        env:
+          QDRANT_URL: ":memory:"
+        run: uv run python -m app.ai.evaluation.gate
 
   frontend:
     name: frontend
@@ -140,11 +148,12 @@ jobs:
         working-directory: backend
         run: uvx bandit==1.9.4 -r app mock_servers --severity-level high --confidence-level medium
 
-      # Known vulnerabilities in the exact locked versions (uv.lock, with hashes).
+      # Known vulnerabilities in the exact locked versions (uv.lock, with hashes),
+      # every dependency group included (dev, and eval with Ragas: IIAPP-9).
       - name: Python dependencies (pip-audit)
         working-directory: backend
         run: |
-          uv export --frozen --no-emit-project --format requirements-txt -o "$RUNNER_TEMP/requirements.txt"
+          uv export --frozen --no-emit-project --all-groups --format requirements-txt -o "$RUNNER_TEMP/requirements.txt"
           uvx pip-audit==2.10.1 -r "$RUNNER_TEMP/requirements.txt" --require-hashes --disable-pip --progress-spinner off
 
       # Reads package-lock.json only; no install needed.

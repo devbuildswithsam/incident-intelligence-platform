@@ -24,8 +24,12 @@ WORKDIR /app
 
 # 1) Dependencies first. This layer is cached and only rebuilt when
 #    pyproject.toml or uv.lock change, not on every code change.
+#    EXTRA_GROUPS adds optional dependency groups: the evaluation image (Compose's
+#    `evaluation` service) passes "--group eval" for Ragas (IIAPP-9, ADR 0022);
+#    the API image stays without them.
+ARG EXTRA_GROUPS=""
 COPY pyproject.toml uv.lock .python-version ./
-RUN uv sync --locked --no-dev --no-install-project
+RUN uv sync --locked --no-dev --no-install-project ${EXTRA_GROUPS}
 
 # 2) Then the application code.
 COPY alembic.ini docker-entrypoint.sh ./

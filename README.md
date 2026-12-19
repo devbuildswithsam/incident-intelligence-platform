@@ -19,8 +19,11 @@ written to an external system without an **approved** action.
 > rebuilt around five pillars (see [`PROJECT_BRIEF.md`](PROJECT_BRIEF.md)):
 > - **Agentic AI:** LangChain + LangGraph, single-agent and multi-agent (supervisor + specialists, `AGENT_MODE`; ADR 0027).
 > - **Advanced RAG:** Qdrant, hybrid search, query rewriting and re-ranking.
-> - **Evaluation:** LangSmith, Ragas and a CI quality gate, measured against the
->   [v1 baseline](evaluation/baseline-v1/).
+> - **Evaluation:** one command (`python -m app.ai.evaluation.full`) compares the
+>   [v1 baseline](evaluation/baseline-v1/), the single agent and the multi-agent
+>   ([results](docs/evaluation.md)): retrieval, Ragas on knowledge answers, RCA,
+>   agents, safety, operations. A CI quality gate fails a PR on a drop; LangSmith
+>   datasets, experiments and online feedback (ADR 0029).
 > - **Security:** guardrails against direct and indirect prompt injection (our own rules, measured:
 >   0 false positives on 9,133 ordinary texts; ADR 0028), an output check for unredacted data,
 >   per-user AI rate limits, supply-chain scanning in CI, audit.

@@ -11,14 +11,16 @@ All model calls go through `LlmService.generate_structured`, so none is missed:
 """
 
 import time
+import uuid
 from dataclasses import dataclass
 from decimal import Decimal
+from typing import Any
 
 from sqlalchemy.orm import Session
 
 from app.ai.errors import LLMError
 from app.ai.llm import ChatLlm, LLMResponse, StructuredRequest
-from app.ai.llm.tracing import langsmith_context
+from app.ai.llm.tracing import langsmith_context, will_trace
 from app.core.config import LlmPrice, get_settings
 from app.core.request_context import current_request_id, signed_in_actor
 from app.models.llm_call import LlmCall, LlmCallStatus
@@ -71,17 +73,19 @@ class LlmService:
             if context.investigation_id is not None
             else current_request_id()
         )
+        settings = get_settings()
+        # A traced call gets its own run ID, kept with the call (IIAPP-9: feedback).
+        run_id = uuid.uuid4() if will_trace(settings, sample_key) else None
+        config: dict[str, Any] = {"tags": tags, "metadata": metadata}
+        if run_id is not None:
+            config["run_id"] = run_id
         try:
-            with langsmith_context(
-                get_settings(), sample_key=sample_key, tags=tags, metadata=metadata
-            ):
-                response = self.llm.generate_structured(
-                    request, config={"tags": tags, "metadata": metadata}
-                )
+            with langsmith_context(settings, sample_key=sample_key, tags=tags, metadata=metadata):
+                response = self.llm.generate_structured(request, config=config)  # type: ignore[arg-type]
         except LLMError as error:
-            self._record(context, started, error=error)
+            self._record(context, started, error=error, run_id=run_id)
             raise
-        self._record(context, started, response=response)
+        self._record(context, started, response=response, run_id=run_id)
         return response
 
     def _trace_labels(self, context: CallContext) -> tuple[list[str], dict[str, object]]:
@@ -114,6 +118,7 @@ class LlmService:
         started: float,
         response: LLMResponse | None = None,
         error: LLMError | None = None,
+        run_id: uuid.UUID | None = None,
     ) -> None:
         model = response.model if response else self.llm.model
         self.calls.add(
@@ -136,6 +141,7 @@ class LlmService:
                 ),
                 investigation_id=context.investigation_id,
                 job_id=context.job_id,
+                trace_run_id=str(run_id) if run_id else None,
             )
         )
         self.session.commit()
