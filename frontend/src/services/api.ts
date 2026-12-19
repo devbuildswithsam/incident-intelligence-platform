@@ -53,7 +53,7 @@ import type {
  * writes without it: other websites can't add custom headers to requests they
  * make a browser send, so a forged form can't use the user's session cookie.
  */
-export const CSRF_HEADERS = { 'X-Requested-With': 'Incident Intelligence' } as const
+const CSRF_HEADERS = { 'X-Requested-With': 'Incident Intelligence' } as const
 
 /** Mirrors HealthResponse in backend/app/api/health.py. */
 export interface HealthResponse {
@@ -122,7 +122,7 @@ async function toApiError(response: Response, path: string): Promise<ApiError> {
 // made at the same moment share one refresh: a refresh token works only once.
 let refreshing: Promise<boolean> | null = null
 
-export function refreshSession(): Promise<boolean> {
+function refreshSession(): Promise<boolean> {
   refreshing ??= fetch('/api/auth/refresh', { method: 'POST', headers: CSRF_HEADERS })
     .then((response) => response.ok)
     .catch(() => false)
@@ -181,7 +181,7 @@ export function runIncidentReads(incidentId: number, name: string): Promise<McpT
 }
 
 /** Build "?q=...&status=..." from the params, skipping empty values. */
-export function incidentQueryString(params: IncidentListParams): string {
+function incidentQueryString(params: IncidentListParams): string {
   const query = new URLSearchParams()
   if (params.q) query.set('q', params.q)
   if (params.status) query.set('status', params.status)
@@ -234,7 +234,7 @@ export function fetchLogFacets(incidentId: number, signal?: AbortSignal): Promis
 }
 
 /** Build the entries query string, skipping empty values. Levels repeat: level=WARN&level=ERROR. */
-export function entryQueryString(query: EntryQuery): string {
+function entryQueryString(query: EntryQuery): string {
   const params = new URLSearchParams()
   for (const level of query.levels) params.append('level', level)
   if (query.service) params.set('service', query.service)

@@ -1,11 +1,11 @@
 """A mock *external* monitoring system, as an MCP server (OPS-69, ADR 0015).
 
-OpsPilot's MCP client (OPS-70) needs a third-party server to talk to. This
+Incident Intelligence's MCP client (OPS-70) needs a third-party server to talk to. This
 one pretends to be a company's monitoring tool: deployments, metrics and
-alerts for the fictional systems in OpsPilot's sample incidents. All data is
+alerts for the fictional systems in Incident Intelligence's sample incidents. All data is
 synthetic (`data.py`) and the server keeps nothing between restarts.
 
-It is deliberately **not part of OpsPilot**: it never imports `app`, has its
+It is deliberately **not part of Incident Intelligence**: it never imports `app`, has its
 own settings (environment variables below) and would work with any MCP
 client. Four read tools and one write tool (`acknowledge_alert`), so the
 client's permission rules (read allowlist, writes only via an approved
@@ -231,7 +231,7 @@ def open_alerts(
 def acknowledge_alert(
     alert_id: Annotated[str, Field(description="The alert's ID, such as ALR-2008")],
     note: Annotated[str, Field(min_length=1, max_length=500, description="Why, for the on-call")],
-    acknowledged_by: Annotated[str, Field(min_length=1, max_length=100)] = "opspilot",
+    acknowledged_by: Annotated[str, Field(min_length=1, max_length=100)] = "incident-intelligence",
 ) -> dict[str, Any]:
     """Acknowledge an open alert so the on-call knows someone is on it. A WRITE:
     it changes the alert for everyone who uses this monitoring system."""
@@ -252,7 +252,7 @@ def _extra_hosts(value: str) -> list[str]:
 
 
 def http_app():
-    """The streamable HTTP app, with DNS-rebinding protection (as OpsPilot's)."""
+    """The streamable HTTP app, with DNS-rebinding protection (as Incident Intelligence's)."""
     return server.streamable_http_app(
         stateless_http=True,
         json_response=True,

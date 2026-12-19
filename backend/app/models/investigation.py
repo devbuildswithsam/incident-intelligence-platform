@@ -14,7 +14,16 @@ same evidence.
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, String, func
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    DateTime,
+    Float,
+    ForeignKey,
+    Integer,
+    String,
+    func,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -25,12 +34,15 @@ from app.models.root_cause import RootCause
 
 # The report written without a model when an investigation has nothing to
 # analyse (OPS-62): no AI analysis, so nothing to draft actions from.
-NO_ANALYSIS_PROVIDER = "opspilot"
+NO_ANALYSIS_PROVIDER = "incident-intelligence"
 NO_ANALYSIS_MODEL = "evidence-check"
 
 
 class Investigation(Base):
     __tablename__ = "investigations"
+    __table_args__ = (
+        CheckConstraint("agent_mode IN ('single', 'multi')", name="investigation_agent_mode"),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     incident_id: Mapped[int] = mapped_column(

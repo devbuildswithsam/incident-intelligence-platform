@@ -22,7 +22,7 @@ from datetime import UTC, datetime
 from app.core.request_context import current_request_id
 
 TEXT_FORMAT = "%(asctime)s %(levelname)s [%(request_id)s] %(name)s: %(message)s"
-_MARK = "_opspilot_handler"  # our handler, so configuring twice doesn't add a second one
+_MARK = "_incident_intel_handler"  # our handler, so configuring twice doesn't add a second one
 
 
 class RequestIdFilter(logging.Filter):

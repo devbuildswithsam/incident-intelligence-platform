@@ -61,7 +61,7 @@ export function LoginPage() {
             </p>
             <pre>{FIRST_ADMIN_COMMAND}</pre>
             <p className="muted">
-              Or set <code>OPSPILOT_ADMIN_EMAIL</code> and <code>OPSPILOT_ADMIN_PASSWORD</code> in{' '}
+              Or set <code>FIRST_ADMIN_EMAIL</code> and <code>FIRST_ADMIN_PASSWORD</code> in{' '}
               <code>.env</code> and restart the backend.
             </p>
           </div>

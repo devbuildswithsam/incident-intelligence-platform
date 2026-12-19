@@ -226,7 +226,7 @@ function CitationScore({ report }: { report: RcaReportRecord }) {
   )
 }
 
-export function RootCauseBadge({ cause }: { cause?: RootCause }) {
+function RootCauseBadge({ cause }: { cause?: RootCause }) {
   if (!cause) return null
   return (
     <span className={`badge badge--cause badge--cause-${cause.status}`}>

@@ -11,7 +11,7 @@ model. Every lookup is recorded and audited there too.
 **Lookups by reference only.** There is no free-text search: an order or a
 customer is looked up by an exact reference that matches CRM_ORDER_PATTERN /
 CRM_CUSTOMER_PATTERN (by default ORD-1234567 / CUST-1001). The references
-come from the incident's title, description and logs, found by OpsPilot's
+come from the incident's title, description and logs, found by Incident Intelligence's
 code, not by the model.
 """
 

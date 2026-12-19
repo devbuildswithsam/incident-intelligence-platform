@@ -650,7 +650,7 @@ def _run_scenarios(
     question_results: list[dict[str, Any]] = []
     results, decisions, meta = [], [], {}
     uses_knowledge = getattr(investigation_job.PROMPTS[prompt_version], "USES_KNOWLEDGE", False)
-    with tempfile.TemporaryDirectory(prefix="opspilot-eval-") as upload_dir:
+    with tempfile.TemporaryDirectory(prefix="incident-intel-eval-") as upload_dir:
         corpus = (
             build_corpus(session, get_settings(), Path(upload_dir), log, configured_embedder)
             if uses_knowledge

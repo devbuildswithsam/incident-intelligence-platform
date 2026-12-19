@@ -19,7 +19,7 @@ from contextvars import ContextVar
 
 from app.core.config import get_settings
 
-_actor: ContextVar[str | None] = ContextVar("opspilot_actor", default=None)
+_actor: ContextVar[str | None] = ContextVar("incident_intel_actor", default=None)
 
 
 def current_actor() -> str:
@@ -53,7 +53,7 @@ def acting_as(name: str | None) -> Iterator[None]:
 # found together. The API middleware sets it (keeping a valid X-Request-ID the
 # caller sent); the job runner sets the ID of the request that queued the job.
 
-_request_id: ContextVar[str | None] = ContextVar("opspilot_request_id", default=None)
+_request_id: ContextVar[str | None] = ContextVar("incident_intel_request_id", default=None)
 
 
 def current_request_id() -> str | None:

@@ -11,7 +11,7 @@ Who is calling, in this order:
 - `Authorization: Bearer opk_...`: a personal API token (OPS-88). It can do
   what its owner's role allows **and** its scopes allow.
 - `Authorization: Bearer <JWT>`: an access token (scripts that signed in).
-- the `opspilot_session` cookie: the browser's access token (a JWT, 15 min).
+- the `ii_access` cookie: the browser's access token (a JWT, 15 min).
   The UI renews it with the refresh cookie (POST /api/auth/refresh).
 
 Then:
@@ -43,8 +43,8 @@ from app.models.user import Role, User
 from app.services.audit_service import AuditService
 from app.services.auth_service import TOKEN_PREFIX, AuthService
 
-SESSION_COOKIE = "opspilot_session"  # the access token (JWT)
-REFRESH_COOKIE = "opspilot_refresh"  # the refresh token; sent to /api/auth only
+SESSION_COOKIE = "ii_access"  # the access token (JWT)
+REFRESH_COOKIE = "ii_refresh"  # the refresh token; sent to /api/auth only
 CSRF_HEADER = "X-Requested-With"
 BEARER = "bearer "
 SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
@@ -53,7 +53,7 @@ NO_RULE = "This route has no permission rule, so nobody may call it (deny by def
 
 def public[F: Callable[..., Any]](endpoint: F) -> F:
     """Mark a route as reachable without signing in."""
-    endpoint.__opspilot_public__ = True  # type: ignore[attr-defined]
+    endpoint.__incident_intel_public__ = True  # type: ignore[attr-defined]
     return endpoint
 
 
@@ -77,7 +77,7 @@ def required_permission(endpoint: Any) -> Permission | None:
 
 
 def is_public(request: Request) -> bool:
-    return bool(getattr(_endpoint(request), "__opspilot_public__", False))
+    return bool(getattr(_endpoint(request), "__incident_intel_public__", False))
 
 
 def client_address(request: Request) -> str:

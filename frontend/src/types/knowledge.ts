@@ -34,7 +34,7 @@ export interface Job {
   steps: JobStep[]
 }
 
-export interface KnowledgeDocument {
+interface KnowledgeDocument {
   id: number
   title: string
   original_name: string

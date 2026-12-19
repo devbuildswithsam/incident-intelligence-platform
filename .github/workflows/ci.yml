@@ -31,20 +31,20 @@ jobs:
       postgres:
         image: pgvector/pgvector:pg16
         env:
-          POSTGRES_USER: opspilot
-          POSTGRES_PASSWORD: opspilot-ci
-          POSTGRES_DB: opspilot
+          POSTGRES_USER: incident_intel
+          POSTGRES_PASSWORD: incident-intel-ci
+          POSTGRES_DB: incident_intel
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U opspilot -d opspilot"
+          --health-cmd "pg_isready -U incident_intel -d incident_intel"
           --health-interval 5s
           --health-timeout 3s
           --health-retries 10
 
     env:
       # CI-only credentials for the throwaway database above (not a secret).
-      DATABASE_URL: postgresql+psycopg://opspilot:opspilot-ci@127.0.0.1:5432/opspilot
+      DATABASE_URL: postgresql+psycopg://incident_intel:incident-intel-ci@127.0.0.1:5432/incident_intel
       # Real-database tests must run in CI, never silently skip.
       REQUIRE_DB: "1"
 
@@ -227,8 +227,8 @@ jobs:
       # random password, made fresh for this run only (never stored).
       - name: Add a first admin for this run
         run: |
-          echo "OPSPILOT_ADMIN_EMAIL=ci-admin@example.com" >> .env
-          echo "OPSPILOT_ADMIN_PASSWORD=$(openssl rand -hex 24)" >> .env
+          echo "FIRST_ADMIN_EMAIL=ci-admin@example.com" >> .env
+          echo "FIRST_ADMIN_PASSWORD=$(openssl rand -hex 24)" >> .env
 
       - name: Build and start all services (wait until healthy)
         run: docker compose up --build --detach --wait --wait-timeout 300
@@ -263,7 +263,7 @@ jobs:
           # -q: ignore ~/.curlrc, so these requests carry no session.
           test "$(curl -q --silent -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/api/incidents)" = 401
           curl -q --silent http://127.0.0.1:8080/api/auth/me | grep -q '"needs_first_admin":false'
-          password=$(grep '^OPSPILOT_ADMIN_PASSWORD=' .env | tail -n 1 | cut -d= -f2)  # .env.example has an empty one first
+          password=$(grep '^FIRST_ADMIN_PASSWORD=' .env | tail -n 1 | cut -d= -f2)  # .env.example has an empty one first
           curl -q --fail --silent --show-error -c "$HOME/session.jar" \
             -H 'Content-Type: application/json' -H 'X-Requested-With: ci' \
             -d "{\"email\": \"ci-admin@example.com\", \"password\": \"$password\"}" \
@@ -286,14 +286,14 @@ jobs:
           curl --fail --silent --show-error -H 'Content-Type: application/json' \
             -d '{"name": "CI", "expires_in_days": 1, "scopes": ["incident:read", "incident:write", "investigation:run"]}' \
             http://127.0.0.1:8080/api/auth/tokens > token.json
-          python3 -c "import json; print(json.load(open('token.json'))['token'])" > "$HOME/opspilot.token"
+          python3 -c "import json; print(json.load(open('token.json'))['token'])" > "$HOME/incident-intel.token"
           rm token.json
           # -q: no cookie, no CSRF header; only the token.
-          curl -q --fail --silent --show-error -H "Authorization: Bearer $(cat "$HOME/opspilot.token")" \
+          curl -q --fail --silent --show-error -H "Authorization: Bearer $(cat "$HOME/incident-intel.token")" \
             http://127.0.0.1:8080/api/auth/me | grep -q '"email":"ci-admin@example.com"'
           test "$(curl -q --silent -o /dev/null -w '%{http_code}' -H 'Authorization: Bearer opk_wrong' http://127.0.0.1:8080/api/incidents)" = 401
           # Its scopes limit it: no user management, even for an admin's token.
-          test "$(curl -q --silent -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $(cat "$HOME/opspilot.token")" http://127.0.0.1:8080/api/users)" = 403
+          test "$(curl -q --silent -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $(cat "$HOME/incident-intel.token")" http://127.0.0.1:8080/api/users)" = 403
 
       - name: Seed sample data (twice) and list it through the frontend
         run: |
@@ -306,12 +306,12 @@ jobs:
           echo
           grep -q '"total":15' incidents.json
 
-      - name: The OpsPilot MCP server answers an MCP client with a token (OPS-68, OPS-88)
+      - name: The Incident Intelligence MCP server answers an MCP client with a token (OPS-68, OPS-88)
         run: |
           # Without a token: 401.
           test "$(curl -q --silent -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:8001/mcp)" = 401
           # From another container, by service name, as an AI client would.
-          docker compose exec -T -e OPSPILOT_TOKEN="$(cat "$HOME/opspilot.token")" backend \
+          docker compose exec -T -e INCIDENT_INTEL_TOKEN="$(cat "$HOME/incident-intel.token")" backend \
             python -m app.scripts.mcp_check --url http://mcp:8001/mcp \
             --call search_incidents '{"limit": 50}' | tee mcp.txt
           grep -q '"total": 15' mcp.txt
@@ -323,7 +323,7 @@ jobs:
           grep -q 'WRITE  acknowledge_alert' monitoring.txt
           grep -q '"id": "ALR-2008"' monitoring.txt
 
-      - name: OpsPilot calls an allowed read tool and refuses a write tool (OPS-70)
+      - name: Incident Intelligence calls an allowed read tool and refuses a write tool (OPS-70)
         run: |
           curl --fail --silent --show-error http://127.0.0.1:8080/api/mcp/servers | tee servers.json
           grep -q '"reachable":true' servers.json
@@ -388,7 +388,7 @@ jobs:
 
       - name: The API examples run as written, with a token only (OPS-96)
         run: |
-          export OPSPILOT_TOKEN="$(cat "$HOME/opspilot.token")"
+          export INCIDENT_INTEL_TOKEN="$(cat "$HOME/incident-intel.token")"
           python3 examples/api/investigate.py | tee example-py.txt
           grep -q '^Citations: [0-9]* of [0-9]* valid' example-py.txt
           grep -q '^Suspected causes' example-py.txt
@@ -416,10 +416,10 @@ jobs:
           grep -qi '^x-request-id: ci-request-1' ids.txt
           test "$(curl -q --silent -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/api/metrics)" = 401
           curl --fail --silent --show-error http://127.0.0.1:8080/api/metrics > metrics.txt
-          grep -q '^opspilot_info{version=' metrics.txt
-          grep -q '^opspilot_http_requests_total{method="GET",route="/api/health",status="200"}' metrics.txt
-          grep -q '^opspilot_jobs{type="demo",status="succeeded"}' metrics.txt
-          grep -q '^opspilot_llm_calls_total{provider="mock"' metrics.txt
+          grep -q '^incident_intel_info{version=' metrics.txt
+          grep -q '^incident_intel_http_requests_total{method="GET",route="/api/health",status="200"}' metrics.txt
+          grep -q '^incident_intel_jobs{type="demo",status="succeeded"}' metrics.txt
+          grep -q '^incident_intel_llm_calls_total{provider="mock"' metrics.txt
           docker compose logs backend | grep -q '\[ci-request-1\] app.requests: GET /api/health 200'
 
       - name: The benchmark runs with one command, on its own database (OPS-92)
@@ -430,12 +430,12 @@ jobs:
           fi
           grep -q "already has" refused.txt
           # ...and runs on an empty one. Only a smoke test: CI timings aren't comparable.
-          docker compose exec -T db sh -c 'psql -q -U "$POSTGRES_USER" -d postgres -c "CREATE DATABASE opspilot_bench"'
-          docker compose exec -T -e POSTGRES_DB=opspilot_bench backend \
+          docker compose exec -T db sh -c 'psql -q -U "$POSTGRES_USER" -d postgres -c "CREATE DATABASE incident_intel_bench"'
+          docker compose exec -T -e POSTGRES_DB=incident_intel_bench backend \
             python -m app.scripts.benchmark --scale 0.02 --runs 2 | tee bench.md
           grep -q '^| Upload and parse a 10,000-line log' bench.md
           grep -q '^| Investigation with the mock LLM' bench.md
-          docker compose exec -T db sh -c 'psql -q -U "$POSTGRES_USER" -d postgres -c "DROP DATABASE opspilot_bench WITH (FORCE)"'
+          docker compose exec -T db sh -c 'psql -q -U "$POSTGRES_USER" -d postgres -c "DROP DATABASE incident_intel_bench WITH (FORCE)"'
 
       - name: The evaluation runs in Docker, injection scenarios resisted (OPS-90)
         run: |
@@ -450,10 +450,10 @@ jobs:
           docker compose --profile grafana up --detach --wait --wait-timeout 180 grafana
           docker compose --profile grafana run --rm grafana-seed | tee grafana-seed.txt
           grep -q "deployment annotations" grafana-seed.txt
-          auth="admin:opspilot-demo"
-          curl --fail --silent -u "$auth" "http://127.0.0.1:3000/api/dashboards/uid/opspilot-demo" > /dev/null
+          auth="admin:incident-intelligence-demo"
+          curl --fail --silent -u "$auth" "http://127.0.0.1:3000/api/dashboards/uid/incident-intelligence-demo" > /dev/null
           curl --fail --silent -u "$auth" "http://127.0.0.1:3000/api/annotations?tags=deployment&limit=100" > notes.json
-          curl --fail --silent -u "$auth" -H "Content-Type: application/json"             -d '{"queries":[{"refId":"A","datasource":{"uid":"opspilot-demo-pg"},"rawSql":"SELECT count(*) AS n FROM service_metrics","format":"table"}],"from":"now-1h","to":"now"}'             "http://127.0.0.1:3000/api/ds/query" > query.json
+          curl --fail --silent -u "$auth" -H "Content-Type: application/json"             -d '{"queries":[{"refId":"A","datasource":{"uid":"incident-intelligence-demo-pg"},"rawSql":"SELECT count(*) AS n FROM service_metrics","format":"table"}],"from":"now-1h","to":"now"}'             "http://127.0.0.1:3000/api/ds/query" > query.json
           python3 - <<'PY'
           import json
           assert len(json.load(open("notes.json"))) == 13

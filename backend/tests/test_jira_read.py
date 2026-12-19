@@ -38,7 +38,7 @@ def real_settings(**extra) -> Settings:
     values = {
         "jira_adapter": "real",
         "jira_url": "https://fictional-site.atlassian.net/",
-        "jira_email": "opspilot-bot@example.com",
+        "jira_email": "incident-intelligence-bot@example.com",
         "jira_api_token": SecretStr(TOKEN),
         "jira_projects": ["OPSDEMO"],
     }
@@ -161,7 +161,7 @@ def test_real_search_builds_its_own_jql_and_sends_credentials_in_a_header():
 
     [request] = fake.sent
     assert request.url == "https://fictional-site.atlassian.net/rest/api/3/search/jql"
-    expected = base64.b64encode(f"opspilot-bot@example.com:{TOKEN}".encode()).decode()
+    expected = base64.b64encode(f"incident-intelligence-bot@example.com:{TOKEN}".encode()).decode()
     assert request.headers["Authorization"] == f"Basic {expected}"
     assert TOKEN not in request.url
     body = json.loads(request.body or b"")
@@ -304,4 +304,4 @@ def test_the_investigation_cites_related_jira_issues(api, mock_jira, db_session)
     assert call["evidence_id"] in cited
     assert report["citation_check"]["score"] == 1.0
     actors = db_session.scalars(select(McpToolCall.actor).where(McpToolCall.id == call["id"])).all()
-    assert actors == ["opspilot-ai"]
+    assert actors == ["incident-intelligence-ai"]

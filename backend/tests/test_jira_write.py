@@ -49,7 +49,7 @@ def jira(monkeypatch):
     for name, value in {
         "jira_adapter": "real",
         "jira_url": "https://fictional-site.atlassian.net",
-        "jira_email": "opspilot-bot@example.com",
+        "jira_email": "incident-intelligence-bot@example.com",
         "jira_api_token": SecretStr(TOKEN),
         "jira_projects": ["OPSDEMO"],
         "jira_defect_project": "OPSDEMO",
@@ -102,9 +102,9 @@ def test_an_approved_defect_creates_the_issue(api, jira):  # noqa: F811
     assert fields["project"] == {"key": "OPSDEMO"}
     assert fields["issuetype"] == {"name": "Bug"}
     assert fields["summary"] == DEFECT["summary"]
-    assert fields["labels"] == ["opspilot", "mobile-checkout", "INC-10022"]
+    assert fields["labels"] == ["incident-intelligence", "mobile-checkout", "INC-10022"]
     text = json.dumps(fields["description"])
-    assert "Priority (OpsPilot): P2" in text and "See EV-GRP-1." in text
+    assert "Priority (Incident Intelligence): P2" in text and "See EV-GRP-1." in text
     assert f"pending action #{action['id']}" in text
     assert jira.mock.executed == []  # the mock wasn't used
 
@@ -182,7 +182,7 @@ def test_helpers():
         {"type": "paragraph", "content": [{"type": "text", "text": "a"}]},
         {"type": "paragraph", "content": [{"type": "text", "text": "b"}]},
     ]
-    assert labels(["a b", "opspilot", "!!"]) == ["opspilot", "a-b"]
+    assert labels(["a b", "incident-intelligence", "!!"]) == ["incident-intelligence", "a-b"]
 
 
 # --- no other path writes to Jira (or any integration) --------------------------------

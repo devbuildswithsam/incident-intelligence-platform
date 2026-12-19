@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 # Create an incident, upload a log, run an investigation and print the cited report.
 #
-# Needs bash, curl and jq. With OpsPilot running (Docker Compose):
+# Needs bash, curl and jq. With Incident Intelligence running (Docker Compose):
 #
-#   export OPSPILOT_TOKEN=opk_...      # Account page, My API tokens (engineer or admin)
-#   ./investigate.sh                   # or: OPSPILOT_URL=http://localhost:8000 ./investigate.sh
+#   export INCIDENT_INTEL_TOKEN=opk_...      # Account page, My API tokens (engineer or admin)
+#   ./investigate.sh                   # or: INCIDENT_INTEL_URL=http://localhost:8000 ./investigate.sh
 #   LOG=./my.log TITLE="Checkout errors" ./investigate.sh
 #
 # Everything it sends is sample data (a fictional incident, a synthetic log).
 set -euo pipefail
 
-URL="${OPSPILOT_URL:-http://localhost:8080}"
+URL="${INCIDENT_INTEL_URL:-http://localhost:8080}"
 URL="${URL%/}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 LOG="${LOG:-$HERE/sample.log}"
@@ -19,8 +19,8 @@ SYSTEM="${SYSTEM:-checkout-api}"
 STARTED_AT="${STARTED_AT:-2026-11-03T01:00:40Z}"
 TIMEOUT="${TIMEOUT:-180}"
 
-if [ -z "${OPSPILOT_TOKEN:-}" ]; then
-  echo "Set OPSPILOT_TOKEN to a personal API token (Account page, My API tokens)." >&2
+if [ -z "${INCIDENT_INTEL_TOKEN:-}" ]; then
+  echo "Set INCIDENT_INTEL_TOKEN to a personal API token (Account page, My API tokens)." >&2
   exit 2
 fi
 command -v jq >/dev/null || { echo "This example needs jq: https://jqlang.org/download/" >&2; exit 2; }
@@ -30,7 +30,7 @@ api() {
   local method="$1" path="$2"
   shift 2
   curl --silent --show-error --fail-with-body -X "$method" \
-    -H "Authorization: Bearer $OPSPILOT_TOKEN" "$@" "$URL$path"
+    -H "Authorization: Bearer $INCIDENT_INTEL_TOKEN" "$@" "$URL$path"
 }
 post_json() { api POST "$1" -H "Content-Type: application/json" --data "$2"; }
 
@@ -47,7 +47,7 @@ wait_for() {
   exit 1
 }
 
-echo "OpsPilot $(api GET /api/health | jq -r .version) at $URL"
+echo "Incident Intelligence $(api GET /api/health | jq -r .version) at $URL"
 
 # 1. Create the incident. Times need a time zone ("Z" is UTC). jq builds the
 #    JSON, so quotes in the title can't break it.

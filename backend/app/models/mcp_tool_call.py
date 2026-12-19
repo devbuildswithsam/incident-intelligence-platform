@@ -1,4 +1,4 @@
-"""The `mcp_tool_calls` table: one row per call OpsPilot made (or refused) to
+"""The `mcp_tool_calls` table: one row per call Incident Intelligence made (or refused) to
 another system: an external MCP server's tool (OPS-70, ADR 0015) or, since
 P7, an integration adapter such as Jira or Grafana (`transport` "rest",
 ADR 0016; `server` is then the integration's name and `tool` the operation).
@@ -24,7 +24,7 @@ from app.db.base import Base
 class McpCallStatus(StrEnum):
     SUCCEEDED = "succeeded"
     FAILED = "failed"  # the server couldn't be reached, timed out, or the tool failed
-    REFUSED = "refused"  # OpsPilot's permission rules said no; nothing was sent
+    REFUSED = "refused"  # Incident Intelligence's permission rules said no; nothing was sent
 
 
 class McpToolCall(Base):
@@ -38,7 +38,7 @@ class McpToolCall(Base):
     transport: Mapped[str] = mapped_column(String(10), default="mcp", server_default="mcp")
     server: Mapped[str] = mapped_column(String(100), index=True)
     tool: Mapped[str] = mapped_column(String(200))
-    # "read", "write" or "not_allowed": how OpsPilot classed the tool when it was called.
+    # "read", "write" or "not_allowed": how we classed the tool when it was called.
     access: Mapped[str] = mapped_column(String(20))
     arguments: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)  # redacted
     status: Mapped[McpCallStatus] = mapped_column(

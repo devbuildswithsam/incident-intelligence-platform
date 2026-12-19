@@ -50,7 +50,7 @@ uv run pytest                             # all tests
 uv run ruff check .; uv run ruff format --check .
 ```
 
-- Tests use a **separate database**, `opspilot_test`, on the same Postgres.
+- Tests use a **separate database**, `incident_intel_test`, on the same Postgres.
   It's created and migrated automatically, and each test's changes are rolled
   back, so your dev data is never touched.
 - The real-database tests are skipped when no database is running. In CI they
@@ -78,7 +78,7 @@ it on. Frontend tests start with sign-in off too; pass
 
 **API tokens (OPS-88):** for curl, scripts or an MCP client, create a token
 on the Account page and send it as `Authorization: Bearer opk_...`.
-`app.scripts.mcp_check` reads it from `OPSPILOT_TOKEN`. Keep tokens out of
+`app.scripts.mcp_check` reads it from `INCIDENT_INTEL_TOKEN`. Keep tokens out of
 files you commit, and revoke the ones you no longer use. A route that
 must be reachable without signing in needs `@public` (`app/api/security.py`)
 and an entry in that test's `PUBLIC` list.
@@ -196,7 +196,7 @@ docker compose --profile grafana up -d --build   # starts grafana and runs grafa
 > the version you first installed, and newer steps silently don't happen.
 
 - Open <http://localhost:3000> and sign in as `admin` with
-  `GRAFANA_ADMIN_PASSWORD` (default `opspilot-demo`: set your own in `.env`).
+  `GRAFANA_ADMIN_PASSWORD` (default `incident-intelligence-demo`: set your own in `.env`).
   It listens on `127.0.0.1` only, and sign-up, usage reports, update checks
   and plugin downloads are off.
 - **Data:** the `grafana-seed` service (`mock_servers/grafana_demo/seed.py`)
@@ -208,21 +208,21 @@ docker compose --profile grafana up -d --build   # starts grafana and runs grafa
   - a read-only role, `grafana_reader` (password `GRAFANA_DB_PASSWORD`),
     which Grafana's Postgres data source uses. No Prometheus to run.
 - **Annotations:** one per fictional deployment, tagged `deployment`, shown
-  on the dashboard *OpsPilot demo: services*.
+  on the dashboard *Incident Intelligence demo: services*.
 - **Alert rule:** *High error rate*, a service above 10% over 5 minutes. The
   seed starts a **live spike** on `payment-gateway` two minutes after it runs,
   for two hours, so the alert really fires. Rerun the seed to start it again:
   `docker compose --profile grafana run --rm grafana-seed`.
-- **A token for OpsPilot** (OPS-79):
+- **A token for Incident Intelligence** (OPS-79):
   `docker compose --profile grafana run --rm grafana-seed --token` prints a
   new *Viewer* service-account token, once. Put it in `.env` as
   `GRAFANA_TOKEN`.
 - **Alerts open incidents** (OPS-80): put a `GRAFANA_WEBHOOK_SECRET` (16+
   characters) in `.env`, restart the stack (`docker compose up -d`), and
   rerun the seed: `docker compose --profile grafana run --rm grafana-seed`.
-  It adds a webhook contact point, `opspilot`, and a policy route for
-  `source=opspilot-demo`. A few minutes later, the live spike's *High error
-  rate* alert fires and opens a P1 incident for *Payment gateway* in OpsPilot.
+  It adds a webhook contact point, `incident-intelligence`, and a policy route for
+  `source=incident-intelligence-demo`. A few minutes later, the live spike's *High error
+  rate* alert fires and opens a P1 incident for *Payment gateway* in Incident Intelligence.
   The backend log shows `POST /api/integrations/grafana/webhook ... 200`.
   - **Check the seed's last line.** It says either "the demo's alerts are
     sent to …" or "no GRAFANA_WEBHOOK_SECRET …". If it says neither, the
@@ -231,14 +231,14 @@ docker compose --profile grafana up -d --build   # starts grafana and runs grafa
   - An alert that already opened an incident updates that incident while it
     is open. Close it (or wait for a different alert) to see a new one.
   - Backend outside Docker (e.g. on port 8010)? Run the seed with
-    `OPSPILOT_WEBHOOK_URL=http://host.docker.internal:8010/api/integrations/grafana/webhook`,
+    `INCIDENT_INTEL_WEBHOOK_URL=http://host.docker.internal:8010/api/integrations/grafana/webhook`,
     and start uvicorn with `--host 0.0.0.0` so the container can reach it.
 - Stop it with `docker compose --profile grafana stop grafana`. Its settings
   live in the `grafana-data` volume, and the demo database in `pgdata`.
 
 ## Jira Cloud test project (optional, OPS-76, OPS-77)
 
-OpsPilot can search your Jira for related past issues and, for an **approved**
+Incident Intelligence can search your Jira for related past issues and, for an **approved**
 `jira_defect` action, create the issue. Use a **test project**, never a real
 backlog. You do every step in your own Atlassian site.
 
@@ -248,7 +248,7 @@ backlog. You do every step in your own Atlassian site.
    *Bug* issue type (or note the one you want to use).
 2. **An API token** for your account: <https://id.atlassian.com/manage-profile/security/api-tokens>
    → *Create API token*. It acts with your own permissions, so limit what
-   OpsPilot sees with `JIRA_PROJECTS`.
+   Incident Intelligence sees with `JIRA_PROJECTS`.
 3. **`.env`:**
 
    ```dotenv
@@ -267,7 +267,7 @@ backlog. You do every step in your own Atlassian site.
    - On an incident, press **Search Jira** in *Related Jira issues*: issues
      from `OPSDEMO` that match the affected system, before the incident.
    - In *Actions*, draft a Jira defect, **Approve**, **Send**: the issue
-     appears in `OPSDEMO` with the label `opspilot`, and the action links
+     appears in `OPSDEMO` with the label `incident-intelligence`, and the action links
      to it. Delete it in Jira afterwards if you like.
 
 Only projects in `JIRA_PROJECTS` are ever searched, and only an approved action
@@ -276,11 +276,11 @@ path.
 
 ## HubSpot free CRM (optional, OPS-82)
 
-OpsPilot can read customer and order context from your own free HubSpot
-account instead of the mock CRM. You do every step in your account; OpsPilot
+Incident Intelligence can read customer and order context from your own free HubSpot
+account instead of the mock CRM. You do every step in your account; Incident Intelligence
 never creates anything there by itself.
 
-1. **An app for OpsPilot (read only).** In HubSpot, create a *private app*
+1. **An app for Incident Intelligence (read only).** In HubSpot, create a *private app*
    (Development → Legacy apps, or Settings → Integrations → Private apps).
    Give it these scopes only: `crm.objects.companies.read`,
    `crm.objects.deals.read`, `crm.objects.contacts.read`. Copy its access

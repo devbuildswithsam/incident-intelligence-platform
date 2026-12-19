@@ -180,7 +180,7 @@ def test_the_report_cites_tool_results(api, servers, db_session):  # noqa: F811
     actors = db_session.scalars(
         select(AuditEvent.actor).where(AuditEvent.action == "mcp.external_tool_called")
     ).all()
-    assert actors == ["opspilot-ai", "opspilot-ai"]
+    assert actors == ["incident-intelligence-ai", "incident-intelligence-ai"]
 
 
 def test_a_server_that_does_not_answer_is_never_fatal(api, servers, db_session):  # noqa: F811

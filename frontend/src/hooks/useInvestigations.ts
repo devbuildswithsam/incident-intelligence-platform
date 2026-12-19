@@ -19,16 +19,16 @@ import type { ActionType, Investigation, RootCauseStatus } from '../types/invest
 import { incidentKeys } from './useIncident'
 
 // Cache keys under ['incidents', ...], like the rest of the incident's data.
-export const investigationKeys = {
+const investigationKeys = {
   list: (incidentId: number) => ['incidents', 'investigations', incidentId] as const,
   actions: (incidentId: number) => ['incidents', 'actions', incidentId] as const,
 }
 
 /** While an investigation is queued or running, check its progress this often (ms). */
-export const INVESTIGATION_POLL_MS = 1000
+const INVESTIGATION_POLL_MS = 1000
 
 /** While one waits for an answer, check now and then: the question can time out (OPS-64). */
-export const WAITING_POLL_MS = 15000
+const WAITING_POLL_MS = 15000
 
 export function isRunning(investigation: Investigation): boolean {
   return investigation.status === 'queued' || investigation.status === 'running'
@@ -139,7 +139,7 @@ export function useEditAction(incidentId: number) {
   })
 }
 
-export type ActionDecision =
+type ActionDecision =
   | { id: number; decision: 'approve' }
   | { id: number; decision: 'execute' }
   | { id: number; decision: 'reject'; note: string | null }

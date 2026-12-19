@@ -24,20 +24,20 @@ def make_token(db_session, user) -> str:
 
 def test_forged_and_tampered_session_cookies_are_refused(client: TestClient, engineer):  # noqa: F811
     sign_in(client)
-    real = client.cookies["opspilot_session"]
+    real = client.cookies["ii_access"]
     for value in ("", "x", "null", real[:-1], real + "a", real.upper(), "A" * 4000):
         client.cookies.clear()
-        response = client.get("/api/incidents", headers={"Cookie": f"opspilot_session={value}"})
+        response = client.get("/api/incidents", headers={"Cookie": f"ii_access={value}"})
         assert response.status_code == 401, value
     client.cookies.clear()  # the real one still works (so the refusals mean something)
-    ok = client.get("/api/incidents", headers={"Cookie": f"opspilot_session={real}"})
+    ok = client.get("/api/incidents", headers={"Cookie": f"ii_access={real}"})
     assert ok.status_code == 200
 
 
 def test_credentials_are_only_accepted_where_they_belong(client: TestClient, db_session, engineer):  # noqa: F811
     token = make_token(db_session, engineer)
     # Never from the query string (it ends up in proxy and browser logs)...
-    for name in ("token", "access_token", "api_key", "opspilot_session"):
+    for name in ("token", "access_token", "api_key", "ii_access"):
         assert client.get(f"/api/incidents?{name}={token}").status_code == 401, name
     # ...nor from look-alike headers or other schemes.
     for headers in (

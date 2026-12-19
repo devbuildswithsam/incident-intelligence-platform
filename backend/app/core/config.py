@@ -69,7 +69,7 @@ INVESTIGATION_PLACEHOLDERS = ("{affected_system}", "{started_at}", "{incident_re
 class InvestigationToolCall(BaseModel):
     """One read tool an investigation calls (OPS-71), with its arguments.
 
-    String arguments may contain the placeholders above. OpsPilot's code
+    String arguments may contain the placeholders above. Incident Intelligence's code
     builds the call; the model never chooses tools or arguments (ADR 0015).
     """
 
@@ -78,7 +78,7 @@ class InvestigationToolCall(BaseModel):
 
 
 class McpServerSetting(BaseModel):
-    """An external MCP server OpsPilot may call (OPS-70, ADR 0015).
+    """An external MCP server Incident Intelligence may call (OPS-70, ADR 0015).
 
     Only tools listed under `read_tools` or `write_tools` can ever be called,
     whatever the server offers. Write tools only through an approved action.
@@ -137,9 +137,9 @@ class Settings(BaseSettings):
     # Option B (local development): the same parts docker-compose.yml uses.
     # These defaults only work against the local Docker database. In
     # production DATABASE_URL is required (see the check below).
-    postgres_user: str = "opspilot"
-    postgres_password: SecretStr = SecretStr("opspilot")  # SecretStr: hidden when printed
-    postgres_db: str = "opspilot"
+    postgres_user: str = "incident_intel"
+    postgres_password: SecretStr = SecretStr("incident_intel")  # SecretStr: hidden when printed
+    postgres_db: str = "incident_intel"
     # 127.0.0.1, not "localhost": docker-compose.yml publishes the port on IPv4
     # only, and "localhost" would also try IPv6 (::1) first, doubling the wait
     # when the database is down (about 2s per address on Windows).
@@ -170,7 +170,7 @@ class Settings(BaseSettings):
     # Unset: a random key per process (fine for one dev process; everyone signs
     # in again after a restart). Required with APP_ENV=production.
     auth_jwt_secret: SecretStr | None = Field(default=None, min_length=32)
-    # Send the session cookie only over HTTPS. Turn on when OpsPilot is served
+    # Send the session cookie only over HTTPS. Turn on when Incident Intelligence is served
     # over HTTPS (behind a reverse proxy); plain http://localhost needs false.
     auth_cookie_secure: bool = False
     # Failed sign-ins allowed per email (and per client address) in the window,
@@ -183,8 +183,8 @@ class Settings(BaseSettings):
     auth_trust_x_real_ip: bool = False
     # The first admin, created at start-up when auth is on and no user exists
     # yet. Remove the password from .env afterwards (it's only read then).
-    opspilot_admin_email: str | None = Field(default=None, max_length=100)
-    opspilot_admin_password: SecretStr | None = None
+    first_admin_email: str | None = Field(default=None, max_length=100)
+    first_admin_password: SecretStr | None = None
 
     # --- Sample data -------------------------------------------------------
     # Folder with the synthetic sample data (sample_data/ in the repo root).
@@ -403,7 +403,7 @@ class Settings(BaseSettings):
     investigation_timeout_seconds: int = Field(default=900, ge=10, le=86_400)
     investigation_token_budget: int = Field(default=50_000, ge=1_000, le=2_000_000)
 
-    # --- OpsPilot's own MCP server (OPS-68, ADR 0015) ------------------------
+    # --- Incident Intelligence's own MCP server (OPS-68, ADR 0015) ------------------------
     # Read-only tools for other AI clients: `python -m app.mcp.server` (stdio)
     # or `--http` (needs an API token when sign-in is on, OPS-88). Keep the
     # host on 127.0.0.1.
@@ -415,9 +415,9 @@ class Settings(BaseSettings):
     # The audit log's actor for calls made through the MCP server.
     mcp_server_actor: str = Field(default="mcp-client", min_length=1, max_length=100)
 
-    # --- External MCP servers OpsPilot calls (OPS-70, ADR 0015) --------------
+    # --- External MCP servers Incident Intelligence calls (OPS-70, ADR 0015) --------------
     # A JSON list. Each server: a name, a url (or a stdio command) and the
-    # tools OpsPilot may use, classed as read or write. Unlisted tools can't be
+    # tools Incident Intelligence may use, classed as read or write. Unlisted tools can't be
     # called; write tools only through an approved action (OPS-72). Empty: no
     # external tools at all (the default, and how the evaluation runs). Example:
     # [{"name": "monitoring", "url": "http://mcp-monitoring:8002/mcp",
@@ -479,7 +479,7 @@ class Settings(BaseSettings):
     grafana_alert_service_label: str = Field(default="service", min_length=1, max_length=100)
     grafana_alert_default_priority: Literal["P1", "P2", "P3", "P4"] = "P2"
     # Polling instead of (or as well as) the webhook, when Grafana can't reach
-    # OpsPilot: the worker asks Grafana for firing alerts every this many
+    # Incident Intelligence: the worker asks Grafana for firing alerts every this many
     # seconds. 0 = off (the default). Needs GRAFANA_ADAPTER=real.
     grafana_poll_seconds: int = Field(default=0, ge=0, le=86_400)
     # CRM (OPS-81, OPS-82). Answers carry only these fields (JSON list); names,

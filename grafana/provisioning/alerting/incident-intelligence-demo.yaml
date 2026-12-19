@@ -1,17 +1,17 @@
-# One alert rule for the OpsPilot demo (OPS-78): a service's error rate above
+# One alert rule for the Incident Intelligence demo (OPS-78): a service's error rate above
 # 10% over the last 5 minutes. One alert per service (the "service" column
 # becomes a label). The seed's live spike makes it fire a few minutes after
 # `docker compose --profile grafana up`. Where alerts are sent: with
 # GRAFANA_WEBHOOK_SECRET in .env, grafana-seed adds a webhook contact point to
-# OpsPilot and a route for `source=opspilot-demo` (OPS-80).
+# Incident Intelligence and a route for `source=incident-intelligence-demo` (OPS-80).
 apiVersion: 1
 groups:
   - orgId: 1
-    name: opspilot-demo
-    folder: OpsPilot demo
+    name: incident-intelligence-demo
+    folder: Incident Intelligence demo
     interval: 1m
     rules:
-      - uid: opspilot-high-error-rate
+      - uid: incident-intelligence-high-error-rate
         title: High error rate
         condition: C
         data:
@@ -19,7 +19,7 @@ groups:
             relativeTimeRange:
               from: 600
               to: 0
-            datasourceUid: opspilot-demo-pg
+            datasourceUid: incident-intelligence-demo-pg
             model:
               refId: A
               format: table
@@ -46,7 +46,7 @@ groups:
         for: 1m
         labels:
           severity: critical
-          source: opspilot-demo
+          source: incident-intelligence-demo
         annotations:
           summary: "Error rate above 10% on {{ $labels.service }}"
           description: "Fictional demo data: the error rate of {{ $labels.service }} is {{ $values.A }}%."

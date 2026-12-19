@@ -13,7 +13,7 @@ import type { Me, Role } from '../types/auth'
 import { LocationDisplay } from './LocationDisplay'
 
 /** Sign-in off: what every test before OPS-87 assumed. */
-export const AUTH_OFF: Me = { auth_enabled: false, user: null }
+const AUTH_OFF: Me = { auth_enabled: false, user: null }
 
 /** Sign-in on, with a fictional user of `role` signed in. */
 export function signedInAs(role: Role): Me {

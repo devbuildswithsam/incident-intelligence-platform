@@ -7,7 +7,7 @@ import { z } from 'zod'
 import { DOCUMENT_CATEGORIES, DOCUMENT_EXTENSIONS } from '../types/knowledge'
 
 /** A message for a file we already know the backend will refuse, or null. */
-export function checkDocumentFile(file: File): string | null {
+function checkDocumentFile(file: File): string | null {
   const name = file.name.toLowerCase()
   if (!DOCUMENT_EXTENSIONS.some((extension) => name.endsWith(extension))) {
     return `"${file.name}" is not a supported document. Allowed: ${DOCUMENT_EXTENSIONS.join(', ')}.`

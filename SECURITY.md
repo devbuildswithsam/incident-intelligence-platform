@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-OpsPilot AI is a self-hosted, open-source project. Security fixes go into the
+Incident Intelligence is a self-hosted, open-source project. Security fixes go into the
 latest release. Please upgrade to it before you report a problem.
 
 ## Reporting a vulnerability
@@ -25,7 +25,7 @@ We'll confirm we received it, look into it, and keep you updated. Once a fix
 is released, we'll credit you in the release notes, unless you'd rather we
 didn't.
 
-## How OpsPilot is secured
+## How Incident Intelligence is secured
 
 [docs/security.md](docs/security.md) covers the threat model, each security
 rule, and the test that proves it.

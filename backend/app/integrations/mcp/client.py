@@ -4,7 +4,7 @@ The only module that opens MCP connections. It knows the protocol, nothing
 about permissions or the database: `McpToolService` decides whether a call
 may happen and records it.
 
-The SDK is async; OpsPilot's services and worker are sync. Each use runs in
+The SDK is async; Incident Intelligence's services and worker are sync. Each use runs in
 its own `anyio.run(...)`: connect, do the work, disconnect, all within
 MCP_CALL_TIMEOUT_SECONDS. That is simple and stateless, and safe in the
 worker and in sync FastAPI routes (they run in a thread with no event loop).

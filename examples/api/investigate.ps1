@@ -1,8 +1,8 @@
 # Create an incident, upload a log, run an investigation and print the cited report.
 #
-# Windows PowerShell 5.1 or PowerShell 7. With OpsPilot running (Docker Compose):
+# Windows PowerShell 5.1 or PowerShell 7. With Incident Intelligence running (Docker Compose):
 #
-#   $env:OPSPILOT_TOKEN = "opk_..."     # Account page, My API tokens (engineer or admin)
+#   $env:INCIDENT_INTEL_TOKEN = "opk_..."     # Account page, My API tokens (engineer or admin)
 #   .\investigate.ps1
 #   .\investigate.ps1 -Url http://localhost:8000 -Log .\my.log -Title "Checkout errors"
 #
@@ -10,7 +10,7 @@
 # Everything it sends is sample data (a fictional incident, a synthetic log).
 
 param(
-    [string]$Url = $(if ($env:OPSPILOT_URL) { $env:OPSPILOT_URL } else { "http://localhost:8080" }),
+    [string]$Url = $(if ($env:INCIDENT_INTEL_URL) { $env:INCIDENT_INTEL_URL } else { "http://localhost:8080" }),
     [string]$Log = (Join-Path $PSScriptRoot "sample.log"),
     [string]$Title = "Checkout API returning 503 errors (example)",
     [string]$System = "checkout-api",
@@ -19,14 +19,14 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-if (-not $env:OPSPILOT_TOKEN) {
-    Write-Host "Set OPSPILOT_TOKEN to a personal API token (Account page, My API tokens)."
+if (-not $env:INCIDENT_INTEL_TOKEN) {
+    Write-Host "Set INCIDENT_INTEL_TOKEN to a personal API token (Account page, My API tokens)."
     exit 2
 }
 $Url = $Url.TrimEnd("/")
-$headers = @{ Authorization = "Bearer $($env:OPSPILOT_TOKEN)" }
+$headers = @{ Authorization = "Bearer $($env:INCIDENT_INTEL_TOKEN)" }
 
-function Invoke-OpsPilot([string]$Method, [string]$Path, $Body = $null) {
+function Invoke-IncidentIntel([string]$Method, [string]$Path, $Body = $null) {
     $request = @{ Method = $Method; Uri = "$Url$Path"; Headers = $headers }
     if ($null -ne $Body) {
         $request.Body = [Text.Encoding]::UTF8.GetBytes(($Body | ConvertTo-Json -Depth 5))
@@ -45,11 +45,11 @@ function Wait-Until([scriptblock]$Check, [string]$What) {
     throw "Timed out after $TimeoutSeconds s waiting for $What."
 }
 
-$health = Invoke-OpsPilot GET "/api/health"
-Write-Host "OpsPilot $($health.version) at $Url"
+$health = Invoke-IncidentIntel GET "/api/health"
+Write-Host "Incident Intelligence $($health.version) at $Url"
 
 # 1. Create the incident. Times need a time zone ("Z" is UTC).
-$incident = Invoke-OpsPilot POST "/api/incidents" @{
+$incident = Invoke-IncidentIntel POST "/api/incidents" @{
     title           = $Title
     description     = "Customers see intermittent 503 errors at checkout. (fictional)"
     priority        = "P2"
@@ -64,7 +64,7 @@ Write-Host "Created $($incident.external_ref) (id $($incident.id))"
 Add-Type -AssemblyName System.Net.Http
 $client = New-Object System.Net.Http.HttpClient
 $client.DefaultRequestHeaders.Authorization =
-    New-Object System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", $env:OPSPILOT_TOKEN)
+    New-Object System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", $env:INCIDENT_INTEL_TOKEN)
 $form = New-Object System.Net.Http.MultipartFormDataContent
 $file = New-Object System.Net.Http.ByteArrayContent(, [IO.File]::ReadAllBytes((Resolve-Path $Log)))
 $form.Add($file, "file", (Split-Path $Log -Leaf))
@@ -76,7 +76,7 @@ $logFile = $text | ConvertFrom-Json
 Write-Host "Uploaded $(Split-Path $Log -Leaf) (log file $($logFile.id)), waiting for it to be parsed..."
 
 $logFile = Wait-Until {
-    $files = Invoke-OpsPilot GET "/api/incidents/$($incident.id)/logs"
+    $files = Invoke-IncidentIntel GET "/api/incidents/$($incident.id)/logs"
     $mine = $files | Where-Object { $_.id -eq $logFile.id }
     if ($mine.status -ne "uploaded") { $mine }
 } "the log to be parsed"
@@ -84,14 +84,14 @@ if ($logFile.status -ne "parsed") { throw "Parsing failed: $($logFile.parse_erro
 Write-Host "Parsed: $($logFile.entry_count) entries, format $($logFile.format)"
 
 # 3. Investigate, and follow it until it has a report.
-$investigation = Invoke-OpsPilot POST "/api/incidents/$($incident.id)/investigations"
+$investigation = Invoke-IncidentIntel POST "/api/incidents/$($incident.id)/investigations"
 Write-Host "Investigation $($investigation.id) started"
 $investigation = Wait-Until {
-    $current = Invoke-OpsPilot GET "/api/investigations/$($investigation.id)"
+    $current = Invoke-IncidentIntel GET "/api/investigations/$($investigation.id)"
     if ($current.status -eq "waiting") {
         # It asks about missing evidence; this example has no more logs.
         Write-Host "  It asks about missing evidence -> continuing without"
-        Invoke-OpsPilot POST "/api/investigations/$($investigation.id)/answer" @{ option = "continue" } | Out-Null
+        Invoke-IncidentIntel POST "/api/investigations/$($investigation.id)/answer" @{ option = "continue" } | Out-Null
     }
     elseif ($current.status -in @("succeeded", "failed")) { $current }
 } "the investigation"

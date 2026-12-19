@@ -50,7 +50,7 @@ Constraints:
    `AUTH_LOCKOUT_MINUTES`. Kept in memory (one backend process).
 8. **The first admin:** `python -m app.scripts.users create … --role admin`
    (the password at a hidden prompt or on stdin, never as an argument), or
-   `OPSPILOT_ADMIN_EMAIL` + `OPSPILOT_ADMIN_PASSWORD`, used once at start-up
+   `FIRST_ADMIN_EMAIL` + `FIRST_ADMIN_PASSWORD`, used once at start-up
    when the users table is empty.
 9. **`AUTH_ENABLED`, default true from OPS-87.** It was false in OPS-85 and
    OPS-86, while the UI couldn't sign in yet. OPS-87 added the sign-in page
@@ -70,7 +70,7 @@ Constraints:
     CSRF check, since a browser never attaches them by itself. Tokens expire
     (90 days by default, up to a year, or never if the owner chooses), can be
     revoked, and are managed only from a browser session, so a leaked token
-    can't mint a replacement. OpsPilot's MCP server over HTTP requires one
+    can't mint a replacement. Incident Intelligence's MCP server over HTTP requires one
     (ASGI middleware in front of the MCP app); stdio needs none.
 
 ## Alternatives considered

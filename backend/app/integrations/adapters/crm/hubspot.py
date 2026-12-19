@@ -4,7 +4,7 @@ A private app token (HUBSPOT_TOKEN, sent as a Bearer header) with **read**
 scopes only: crm.objects.companies.read, crm.objects.deals.read and
 crm.objects.contacts.read.
 
-How OpsPilot's customer/order context maps onto HubSpot's objects:
+How Incident Intelligence's customer/order context maps onto HubSpot's objects:
 - an **order** is a *deal* whose HUBSPOT_ORDER_PROPERTY (default `dealname`)
   equals the reference ("ORD-5530001"). Status = deal stage, total = amount,
   failure reason = closed-lost reason;

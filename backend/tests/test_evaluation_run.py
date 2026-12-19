@@ -395,7 +395,7 @@ def test_a_second_pass_is_counted(db_session, monkeypatch):
     def weak_first(request):
         if (
             request.messages[-1].type == "human"
-            and "OpsPilot checked" in request.messages[-1].content
+            and "Incident Intelligence checked" in request.messages[-1].content
         ):
             return mock_rca_answer(request)  # the second pass: well supported
         return json.dumps({"summary": "s", "suspected_causes": [

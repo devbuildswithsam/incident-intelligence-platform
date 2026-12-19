@@ -42,15 +42,7 @@ written to an external system without an **approved** action.
 [Evaluation](#evaluation) · [Limitations](#limitations) · [Roadmap](#roadmap) ·
 [Documentation](#documentation) · [Contributing](#contributing)
 
-![RCA report with clickable evidence citations](docs/screenshots/07-rca-report.png)
-
-| Log error groups | Knowledge base answer | The investigation asks (v0.2.0) |
-|---|---|---|
-| [![Logs with error groups](docs/screenshots/03-logs-error-groups.png)](docs/screenshots/03-logs-error-groups.png) | [![Cited knowledge answer](docs/screenshots/12-knowledge-answer.png)](docs/screenshots/12-knowledge-answer.png) | [![Waiting for you: upload more or continue without it](docs/screenshots/16-waiting-for-you.png)](docs/screenshots/16-waiting-for-you.png) |
-
-**[Watch the OpsPilot v1 demo video](https://github.com/devbuildswithsam/opspilot-ai/releases/download/v1.0.0/opspilot-ai-v1.0.0-demo.webm)**
-(v1.0.0, about 2 min, captions) · all 29 screenshots: [`docs/screenshots/`](docs/screenshots/).
-To try it yourself in ten minutes, follow the [demo script](docs/demo-script.md).
+To try it yourself, role by role, follow the [demo script](docs/demo-script.md).
 
 ## Features
 
@@ -189,9 +181,9 @@ Nothing in `.env` needs a value for the quick start: an empty setting uses
 its default.
 
 If a port is already in use on your machine, set another one in `.env`. For
-example, `OPSPILOT_WEB_PORT=18080` serves the app on
-<http://localhost:18080>. The other ports are `OPSPILOT_API_PORT`,
-`OPSPILOT_MCP_PORT`, `OPSPILOT_MONITORING_PORT`, `POSTGRES_PORT` and `QDRANT_PORT`. Use your
+example, `WEB_PORT=18080` serves the app on
+<http://localhost:18080>. The other ports are `API_PORT`,
+`MCP_PORT`, `MONITORING_PORT`, `POSTGRES_PORT` and `QDRANT_PORT`. Use your
 port wherever this guide says 8080 (or 8000, …).
 
 ### 3. Start it
@@ -314,6 +306,7 @@ Notes:
 | `the input device is not a TTY` when creating the admin (Git Bash) | Run the command in PowerShell or Windows Terminal, or start it with `winpty docker compose exec …`. Without any terminal: `echo "your-password" \| docker compose exec -T backend python -m app.scripts.users create you@example.com --role admin --password-stdin`. |
 | `--wait` fails, or a service stays `unhealthy` or `starting` | See why: `docker compose logs backend` (or `db`, `worker`). Wrong values in `.env` stop the backend with a clear message about the setting. On a slow first start, just run the same `up` command again. |
 | `connection refused` or `could not connect to server` from a script | The database or backend is not ready yet. Wait for `docker compose ps` to show *healthy*, then try again. |
+| After updating, the backend stops with `Can't locate revision identified by '0036'` or `password authentication failed for user "incident_intel"` | Your database was created before the clean-up (IIAPP-11): the migrations were squashed into one baseline and the database user renamed ([ADR 0030](docs/decisions/0030-squashed-baseline-migration.md)). Start empty: `docker compose down -v` (this deletes your local data), then follow the quick start from step 3. |
 | No account to sign in with | Create the first admin (step 4). Admins create the other users. |
 | A forgotten password | `docker compose exec backend python -m app.scripts.users set-password you@example.com` (this also signs that user out everywhere). |
 | `Too many failed sign-ins. Wait … minutes and try again.` | Failed sign-ins are rate-limited (`AUTH_LOCKOUT_MINUTES`). Wait, or reset the password as above. |
@@ -403,7 +396,7 @@ then:
 # Claude Code
 claude mcp add --transport http incident-intelligence http://localhost:8001/mcp --header "Authorization: Bearer opk_..."
 # Quick check from the backend container
-docker compose exec -e OPSPILOT_TOKEN=opk_... backend python -m app.scripts.mcp_check --url http://mcp:8001/mcp --call search_incidents '{"limit": 3}'
+docker compose exec -e INCIDENT_INTEL_TOKEN=opk_... backend python -m app.scripts.mcp_check --url http://mcp:8001/mcp --call search_incidents '{"limit": 3}'
 ```
 
 Without Docker, a client can start it over stdio:
@@ -436,7 +429,7 @@ Incident Intelligence allows. **Investigations** call the servers' `investigatio
 the incident's start); the redacted answers become evidence the report cites
 as `EV-TOOL-…`, and you can open them from the report. Every call (refused ones too) is recorded and audited; try
 one at <http://localhost:8000/docs> under *mcp*, or see
-[features and API](docs/features-and-api.md#external-tools-opspilot-as-an-mcp-client-ops-70).
+[features and API](docs/features-and-api.md#external-tools-incident-intelligence-as-an-mcp-client-ops-70).
 
 ## Configuration
 
@@ -621,7 +614,7 @@ Honest notes:
 | P8 – Hardening | Sign-in, roles and API tokens (ADR 0017), security tests, 24 scenarios with injection resistance, request IDs, metrics and optional Langfuse (ADR 0018), performance benchmark | Done (**v0.5.0**) |
 | P9 – Public release | Quick start from a clean clone, troubleshooting, configurable ports, contribution guide, examples, demo video | Done (**v1.0.0**) |
 
-The full plan is in the [specification](docs/spec/opspilot-spec-v2.md#14-phased-development-roadmap).
+The v1 phases above come from the original project (see the origin note at the top); the rebuild's plan is [`PROJECT_BRIEF.md`](PROJECT_BRIEF.md).
 
 **The Incident Intelligence rebuild** ([`PROJECT_BRIEF.md`](PROJECT_BRIEF.md), Jira IIAPP):
 
@@ -665,12 +658,10 @@ They are ideas, not promises, and good places to contribute
 | [Evaluation](docs/evaluation.md) | Scenarios, answer keys, metrics and results |
 | [Security](docs/security.md) | Threat model, each security rule and the test that proves it; [reporting a vulnerability](SECURITY.md) |
 | [Performance](docs/performance.md) | The benchmark (`python -m app.scripts.benchmark`): 5,000 incidents, 200,000 log lines; p50/p95 per path, before and after the OPS-92 fixes |
-| [Decision notes](docs/decisions/) | Why each technology and design was chosen (ADRs 0001–0029, [index](docs/decisions/README.md#index)) |
-| [Specification v2](docs/spec/opspilot-spec-v2.md) | Vision, requirements, architecture and roadmap |
+| [Decision notes](docs/decisions/) | Why each technology and design was chosen (ADRs 0001–0030, [index](docs/decisions/README.md#index)) |
+| [Project brief](PROJECT_BRIEF.md) | Goals, the five pillars, the stories and the rules of this rebuild |
 | [Examples](examples/) | Scripts for the API (Python, PowerShell, bash), LLM provider snippets, MCP client configs, Prometheus and LangSmith, custom redaction rules |
 | [Contributing](CONTRIBUTING.md) | How to set up, the checks and rules a PR must pass, and how to add a setting, parser, scenario or adapter; [Code of Conduct](CODE_OF_CONDUCT.md) |
-| [Learning log](docs/learning-log.md) | What was learned while building each story |
-| [Release notes](docs/releases/) | What each version contains |
 | [`sample_data/`](sample_data/README.md), [`frontend/`](frontend/README.md) | The sample data; the frontend's pages and layout |
 
 ## Contributing

@@ -164,7 +164,7 @@ def test_token_input_rules(client, ana):
     assert never.status_code == 201 and never.json()["expires_at"] is None
 
 
-# --- OpsPilot's MCP server over HTTP --------------------------------------------------
+# --- our MCP server over HTTP ---------------------------------------------------------------
 
 MCP_HEADERS = {"accept": "application/json, text/event-stream", "host": "127.0.0.1:8001"}
 LIST_TOOLS = {"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}}

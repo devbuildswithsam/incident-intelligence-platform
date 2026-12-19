@@ -49,7 +49,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     (python -m app.scripts.reembed --start or POST /api/knowledge/reembed).
 
     With sign-in on and no users yet, it also creates the first admin from
-    OPSPILOT_ADMIN_EMAIL / OPSPILOT_ADMIN_PASSWORD (OPS-85).
+    FIRST_ADMIN_EMAIL / FIRST_ADMIN_PASSWORD (OPS-85).
 
     With JOB_EXECUTION=inline the API runs investigations itself, so it
     prepares their checkpoint tables first (IIAPP-5)."""

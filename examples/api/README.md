@@ -22,7 +22,7 @@ connection timeouts follow.
 
 ## Run it
 
-1. Start OpsPilot and create a user (README [quick start](../../README.md#quick-start)).
+1. Start Incident Intelligence and create a user (README [quick start](../../README.md#quick-start)).
 2. Sign in as an engineer, lead or admin. On the **Account** page, create a
    token under **My API tokens** with the scopes `incident:read`,
    `incident:write` and `investigation:run` (new tokens are read-only), and
@@ -30,13 +30,13 @@ connection timeouts follow.
 3. Run one of the scripts:
 
 ```bash
-export OPSPILOT_TOKEN=opk_...
+export INCIDENT_INTEL_TOKEN=opk_...
 python examples/api/investigate.py
 bash examples/api/investigate.sh
 ```
 
 ```powershell
-$env:OPSPILOT_TOKEN = "opk_..."
+$env:INCIDENT_INTEL_TOKEN = "opk_..."
 python examples\api\investigate.py
 powershell -ExecutionPolicy Bypass -File examples\api\investigate.ps1
 ```
@@ -44,7 +44,7 @@ powershell -ExecutionPolicy Bypass -File examples\api\investigate.ps1
 **You should see** (with the mock LLM):
 
 ```text
-OpsPilot 1.0.0 at http://localhost:8080
+Incident Intelligence 1.0.0 at http://localhost:8080
 Created INC-10016 (id 16)
 Uploaded sample.log (log file 3), waiting for it to be parsed...
 Parsed: 300 entries, format text
@@ -68,7 +68,7 @@ its evidence IDs, and the link to open the report in the app.
 
 | | Python | PowerShell | bash |
 |---|---|---|---|
-| OpsPilot URL (default `http://localhost:8080`) | `--url` or `OPSPILOT_URL` | `-Url` or `OPSPILOT_URL` | `OPSPILOT_URL` |
+| Incident Intelligence URL (default `http://localhost:8080`) | `--url` or `INCIDENT_INTEL_URL` | `-Url` or `INCIDENT_INTEL_URL` | `INCIDENT_INTEL_URL` |
 | Your own log file | `--log my.log` | `-Log my.log` | `LOG=my.log` |
 | Title, affected system, start time | `--title`, `--system`, `--started-at` | `-Title`, `-System`, `-StartedAt` | `TITLE`, `SYSTEM`, `STARTED_AT` |
 

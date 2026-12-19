@@ -10,11 +10,11 @@ ROOT = Path(__file__).resolve().parents[2]
 # service -> (setting for the port on your machine, its default, the port inside)
 EXPECTED = {
     "db": ("POSTGRES_PORT", "5432", "5432"),
-    "backend": ("OPSPILOT_API_PORT", "8000", "8000"),
-    "mcp": ("OPSPILOT_MCP_PORT", "8001", "8001"),
-    "mcp-monitoring": ("OPSPILOT_MONITORING_PORT", "8002", "8002"),
+    "backend": ("API_PORT", "8000", "8000"),
+    "mcp": ("MCP_PORT", "8001", "8001"),
+    "mcp-monitoring": ("MONITORING_PORT", "8002", "8002"),
     "grafana": ("GRAFANA_PORT", "3000", "3000"),
-    "frontend": ("OPSPILOT_WEB_PORT", "8080", "80"),
+    "frontend": ("WEB_PORT", "8080", "80"),
     "qdrant": ("QDRANT_PORT", "6333", "6333"),
 }
 PORT = re.compile(r"^127\.0\.0\.1:\$\{(?P<name>[A-Z_]+):-(?P<default>\d+)\}:(?P<inside>\d+)$")

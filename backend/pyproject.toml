@@ -25,6 +25,10 @@ dependencies = [
     "langgraph>=1.3.5",
     "langgraph-checkpoint-postgres>=3.3.0",
     "pyjwt>=2.10",
+    "pydantic>=2.14",
+    "starlette>=1.10",
+    "anyio>=4.16",
+    "psycopg-pool>=3.3",
 ]
 
 # Tools only needed while developing (not inside the production image).
@@ -70,3 +74,9 @@ select = [
 testpaths = ["tests"]
 pythonpath = ["."]
 addopts = "-ra"
+
+# deptry (IIAPP-11): checks that every import is a declared dependency and
+# every dependency is used. `uv run --group eval --with deptry deptry .`
+[tool.deptry.per_rule_ignores]
+DEP002 = ["python-multipart"] # FastAPI loads it to read uploads; never imported by name
+DEP004 = ["ragas"] # the optional eval group, imported inside try (app/ai/evaluation/ragas_metrics.py)

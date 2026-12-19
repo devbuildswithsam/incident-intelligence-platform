@@ -419,7 +419,7 @@ def test_confirming_a_cause_and_saving_a_resolution_re_embed(api, db_session):
         description="Out of memory.",
         source=RootCauseSource.AI,
         status=RootCauseStatus.SUSPECTED,
-        created_by="opspilot-ai",
+        created_by="incident-intelligence-ai",
     )
     db_session.add(cause)
     db_session.flush()

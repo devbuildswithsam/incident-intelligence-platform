@@ -26,7 +26,7 @@ class Operation:
 @dataclass(frozen=True)
 class IncidentFacts:
     """What an adapter may know about an incident to plan its reads. Built by
-    OpsPilot's code from the incident record, never by the model."""
+    Incident Intelligence's code from the incident record, never by the model."""
 
     incident_id: int
     title: str

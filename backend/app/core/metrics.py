@@ -2,9 +2,9 @@
 
 Prometheus scrapes a plain text page that lists numbers with labels:
 
-    # HELP opspilot_http_requests_total HTTP requests handled.
-    # TYPE opspilot_http_requests_total counter
-    opspilot_http_requests_total{method="GET",route="/api/incidents",status="200"} 42
+    # HELP incident_intel_http_requests_total HTTP requests handled.
+    # TYPE incident_intel_http_requests_total counter
+    incident_intel_http_requests_total{method="GET",route="/api/incidents",status="200"} 42
 
 Written by hand (a few dozen lines) instead of adding a client library. The
 request counters live in this process's memory, so they start at zero after a
@@ -56,11 +56,11 @@ class RequestMetrics:
 
     def lines(self) -> list[str]:
         with self._lock:
-            out = header("opspilot_http_requests_total", "counter", "HTTP requests handled.")
+            out = header("incident_intel_http_requests_total", "counter", "HTTP requests handled.")
             for (method, route, status), count in sorted(self.requests.items()):
                 labels = (("method", method), ("route", route), ("status", status))
-                out.append(sample("opspilot_http_requests_total", labels, count))
-            name = "opspilot_http_request_duration_seconds"
+                out.append(sample("incident_intel_http_requests_total", labels, count))
+            name = "incident_intel_http_request_duration_seconds"
             out += header(name, "histogram", "Time to answer an HTTP request.")
             for (method, route), histogram in sorted(self.durations.items()):
                 base = (("method", method), ("route", route))

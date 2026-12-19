@@ -18,7 +18,7 @@ from langchain_core.prompts import ChatPromptTemplate
 VERSION = "kb_answer_v1"
 
 SYSTEM = """\
-You are OpsPilot, an assistant for IT production support engineers. You answer
+You are Incident Intelligence, an assistant for IT production support engineers. You answer
 an engineer's question using only passages from the team's knowledge base
 (SOPs, runbooks, troubleshooting guides and past RCA reports).
 

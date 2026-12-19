@@ -57,20 +57,26 @@ def test_deployments_and_annotations():
 
 
 def test_provisioning_files():
-    source = yaml.safe_load((GRAFANA / "provisioning/datasources/opspilot-demo.yaml").read_text())
+    source = yaml.safe_load(
+        (GRAFANA / "provisioning/datasources/incident-intelligence-demo.yaml").read_text()
+    )
     [ds] = source["datasources"]
-    assert ds["uid"] == "opspilot-demo-pg" and ds["user"] == seed.READER
+    assert ds["uid"] == "incident-intelligence-demo-pg" and ds["user"] == seed.READER
     assert ds["jsonData"]["database"] == seed.DATABASE
     assert ds["secureJsonData"]["password"] == "$GRAFANA_DB_PASSWORD"  # never a literal
 
-    rules = yaml.safe_load((GRAFANA / "provisioning/alerting/opspilot-demo.yaml").read_text())
+    rules = yaml.safe_load(
+        (GRAFANA / "provisioning/alerting/incident-intelligence-demo.yaml").read_text()
+    )
     [rule] = rules["groups"][0]["rules"]
-    assert rule["data"][0]["datasourceUid"] == "opspilot-demo-pg"
+    assert rule["data"][0]["datasourceUid"] == "incident-intelligence-demo-pg"
     assert rule["data"][1]["model"]["conditions"][0]["evaluator"] == {"type": "gt", "params": [10]}
     assert "$$" not in json.dumps(rule)  # alerting files aren't env-interpolated
 
-    dashboard = json.loads((GRAFANA / "dashboards/opspilot-demo.json").read_text(encoding="utf-8"))
-    assert dashboard["uid"] == "opspilot-demo"
+    dashboard = json.loads(
+        (GRAFANA / "dashboards/incident-intelligence-demo.json").read_text(encoding="utf-8")
+    )
+    assert dashboard["uid"] == "incident-intelligence-demo"
     assert all("$__timeFilter(time)" in p["targets"][0]["rawSql"] for p in dashboard["panels"])
 
 

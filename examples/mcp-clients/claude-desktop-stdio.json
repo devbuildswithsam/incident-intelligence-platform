@@ -1,8 +1,8 @@
 {
   "mcpServers": {
-    "opspilot": {
+    "incident-intelligence": {
       "command": "uv",
-      "args": ["--directory", "/path/to/opspilot-ai/backend", "run", "python", "-m", "app.mcp.server"]
+      "args": ["--directory", "/path/to/incident-intelligence-ai/backend", "run", "python", "-m", "app.mcp.server"]
     }
   }
 }

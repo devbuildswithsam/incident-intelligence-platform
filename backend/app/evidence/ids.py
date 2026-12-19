@@ -122,10 +122,6 @@ def document_chunk_evidence_id(document_id: int, chunk_index: int) -> str:
     return str(DocumentChunkEvidence(document_id, chunk_index))
 
 
-def tool_call_evidence_id(call_id: int) -> str:
-    return str(ToolCallEvidence(call_id))
-
-
 def incident_evidence_id(external_ref: str) -> str:
     """'INC-10011' -> 'EV-INC-10011'. Raises InvalidEvidenceId for another code shape."""
     match = re.fullmatch(rf"INC-({_NUMBER})", external_ref)

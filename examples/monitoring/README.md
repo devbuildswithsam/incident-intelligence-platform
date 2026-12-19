@@ -1,6 +1,6 @@
 # Monitoring: metrics, logs and LLM tracing
 
-OpsPilot's observability is described in
+Incident Intelligence's observability is described in
 [features and API, Observability](../../docs/features-and-api.md#observability-ops-91-adr-0018)
 and [ADR 0018](../../docs/decisions/0018-observability.md). These examples
 connect it to the usual tools.
@@ -15,7 +15,7 @@ connect it to the usual tools.
 
 With sign-in on, only an admin or a scraper with `METRICS_TOKEN` may read it.
 
-1. Choose a long random value and put it in OpsPilot's `.env` as
+1. Choose a long random value and put it in Incident Intelligence's `.env` as
    `METRICS_TOKEN=...`. Then run `docker compose up -d`.
 2. Save the same value in a file named `metrics_token` in this folder. It is
    ignored by Git; never commit it.
@@ -30,8 +30,8 @@ With sign-in on, only an admin or a scraper with `METRICS_TOKEN` may read it.
    ```
 
    In PowerShell, replace `$PWD` with `${PWD}` and the `\` line endings with backticks.
-4. Open <http://localhost:9090/targets>. **You should see** the `opspilot`
-   target **UP**. Try the query `sum by (route) (rate(opspilot_http_requests_total[5m]))`.
+4. Open <http://localhost:9090/targets>. **You should see** the `incident-intelligence`
+   target **UP**. Try the query `sum by (route) (rate(incident_intel_http_requests_total[5m]))`.
 
 Without a token, a quick look as an admin: sign in, then open
 <http://localhost:8080/api/metrics>.

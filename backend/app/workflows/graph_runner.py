@@ -40,7 +40,7 @@ from app.workflows.checkpointer import get_checkpointer
 
 logger = logging.getLogger(__name__)
 
-WAITING_ACTOR = "opspilot"  # the audit actor of "job.waiting" (as in v1)
+WAITING_ACTOR = "incident-intelligence"  # the audit actor of "job.waiting" (as in v1)
 
 
 class WorkflowState(TypedDict):

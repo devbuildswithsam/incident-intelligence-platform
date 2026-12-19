@@ -56,7 +56,7 @@ def test_the_benchmark_refuses_a_database_with_incidents(monkeypatch):
         def scalar(self, _query):
             return 3
 
-    engine = SimpleNamespace(url=SimpleNamespace(database="opspilot"), connect=Connection)
+    engine = SimpleNamespace(url=SimpleNamespace(database="incident_intel"), connect=Connection)
     monkeypatch.setattr(benchmark, "get_engine", lambda: engine)
     monkeypatch.setattr(benchmark.command, "upgrade", lambda *args: None)
 

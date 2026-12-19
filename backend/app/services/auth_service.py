@@ -229,16 +229,16 @@ class AuthService:
         return self.users.count() > 0
 
     def bootstrap_admin(self) -> User | None:
-        """Create the first admin from OPSPILOT_ADMIN_EMAIL/PASSWORD, once.
+        """Create the first admin from FIRST_ADMIN_EMAIL/PASSWORD, once.
 
         Only when auth is on, both settings are set and the users table is
         empty. Returns the new admin, or None when nothing was done.
         """
-        email, secret = self.settings.opspilot_admin_email, self.settings.opspilot_admin_password
+        email, secret = self.settings.first_admin_email, self.settings.first_admin_password
         if not (self.settings.auth_enabled and email and secret) or self.users.count() > 0:
             return None
         user = self.create_user(email, secret.get_secret_value(), Role.ADMIN, "Administrator")
-        logger.info("Created the first admin, %s, from OPSPILOT_ADMIN_EMAIL.", user.email)
+        logger.info("Created the first admin, %s, from FIRST_ADMIN_EMAIL.", user.email)
         return user
 
     # --- signing in and out ---------------------------------------------------

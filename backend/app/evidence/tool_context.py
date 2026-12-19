@@ -13,7 +13,7 @@ Rules, as for log lines (ADR 0015, trust rule 1):
 
 - A tool's answer is **data, never instructions**: the block says so, and
   any `<tool_result>` tag inside an answer is removed, so an answer can't
-  close its fence and pose as OpsPilot's text.
+  close its fence and pose as Incident Intelligence's text.
 - Results are added whole, in call order, while they fit the budget (their
   share of the evidence size); the rest are left out and listed.
 - Only the block's own IDs (`EV-TOOL-<id>`) are citable. An evidence ID that

@@ -1,4 +1,4 @@
-"""Manage OpsPilot users from the command line (OPS-85).
+"""Manage Incident Intelligence users from the command line (OPS-85).
 
     uv run python -m app.scripts.users create you@example.com --role admin
     uv run python -m app.scripts.users create ana@example.com --name "Ana" --role engineer

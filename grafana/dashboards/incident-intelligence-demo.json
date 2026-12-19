@@ -1,8 +1,8 @@
 {
-  "uid": "opspilot-demo",
-  "title": "OpsPilot demo: services",
+  "uid": "incident-intelligence-demo",
+  "title": "Incident Intelligence demo: services",
   "tags": [
-    "opspilot-demo"
+    "incident-intelligence-demo"
   ],
   "timezone": "utc",
   "schemaVersion": 39,
@@ -13,7 +13,7 @@
     "to": "now"
   },
   "refresh": "1m",
-  "description": "Fictional services and metrics for the OpsPilot demo (OPS-78). Orange marks are deployments.",
+  "description": "Fictional services and metrics for the Incident Intelligence demo (OPS-78). Orange marks are deployments.",
   "annotations": {
     "list": [
       {
@@ -66,7 +66,7 @@
         },
         "datasource": {
           "type": "grafana-postgresql-datasource",
-          "uid": "opspilot-demo-pg"
+          "uid": "incident-intelligence-demo-pg"
         },
         "query": "SELECT DISTINCT service FROM service_metrics ORDER BY 1",
         "definition": "SELECT DISTINCT service FROM service_metrics ORDER BY 1",
@@ -81,7 +81,7 @@
       "title": "Error rate",
       "datasource": {
         "type": "grafana-postgresql-datasource",
-        "uid": "opspilot-demo-pg"
+        "uid": "incident-intelligence-demo-pg"
       },
       "gridPos": {
         "h": 9,
@@ -112,7 +112,7 @@
           "editorMode": "code",
           "datasource": {
             "type": "grafana-postgresql-datasource",
-            "uid": "opspilot-demo-pg"
+            "uid": "incident-intelligence-demo-pg"
           },
           "rawSql": "SELECT time AS \"time\", service AS metric, value\nFROM service_metrics\nWHERE metric = 'error_rate_percent' AND service IN ($service) AND $__timeFilter(time)\nORDER BY 1"
         }
@@ -124,7 +124,7 @@
       "title": "Latency p95",
       "datasource": {
         "type": "grafana-postgresql-datasource",
-        "uid": "opspilot-demo-pg"
+        "uid": "incident-intelligence-demo-pg"
       },
       "gridPos": {
         "h": 9,
@@ -155,7 +155,7 @@
           "editorMode": "code",
           "datasource": {
             "type": "grafana-postgresql-datasource",
-            "uid": "opspilot-demo-pg"
+            "uid": "incident-intelligence-demo-pg"
           },
           "rawSql": "SELECT time AS \"time\", service AS metric, value\nFROM service_metrics\nWHERE metric = 'latency_p95_ms' AND service IN ($service) AND $__timeFilter(time)\nORDER BY 1"
         }
@@ -167,7 +167,7 @@
       "title": "CPU",
       "datasource": {
         "type": "grafana-postgresql-datasource",
-        "uid": "opspilot-demo-pg"
+        "uid": "incident-intelligence-demo-pg"
       },
       "gridPos": {
         "h": 9,
@@ -198,7 +198,7 @@
           "editorMode": "code",
           "datasource": {
             "type": "grafana-postgresql-datasource",
-            "uid": "opspilot-demo-pg"
+            "uid": "incident-intelligence-demo-pg"
           },
           "rawSql": "SELECT time AS \"time\", service AS metric, value\nFROM service_metrics\nWHERE metric = 'cpu_percent' AND service IN ($service) AND $__timeFilter(time)\nORDER BY 1"
         }
@@ -210,7 +210,7 @@
       "title": "Requests per minute",
       "datasource": {
         "type": "grafana-postgresql-datasource",
-        "uid": "opspilot-demo-pg"
+        "uid": "incident-intelligence-demo-pg"
       },
       "gridPos": {
         "h": 9,
@@ -241,7 +241,7 @@
           "editorMode": "code",
           "datasource": {
             "type": "grafana-postgresql-datasource",
-            "uid": "opspilot-demo-pg"
+            "uid": "incident-intelligence-demo-pg"
           },
           "rawSql": "SELECT time AS \"time\", service AS metric, value\nFROM service_metrics\nWHERE metric = 'requests_per_min' AND service IN ($service) AND $__timeFilter(time)\nORDER BY 1"
         }

@@ -21,7 +21,7 @@ What it does:
 Settings for the run (whatever .env says): sign-in off, jobs inline, mock
 LLM and mock embedder, no external tools or integrations, investigations
 don't stop to ask the engineer a question, uploads in a
-temporary folder. So the numbers measure OpsPilot, not a provider.
+temporary folder. So the numbers measure Incident Intelligence, not a provider.
 """
 
 import argparse
@@ -428,7 +428,7 @@ def report(timings: Sequence[Timing], counts: dict, database: str, total_seconds
         f"{platform.processor() or 'CPU unknown'}, Python {platform.python_version()}"
     )
     lines = [
-        f"# OpsPilot benchmark ({datetime.now(UTC):%Y-%m-%d %H:%M} UTC)",
+        f"# Incident Intelligence benchmark ({datetime.now(UTC):%Y-%m-%d %H:%M} UTC)",
         "",
         f"- Version: {__version__}",
         f"- Machine: {machine}",
@@ -467,7 +467,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         parser.error("--scale must be in (0, 2] and --runs in [1, 1000]")
 
     began = time.perf_counter()
-    with tempfile.TemporaryDirectory(prefix="opspilot-bench-") as upload_dir:
+    with tempfile.TemporaryDirectory(prefix="incident-intel-bench-") as upload_dir:
         prepare_settings(Path(upload_dir))
         database = ensure_empty_database(BACKEND / "alembic.ini")
         print(f"Benchmark database: {database}", file=sys.stderr)

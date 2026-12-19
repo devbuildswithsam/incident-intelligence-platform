@@ -63,7 +63,7 @@ def test_the_ai_drafts_a_work_note_and_a_defect(drafts):
     assert "Mock suspected cause (suspected, confidence low)" in note["payload"]["text"]
     assert defect["payload"]["summary"].startswith("[INC-")
     assert "Suspected causes (not confirmed):" in defect["payload"]["description"]
-    assert defect["payload"]["labels"] == ["opspilot", "ai-draft"]
+    assert defect["payload"]["labels"] == ["incident-intelligence", "ai-draft"]
 
 
 def test_drafting_needs_a_report(api, scripted):  # noqa: F811

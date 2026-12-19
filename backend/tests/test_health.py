@@ -1,3 +1,5 @@
+"""GET /api/health: the API and its database, ok or degraded."""
+
 from collections.abc import Iterator
 
 import pytest

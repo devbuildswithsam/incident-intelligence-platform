@@ -1,4 +1,4 @@
-"""OpsPilot's own MCP server (OPS-68, ADR 0015): read-only, redacted, audited.
+"""Incident Intelligence's own MCP server (OPS-68, ADR 0015): read-only, redacted, audited.
 
 The tests talk to the server the way an AI client does, through the SDK's
 `Client`, connected in-process (no port, no subprocess) and using the test's
@@ -110,7 +110,7 @@ def test_get_incident_is_redacted(api, mcp):  # noqa: F811
     assert group["evidence_id"].startswith("EV-GRP-") and group["count"] == 2
     assert group["samples"] and group["samples"][0].startswith("EV-LOG-")
     assert any(event["kind"] == "error_first_seen" for event in incident["timeline"])
-    # The log's email addresses never leave OpsPilot.
+    # The log's email addresses never leave Incident Intelligence.
     text = json.dumps(incident)
     assert "example.com" not in text
 

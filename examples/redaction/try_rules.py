@@ -1,6 +1,6 @@
-r"""Show what OpsPilot's redaction does to a few lines, with the rules in your settings.
+r"""Show what Incident Intelligence's redaction does to a few lines, with the rules in your settings.
 
-Runs inside the backend (it uses OpsPilot's own redactor and settings), with
+Runs inside the backend (it uses Incident Intelligence's own redactor and settings), with
 the script read from standard input:
 
     docker compose exec -T backend python - < examples/redaction/try_rules.py
@@ -31,4 +31,4 @@ redactor = Redactor.from_settings(settings)
 for line in sys.argv[1:] or SAMPLE:
     result = redactor.redact(line)
     print(f"  {line}\n->{result.text[1:] if result.text.startswith(' ') else ' ' + result.text}\n")
-print("Placeholders are numbered per investigation; the originals never leave OpsPilot.")
+print("Placeholders are numbered per investigation; the originals never leave Incident Intelligence.")

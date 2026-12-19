@@ -1,7 +1,7 @@
-"""The one place OpsPilot calls external MCP tools (OPS-70, ADR 0015).
+"""The one place Incident Intelligence calls external MCP tools (OPS-70, ADR 0015).
 
 - `servers()`: every configured server, whether it answers, its tools, and
-  what OpsPilot allows for each (System status).
+  what Incident Intelligence allows for each (System status).
 - `call_read(...)`: call a **read** tool. Anything else is refused before a
   byte is sent: unlisted tools, write tools, and read tools the server says
   change things.

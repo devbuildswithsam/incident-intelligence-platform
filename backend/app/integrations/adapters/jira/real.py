@@ -9,7 +9,7 @@
 - `get_issue` reads one issue of a configured project, with its latest
   comments (their text only: no authors).
 
-Answers keep only the fields OpsPilot needs. They are redacted and recorded
+Answers keep only the fields Incident Intelligence needs. They are redacted and recorded
 by `IntegrationService`, like every external answer.
 """
 

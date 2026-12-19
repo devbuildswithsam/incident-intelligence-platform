@@ -1,7 +1,7 @@
 # v1 evaluation baseline (IIAPP-1)
 
 The reference every later change in Incident Intelligence is compared against
-(`PROJECT_BRIEF.md` section 7.1). It is OpsPilot AI v1.0.0's own evaluation, run
+(`PROJECT_BRIEF.md` section 7.1). It is v1.0.0's own evaluation (the project this one started from, see the README's origin note), run
 **before any change** to the imported code, on 2026-12-19.
 
 ## How it was run

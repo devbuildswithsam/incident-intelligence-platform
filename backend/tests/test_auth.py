@@ -21,7 +21,7 @@ from app.services.auth_service import AuthService, hash_token, limiter
 from tests.test_log_upload import api, upload, upload_dir  # noqa: F401  (fixtures)
 
 PASSWORD = "correct horse battery 42"
-WRITE = {"X-Requested-With": "OpsPilot"}
+WRITE = {"X-Requested-With": "Incident Intelligence"}
 # The routes anyone may call. Adding to this list needs a good reason.
 PUBLIC = {
     ("GET", "/api/health"),
@@ -142,14 +142,14 @@ def test_sign_in_sets_a_safe_cookie_and_opens_the_api(client, db_session, engine
         "role": "engineer",
     }
     cookies = response.headers.get_list("set-cookie")
-    access = next(c for c in cookies if c.startswith("opspilot_session="))
-    refresh = next(c for c in cookies if c.startswith("opspilot_refresh="))
+    access = next(c for c in cookies if c.startswith("ii_access="))
+    refresh = next(c for c in cookies if c.startswith("ii_refresh="))
     assert "HttpOnly" in access and "SameSite=strict" in access and "Path=/api;" in access
     assert "HttpOnly" in refresh and "SameSite=strict" in refresh and "Path=/api/auth" in refresh
-    assert client.cookies["opspilot_session"].count(".") == 2  # a JWT
+    assert client.cookies["ii_access"].count(".") == 2  # a JWT
     stored = db_session.scalars(select(RefreshToken)).all()
     # only the refresh token's hash is stored
-    assert [s.token_hash for s in stored] == [hash_token(client.cookies["opspilot_refresh"])]
+    assert [s.token_hash for s in stored] == [hash_token(client.cookies["ii_refresh"])]
 
     assert client.get("/api/incidents").status_code == 200
     assert client.get("/api/auth/me").json()["user"]["email"] == "ana@example.com"
@@ -193,14 +193,14 @@ def test_repeated_failures_are_slowed_down(client, engineer):
 @pytest.mark.usefixtures("require_database", "auth_on")
 def test_sign_out_ends_the_session(client, db_session, engineer):
     sign_in(client)
-    token = client.cookies["opspilot_session"]
+    token = client.cookies["ii_access"]
     assert client.post("/api/auth/logout").status_code == 204
     assert client.get("/api/auth/me").json() == {
         "auth_enabled": True,
         "user": None,
         "needs_first_admin": False,
     }
-    client.cookies.set("opspilot_session", token, path="/api")  # replaying the old cookie
+    client.cookies.set("ii_access", token, path="/api")  # replaying the old cookie
     assert client.get("/api/incidents").status_code == 401
     actions = db_session.scalars(
         select(AuditEvent.action).where(AuditEvent.entity_type == "user").order_by(AuditEvent.id)
@@ -243,15 +243,15 @@ def test_jobs_remember_who_queued_them(api, db_session, engineer):  # noqa: F811
 @pytest.mark.usefixtures("require_database")
 def test_the_first_admin_comes_from_settings_once(db_session, monkeypatch):
     settings = get_settings()
-    monkeypatch.setattr(settings, "opspilot_admin_email", "admin@example.com")
-    monkeypatch.setattr(settings, "opspilot_admin_password", None)
+    monkeypatch.setattr(settings, "first_admin_email", "admin@example.com")
+    monkeypatch.setattr(settings, "first_admin_password", None)
     service = AuthService(db_session)
     assert service.bootstrap_admin() is None  # auth off
 
     from pydantic import SecretStr
 
     monkeypatch.setattr(settings, "auth_enabled", True)
-    monkeypatch.setattr(settings, "opspilot_admin_password", SecretStr(PASSWORD))
+    monkeypatch.setattr(settings, "first_admin_password", SecretStr(PASSWORD))
     if db_session.scalar(select(User).limit(1)) is None:
         admin = service.bootstrap_admin()
         assert admin is not None and admin.role == Role.ADMIN

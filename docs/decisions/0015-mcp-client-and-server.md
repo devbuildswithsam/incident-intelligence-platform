@@ -9,10 +9,10 @@
 
 P6 has two goals (spec Module 7, epic OPS-48):
 
-1. **OpsPilot as an MCP client:** an investigation can call tools on other
+1. **Incident Intelligence as an MCP client:** an investigation can call tools on other
    systems. Example: a monitoring tool's "recent deployments".
-2. **OpsPilot as an MCP server:** an AI client such as Claude can read
-   OpsPilot's incidents, without being able to change anything.
+2. **Incident Intelligence as an MCP server:** an AI client such as Claude can read
+   Incident Intelligence's incidents, without being able to change anything.
 
 **MCP in one paragraph.** The Model Context Protocol is JSON-RPC 2.0 with a
 fixed set of methods. Examples: `tools/list` ("what can you do?"), and
@@ -75,7 +75,7 @@ LLM gets to see* stays ours, in the existing layers.
 
 | Part | Place | Story |
 |---|---|---|
-| OpsPilot MCP server (read-only) | `backend/app/mcp/server.py`, run as `python -m app.mcp.server` over stdio (Claude Code / Desktop) or `--http` (a Docker Compose service, port 8001 on 127.0.0.1). It calls the existing **services**, never the database directly | OPS-68 |
+| Incident Intelligence MCP server (read-only) | `backend/app/mcp/server.py`, run as `python -m app.mcp.server` over stdio (Claude Code / Desktop) or `--http` (a Docker Compose service, port 8001 on 127.0.0.1). It calls the existing **services**, never the database directly | OPS-68 |
 | Mock monitoring server (fictional) | `backend/mock_servers/monitoring/`, with a Compose service. Synthetic deployments, metrics and alerts for the sample systems. *Changed in OPS-69:* it lives under `backend/` to reuse the dependencies and the image (simpler than a second project and lockfile), but it never imports `app`, and a test checks that | OPS-69 |
 | MCP client and tool registry | `backend/app/integrations/mcp/`, behind the adapter rule. `app/ai` and `app/preprocessing` never import it | OPS-70 |
 | Investigation step | the job runner (ADR 0014), as a skippable step | OPS-71 |
@@ -100,7 +100,7 @@ calls become frequent.
    or action it belongs to. It is also audited. A call's row ID is its
    evidence ID, **`EV-TOOL-<id>`**, which the citation check accepts only
    if the model was shown it (the same rule as `EV-DOC`).
-3. **No unredacted text leaves OpsPilot.** The OpsPilot MCP server returns
+3. **No unredacted text leaves Incident Intelligence.** The Incident Intelligence MCP server returns
    incident fields and report text as stored; log-derived text (error
    templates, samples) goes through the redactor first.
 4. **Servers and tools descriptions are untrusted too.** They are shown to
@@ -119,7 +119,7 @@ calls become frequent.
   A server that says nothing about a tool (no annotation) leaves the setting
   in charge (OPS-70).
 - **Read tools:** the investigation may call them, with arguments built by
-  OpsPilot's code (for example the affected system and the incident's time
+  Incident Intelligence's code (for example the affected system and the incident's time
   window). In P6 the model doesn't choose tools or arguments. *OPS-71:* each
   server's `investigation_calls` in `MCP_SERVERS` lists them, with
   placeholders (`{affected_system}`, `{started_at}`, `{incident_ref}`) that
@@ -132,7 +132,7 @@ calls become frequent.
   `write_tools`. `McpToolService.call_write(ApprovedAction)` is called only
   by `McpWriteExecutor`, which only `ActionService.execute` builds. The
   developer check script calls read-only tools only, so it is no side door.
-- **The OpsPilot MCP server is read-only.** It has no write tools at all,
+- **The Incident Intelligence MCP server is read-only.** It has no write tools at all,
   and no authentication in P6 (as for the REST API; that comes in P8).
   Its HTTP port binds to `127.0.0.1` by default.
 
@@ -156,7 +156,7 @@ the evaluation must give exactly the same numbers.
   integration on it means a migration later. Rejected.
 - **D: LangChain's MCP adapters.** These turn MCP tools into LangChain tools
   for a LangChain agent. We have no LangChain agent (ADR 0014), and in P6
-  OpsPilot's code chooses the tools, not the model. It would add a
+  Incident Intelligence's code chooses the tools, not the model. It would add a
   framework for nothing. Rejected.
 - **Let the model pick tools (function calling).** That's more agent-like,
   but it opens a prompt-injection path from logs to tool calls, and our
@@ -166,11 +166,11 @@ the evaluation must give exactly the same numbers.
 ## Consequences
 
 - **Easier:**
-  - Claude Code can read OpsPilot incidents with one command (`claude mcp add`).
+  - Claude Code can read Incident Intelligence incidents with one command (`claude mcp add`).
   - Any MCP server becomes evidence by adding it to `MCP_SERVERS`.
   - Tests use the SDK's in-process client, with no ports or subprocesses.
 - **Harder:**
-  - Two new long-running containers (the OpsPilot MCP server and the mock
+  - Two new long-running containers (the Incident Intelligence MCP server and the mock
     monitoring server) in Docker Compose.
   - Async code at the edges. It's kept inside `app/integrations/mcp/` and
     `app/mcp/` only.

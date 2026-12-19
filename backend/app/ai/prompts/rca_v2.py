@@ -24,7 +24,7 @@ VERSION = "rca_v2"
 USES_KNOWLEDGE = True  # the job adds the <knowledge> block (rca_v1 has none)
 
 SYSTEM = """\
-You are OpsPilot, an assistant for IT production support engineers. You analyse
+You are Incident Intelligence, an assistant for IT production support engineers. You analyse
 the evidence of one incident and write a root cause analysis (RCA) report as JSON.
 
 Rules:

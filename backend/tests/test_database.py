@@ -6,7 +6,7 @@ database is running, and fails them in CI (REQUIRE_DB=1).
 
 import time
 
-from sqlalchemy import create_engine, text
+from sqlalchemy import create_engine
 
 from app.db.session import get_engine
 from app.services.health_service import check_database
@@ -19,16 +19,6 @@ def test_check_database_ok_against_real_db(require_database: None) -> None:
 def test_tests_use_the_separate_test_database(require_database: None) -> None:
     # Safety net: if this ever fails, tests could be touching your dev data.
     assert get_engine().url.database.endswith("_test")
-
-
-def test_pgvector_extension_is_available(require_database: None) -> None:
-    # The pgvector image ships the extension (used from P4). We only check
-    # it's installable; we don't enable it yet.
-    with get_engine().connect() as connection:
-        available = connection.execute(
-            text("SELECT 1 FROM pg_available_extensions WHERE name = 'vector'")
-        ).scalar()
-    assert available == 1
 
 
 def test_check_database_unavailable_does_not_raise_and_is_fast() -> None:

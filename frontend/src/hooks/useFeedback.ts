@@ -11,7 +11,7 @@ import {
 import type { Rating } from '../types/investigation'
 import { incidentKeys } from './useIncident'
 
-export const feedbackKeys = {
+const feedbackKeys = {
   report: (reportId: number) => ['feedback', 'report', reportId] as const,
   summary: ['feedback', 'summary'] as const,
   resolution: (incidentId: number) => ['incidents', 'resolution', incidentId] as const,
