@@ -137,9 +137,19 @@ and wait for Samarth's OK.
 
 Product name "Incident Intelligence" in README, UI and package names
 (`incident-intelligence-backend`, `incident-intelligence-frontend`) and the Compose
-project. The Python module stays `app`; the `EV-…` evidence ID format stays. Internal
-identifiers from v1 (`OPSPILOT_*` port variables, the session cookie, metric names, the
-`opspilot` database user, the `opspilot-ai` audit actor) are kept for now.
+project. The Python module stays `app`; the `EV-…` evidence ID format stays. Since
+IIAPP-11 no v1 names are left in the code; new code follows the same pattern:
+
+- Settings: `WEB_PORT`, `API_PORT`, `MCP_PORT`, `MONITORING_PORT`,
+  `FIRST_ADMIN_EMAIL` / `FIRST_ADMIN_PASSWORD`, `INCIDENT_INTEL_*` (token, URL, webhook URL).
+- Cookies `ii_access` / `ii_refresh`; metrics `incident_intel_*`.
+- Database user and database `incident_intel` (`_test`, `_bench`, `_eval` for the others).
+- Audit actors `incident-intelligence-ai` (the AI), `incident-intelligence` and
+  `incident-intelligence (timeout)` (the job runner).
+- Container user `appuser`.
+
+"OpsPilot" appears only in the README's origin note, `PROJECT_BRIEF.md` and the v1
+read-only rule above.
 
 ## Commands
 
