@@ -24,6 +24,7 @@ from sqlalchemy.orm import Session
 from alembic import command
 from app.core.config import Settings, get_settings
 from app.db.session import get_db, get_engine, get_sessionmaker
+from app.guardrails.rate_limit import ai_limiter
 from app.main import create_app
 from app.repositories.vector_repository import reset_client_cache
 
@@ -107,6 +108,14 @@ def require_database() -> Iterator[None]:
     command.upgrade(alembic_config(), "head")
     yield
     get_engine().dispose()
+
+
+@pytest.fixture(autouse=True)
+def fresh_rate_limit() -> Iterator[None]:
+    """Each test starts with no AI requests counted (app/guardrails/rate_limit.py)."""
+    ai_limiter.clear()
+    yield
+    ai_limiter.clear()
 
 
 @pytest.fixture(autouse=True)

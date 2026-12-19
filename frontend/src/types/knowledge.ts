@@ -2,6 +2,7 @@
 // backend/app/schemas/document.py, knowledge.py and similar_incident.py.
 
 import type { JobStatus, JobStep } from './investigation'
+import type { GuardrailEntry } from './guardrails'
 
 export const DOCUMENT_CATEGORIES = ['sop', 'rca', 'guide', 'technical', 'other'] as const
 export type DocumentCategory = (typeof DOCUMENT_CATEGORIES)[number]
@@ -148,6 +149,8 @@ export interface AskResponse {
   model: string | null
   prompt_version: string | null
   repaired: boolean
+  /** IIAPP-8: what the guardrails removed from the passages or the answer. */
+  guardrails: GuardrailEntry[]
 }
 
 // --- Re-embedding status (OPS-43) ----------------------------------------------------

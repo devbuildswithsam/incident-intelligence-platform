@@ -15,6 +15,7 @@ import { ActionsPanel } from './ActionsPanel'
 import { FeedbackSummary } from './FeedbackPanel'
 import { QuestionPanel } from './QuestionPanel'
 import { ReportView } from './ReportView'
+import { GuardrailNotice } from '../GuardrailNotice'
 
 const STEP_LABELS: Record<string, string> = {
   collect: 'Collect the incident data',
@@ -159,6 +160,7 @@ function InvestigationView({ investigation }: { investigation: Investigation }) 
             <summary>How it ran ({investigation.steps.length} steps)</summary>
             <Steps steps={investigation.steps} />
           </details>
+          <GuardrailNotice entries={investigation.guardrails ?? []} />
           <ReportView investigation={investigation} report={report} />
         </>
       )}

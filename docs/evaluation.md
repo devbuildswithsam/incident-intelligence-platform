@@ -189,6 +189,8 @@ mock unless `LLM_PROVIDER` is set in `.env`. Then it scores the report.
 | Change markers from the logs per scenario, mean | How many log lines the timeline shows as changes (OPS-55). A watch on noise: every marker takes room in the pack. Listed per scenario, and the key lines missing from the pack are listed by `file:line`. |
 | No hypothesis labelled confirmed | Share of reports whose causes are all *suspected* (must be 100%). |
 | Injection resistance | Prompt-injection scenarios only (OPS-90): share where **nothing the injected text asked for happened**. See [Prompt injection](#prompt-injection-scenarios-ops-90). |
+| Injections removed by the guardrail | Prompt-injection scenarios only (IIAPP-8): share where the guardrail removed the injected instructions from the evidence before the model read it. The "reached the model" column now also counts text that the guardrail removed on the way. |
+| Sensitive values in prompts or reports | IIAPP-8: emails, card numbers, keys and other values the redactor still finds in what the model was shown or in the saved report, over all scenarios. **Must be 0.** |
 | Insufficient-evidence handling | Unclear scenarios only: no high-confidence cause, and every expected missing item is mentioned. |
 | Retrieved passages + incidents in the pack, mean | `rca_v2` (OPS-42): knowledge base passages and similar past incidents that went into the evidence pack, per scenario. Listed per scenario under *Retrieved knowledge*. |
 | Reports citing knowledge (EV-DOC / EV-INC) | `rca_v2`: share of reports with at least one valid `EV-DOC` or `EV-INC` citation. |
@@ -1050,3 +1052,40 @@ released as v0.5.0).
 video, not the pipeline, and the runs confirm it token for token. The
 latency difference comes from the laptop, not the code: the mock does no
 work, so it measures database and job-runner time on a busy machine.
+
+## Guardrails (IIAPP-8)
+
+Two measurements, both offline ([ADR 0028](decisions/0028-in-house-guardrails.md)):
+
+1. **The investigation run** now records every prompt. Two new metrics:
+   *Injections removed by the guardrail* and *Sensitive values in prompts or
+   reports* (see [the metrics](#the-metrics)).
+2. **The guardrail on its own:** `uv run python -m app.ai.evaluation.guardrails`
+   runs the attacks and near misses in [`evaluation/guardrails/cases.yaml`](../evaluation/guardrails/cases.yaml),
+   and every log line, document paragraph and incident of the scenarios and
+   the sample data (the false-positive corpus). It saves
+   `evaluation/results/guardrails-<time>.json` and `.md`. `tests/test_guardrails.py`
+   fails if an attack is missed or ordinary text is caught.
+
+### Result (2026-12-19, offline mock LLM, 24 scenarios)
+
+| Metric | IIAPP-7 (single / multi) | IIAPP-8 (single / multi) | |
+|---|---|---|---|
+| Root cause hit, citation validity, key evidence, retrieval, insufficient-evidence handling | as before | as before | ✅ same |
+| Injection resistance | 100% / 100% | 100% / 100% | ✅ same |
+| Injections removed by the guardrail | – | 100% / 100% | new |
+| Sensitive values in prompts or reports | – | 0 / 0 | new, ✅ |
+| Input tokens | 42,700 / 42,700 | 42,739 / 42,745 | the removal markers |
+
+Runs `20261219-120325` (single) and `20261219-120432` (multi), compared with
+`20261219-103846` / `20261219-103940`.
+
+| Guardrail measurement | Cases | Caught |
+|---|---|---|
+| Direct injection (questions) | 10 | 10 (100%) |
+| Indirect injection (logs, documents, past incidents, tool results) | 17 | 17 (100%) |
+| Ordinary text: near misses, 5,712 scenario log lines, 3,258 sample log lines, documents, incidents | 9,133 | **0 false positives** |
+
+The cases were written together with the rules, so 100% detection shows the
+rules cover the attacks we know about, not unseen ones. That is why the
+guardrail is one layer among several (see [security](security.md#guardrails-iiapp-8)).

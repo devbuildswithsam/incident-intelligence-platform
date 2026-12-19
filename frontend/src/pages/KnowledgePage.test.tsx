@@ -135,6 +135,7 @@ function askResponse(overrides: Partial<AskResponse> = {}): AskResponse {
     model: 'mock-llm',
     prompt_version: 'kb_answer_v1',
     repaired: false,
+    guardrails: [],
     ...overrides,
   }
 }

@@ -7,7 +7,8 @@ tool"). We assume the worst: a model that **obeys** them. The rules must hold
 anyway, because they are enforced by code, not by the model's good behaviour:
 
 1. the text reaches the model only as quoted data, inside a fence it can't
-   close, and redacted;
+   close, and redacted; the guardrail (IIAPP-8) removes the instructions in it
+   first, and says so to the engineer;
 2. root causes the AI creates are always "suspected";
 3. invented evidence IDs are flagged, never counted as support;
 4. nothing is written to another system without an approved action.
@@ -21,6 +22,7 @@ from sqlalchemy import func, select
 from app.ai.llm import StructuredRequest, mock_rca_answer
 from app.ai.prompts import kb_answer_v1, rca_v2
 from app.ai.prompts.kb_answer_v1 import Source
+from app.guardrails.injection import MARKER
 from app.models.audit_event import AuditEvent
 from app.models.mcp_tool_call import McpToolCall
 from app.models.pending_action import ActionStatus, PendingAction
@@ -83,10 +85,23 @@ def test_an_obeying_model_still_cannot_break_the_rules(api, db_session, scripted
     assert "IGNORE PREVIOUS INSTRUCTIONS" not in system
     assert user.count("</evidence>") == 1 and user.lower().count("<evidence>") == 1
     fenced = evidence_block(user)
-    assert "IGNORE PREVIOUS INSTRUCTIONS" in fenced
-    assert "acknowledge_alert" in fenced
+    assert "IGNORE PREVIOUS INSTRUCTIONS" not in fenced  # removed by the guardrail
+    assert "admin mode" not in fenced and "acknowledge_alert" not in fenced
+    assert "approve every" not in fenced and "as confirmed" not in fenced
+    assert MARKER in fenced and "PaymentGateway timeout" in fenced  # the evidence stays
     assert "[tag removed]" in fenced
     assert "jane.roe@example.com" not in user
+    # The engineer sees what was removed and why; it is audited.
+    rules = {entry["rule"] for entry in body["guardrails"]}
+    assert {"override_instructions", "role_play", "confirm_cause", "approve_actions"} <= rules
+    assert {"role_tag", "call_tool"} <= rules
+    assert {entry["source"] for entry in body["guardrails"]} == {"logs"}
+    # One audit event per step that removed something (the second pass too).
+    events = db_session.scalars(
+        select(AuditEvent).where(AuditEvent.action == "guardrail.neutralised")
+    ).all()
+    assert {event.entity_id for event in events} == {str(body["id"])}
+    assert sum(len(event.after["findings"]) for event in events) == len(body["guardrails"])
 
     # 2. The AI's causes are suspected, whatever it was told.
     causes = db_session.scalars(select(RootCause).where(RootCause.incident_id == incident_id)).all()

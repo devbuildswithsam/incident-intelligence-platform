@@ -21,7 +21,9 @@ written to an external system without an **approved** action.
 > - **Advanced RAG:** Qdrant, hybrid search, query rewriting and re-ranking.
 > - **Evaluation:** LangSmith, Ragas and a CI quality gate, measured against the
 >   [v1 baseline](evaluation/baseline-v1/).
-> - **Security:** guardrails against prompt injection, supply-chain scanning in CI, audit.
+> - **Security:** guardrails against direct and indirect prompt injection (our own rules, measured:
+>   0 false positives on 9,133 ordinary texts; ADR 0028), an output check for unredacted data,
+>   per-user AI rate limits, supply-chain scanning in CI, audit.
 > - **Authentication and authorization:** JWT, RBAC with a permission matrix, agents that act
 >   only with the user's permissions.
 >

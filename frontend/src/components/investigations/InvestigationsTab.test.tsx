@@ -153,6 +153,7 @@ function makeInvestigation(overrides: Partial<Investigation> = {}): Investigatio
     created_at: '2026-11-28T10:29:00Z',
     prompt_version: 'rca_v1',
     agent_mode: 'single',
+    guardrails: [],
     provider: 'mock',
     model: 'mock-rca-1',
     evidence_hash: 'f'.repeat(64),

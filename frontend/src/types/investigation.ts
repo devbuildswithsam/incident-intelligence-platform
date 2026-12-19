@@ -2,6 +2,7 @@
 // root_cause.py, pending_action.py and backend/app/ai/rca_schema.py / citations.py.
 
 import type { McpToolCall, ToolEvidence } from './mcp'
+import type { GuardrailEntry } from './guardrails'
 
 /** `waiting`: a step asked the engineer something; nothing runs until the answer (OPS-64). */
 export type JobStatus = 'queued' | 'running' | 'succeeded' | 'failed' | 'waiting'
@@ -208,6 +209,8 @@ export interface Investigation {
   prompt_version: string
   /** IIAPP-7: one agent, or a supervisor with specialist agents (AGENT_MODE). */
   agent_mode: 'single' | 'multi'
+  /** IIAPP-8: what the guardrails removed from the evidence or the report. */
+  guardrails: GuardrailEntry[]
   provider: string | null
   model: string | null
   evidence_hash: string | null

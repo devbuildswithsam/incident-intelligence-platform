@@ -68,6 +68,12 @@ refused optional tool (knowledge, external tools, the question) is skipped
 and audited; a refused model call fails the investigation. The multi-agent
 graph (investigation_multi.py) runs these same steps inside its agents.
 
+**Guardrails (IIAPP-8, app/guardrails/):** before the model sees the evidence,
+instruction-like text in logs, passages, past incidents and tool results is
+replaced with a marker (indirect prompt injection), and the model's report is
+checked for unredacted data. What they did is saved on the investigation
+(`guardrails`), shown to the engineer and audited.
+
 **Limits (brief 7.2):** INVESTIGATION_MAX_STEPS and
 INVESTIGATION_TIMEOUT_SECONDS (app/workflows/graph_runner.py), and
 INVESTIGATION_TOKEN_BUDGET: no model call starts once the investigation's
@@ -203,6 +209,31 @@ def _refusal(context: JobContext, tool: Tool) -> str | None:
 def _require(context: JobContext, tool: Tool) -> None:
     investigation_id = int(context.payload["investigation_id"])
     toolbox.require(context.session, _agent(context), tool, investigation_id)
+
+
+def _guardrails(context: JobContext):
+    from app.guardrails.service import GuardrailLog  # services import the job system
+
+    return GuardrailLog(context.state.get("guardrails"))
+
+
+def _keep_guardrails(context: JobContext, log, since: int) -> None:
+    """Save what the guardrails did in this step: state, investigation, audit."""
+    if len(log.entries) == since:
+        return
+    context.state["guardrails"] = log.entries
+    investigation = _investigation(context)
+    investigation.guardrails = list(log.entries)
+    log.audit(context.session, "investigation", investigation.id, since)
+
+
+def _checked_report(context: JobContext, report: RcaReport, source: str) -> RcaReport:
+    """The report without unredacted data (the output guardrail)."""
+    log = _guardrails(context)
+    since = len(log.entries)
+    cleaned = log.check_output(report.model_dump(mode="json"), source)
+    _keep_guardrails(context, log, since)
+    return report if len(log.entries) == since else RcaReport.model_validate(cleaned)
 
 
 def _request(messages) -> StructuredRequest:
@@ -529,12 +560,20 @@ def preprocess(context: JobContext) -> str:
     summary = EvidenceService(context.session, total - len(block.text) - len(tools.text)).summary(
         investigation.incident_id
     )
-    evidence = summary.text + ("\n\n" + tools.text if tools.text else "")
+    # Indirect prompt injection (IIAPP-8): instructions hidden in the logs, the
+    # tool results or the reference material are removed before the model sees them.
+    log = _guardrails(context)
+    since = len(log.entries)
+    log_text = log.neutralise(summary.text, "logs")
+    tool_text = log.neutralise(tools.text, "tool_results") if tools.text else ""
+    knowledge_text = log.neutralise(block.text, "knowledge") if block.text else ""
+    _keep_guardrails(context, log, since)
+    evidence = log_text + ("\n\n" + tool_text if tool_text else "")
 
-    pack = evidence + ("\n\n" + block.text if block.text else "")
+    pack = evidence + ("\n\n" + knowledge_text if knowledge_text else "")
     digest = hashlib.sha256(pack.encode("utf-8")).hexdigest()
     investigation.evidence_hash = digest
-    investigation.evidence_chars = len(evidence) + len(block.text)
+    investigation.evidence_chars = len(evidence) + len(knowledge_text)
     investigation.evidence_truncated = (
         summary.truncated or bool(block.left_out) or bool(tools.left_out)
     )
@@ -557,8 +596,8 @@ def preprocess(context: JobContext) -> str:
     # the log evidence's IDs plus the retrieved items' own IDs (not IDs that
     # happen to be written inside a retrieved document).
     context.state["evidence"] = evidence
-    context.state["tool_block"] = tools.text
-    context.state["knowledge"] = block.text
+    context.state["tool_block"] = tool_text
+    context.state["knowledge"] = knowledge_text
     # IDs inside a tool's answer don't count: only the block's own EV-TOOL IDs.
     context.state["pack_ids"] = (
         summary.evidence_ids
@@ -567,6 +606,8 @@ def preprocess(context: JobContext) -> str:
     )
     context.state["evidence_hash"] = digest
     shortened = " (shortened to fit the size limit)" if summary.truncated else ""
+    removed = len(log.entries) - since
+    guarded = f" Guardrail: removed {removed} instruction-like text(s)." if removed else ""
     knowledge = ""
     if searches:
         knowledge = (
@@ -579,7 +620,7 @@ def preprocess(context: JobContext) -> str:
         external += f" ({len(tools.left_out)} didn't fit)." if tools.left_out else "."
     return (
         f"Redacted evidence summary: {len(summary.text):,} characters, "
-        f"{summary.groups_included} error group(s){shortened}.{external}{knowledge}"
+        f"{summary.groups_included} error group(s){shortened}.{external}{knowledge}{guarded}"
     )
 
 
@@ -677,6 +718,7 @@ def validate(context: JobContext) -> str:
             ) from second
         repaired = True
         context.state["model"] = response.model
+    report = _checked_report(context, report, "report")
     pack_ids = _pack_ids(context)
     check = check_citations(report, pack_ids, explain=_citation_explainer(context))
     context.state["report"] = report.model_dump(mode="json")
@@ -746,8 +788,12 @@ def refine_retrieve(context: JobContext) -> str:
         second_pass.claim_keywords(context.state["report"], check),
     )
     pack_ids = [*first_pack, *extra.summary_ids, *extra.evidence_ids]
+    log = _guardrails(context)
+    since = len(log.entries)
+    extra_text = log.neutralise(extra.evidence, "logs")
+    _keep_guardrails(context, log, since)
     # The external tool results stay in the evidence for the second analysis.
-    context.state["second_evidence"] = extra.evidence + ("\n\n" + tools if tools else "")
+    context.state["second_evidence"] = extra_text + ("\n\n" + tools if tools else "")
     context.state["second_pack_ids"] = list(dict.fromkeys(pack_ids))
     context.state["extra_lines"] = len(extra.evidence_ids)
     searched = f" (searched the logs for: {', '.join(extra.keywords)})" if extra.keywords else ""
@@ -835,6 +881,7 @@ def refine_analyse(context: JobContext) -> str:
             context, f"the answer was not a valid report ({len(error.problems)} problem(s))"
         )
 
+    report = _checked_report(context, report, "report")
     pack_ids = context.state["second_pack_ids"]
     check = as_json(check_citations(report, pack_ids, explain=_citation_explainer(context)))
     second_report = report.model_dump(mode="json")

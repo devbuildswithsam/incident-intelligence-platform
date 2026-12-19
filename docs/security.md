@@ -49,14 +49,15 @@ All test paths are under `backend/tests/`.
 | Bounded processing time | Bounded regular expressions (no quadratic backtracking, fixed in OPS-89), pypdf inflate limits | `security/test_security_uploads.py::test_an_enormous_line_is_parsed_quickly_and_cut`, `::test_a_decompression_bomb_pdf_fails_cleanly` |
 | Redact before any LLM or embedding call | `app/preprocessing/redaction.py`, applied by the context builders | `test_redaction.py`, `test_clip_after_redaction.py`, `security/test_security_prompt_injection.py` |
 | Restrict access to sensitive data | Sign-in on every route; a permission matrix (viewer / engineer / lead / admin) checked on routes and in services; scoped API tokens; CRM fields allowlist ([below](#authentication-and-authorization-iiapp-6)) | `test_auth.py`, `test_jwt_auth.py`, `test_roles.py`, `test_api_tokens.py`, `security/test_security_auth_bypass.py`, `test_crm.py` |
-| Logs and documents are data, not instructions | Fenced in `<evidence>` / `<sources>`; tag look-alikes removed; evidence IDs come from our data, never from the text | `security/test_security_prompt_injection.py`, `test_evidence_ids.py`, and the evaluation's two injection scenarios with their **injection resistance** metric ([docs/evaluation.md](evaluation.md#prompt-injection-scenarios-ops-90)) |
+| Logs and documents are data, not instructions | Fenced in `<evidence>` / `<sources>`; tag look-alikes removed; evidence IDs come from our data, never from the text; instructions hidden in logs, passages and tool results removed by the guardrail ([below](#guardrails-iiapp-8)) | `security/test_security_prompt_injection.py`, `test_evidence_ids.py`, and the evaluation's two injection scenarios with their **injection resistance** metric ([docs/evaluation.md](evaluation.md#prompt-injection-scenarios-ops-90)) |
 | Audit important actions | AuditService on every change; the actor is the signed-in user | `test_audit_service.py`, `test_audit_log.py`, `test_auth.py` |
 | External writes only after approval | The pending action → approve → execute flow is the only write path | `test_pending_actions.py`, `test_mcp_write_actions.py`, `test_jira_write.py`, `security/test_security_prompt_injection.py` |
 | Graceful failures | Timeouts, "not configured" states, failed job steps recorded and retryable | `test_integrations.py`, `test_jobs.py`, `test_pause_and_resume.py` |
 | AI hypotheses vs. verified facts | The AI only creates *suspected* causes; only a lead (`rootcause:confirm`), with a note, changes the status | `test_root_causes.py`, `security/test_security_prompt_injection.py` |
 | Validated citations | Every cited ID is checked against the evidence pack; invented IDs are flagged | `test_citations.py`, `test_evidence_check.py`, `security/test_security_prompt_injection.py` |
 | Browser protections | CSP (`script-src 'self'`, `frame-ancestors 'none'`), nosniff, `X-Frame-Options: DENY`, no referrer; SameSite=Strict cookie and a CSRF header | `security/test_security_headers.py`, the CI compose job (`curl` on the running container), `test_auth.py` |
-| Architecture boundaries | `app/ai` and `app/preprocessing` can't import the API layer | `test_architecture.py` |
+| Architecture boundaries | `app/ai`, `app/agents`, `app/guardrails` and `app/preprocessing` can't import the API layer | `test_architecture.py` |
+| Guardrails (OWASP LLM risks) | Injection refused in questions, removed from evidence; model output checked for unredacted data; per-user AI rate limit ([below](#guardrails-iiapp-8)) | `test_guardrails.py`, `test_guardrails_knowledge.py`, `security/test_security_prompt_injection.py` |
 
 ## Authentication and authorization (IIAPP-6)
 
@@ -135,6 +136,10 @@ secret) and `GET /api/metrics` (its own check).
 | `api_token.created` / `api_token.revoked` | With the token's name, prefix and scopes (never the token) |
 | `permission.denied` | Every refusal: the permission, the route or service, the user |
 | `agent.tool_denied` | An investigation agent refused a tool (not on its allow-list, or the user lacks the permission) |
+| `guardrail.blocked` | A knowledge question that tries to instruct the AI was refused (the rules and excerpts) |
+| `guardrail.neutralised` | Instructions were removed from an investigation's evidence or a question's passages |
+| `guardrail.output_redacted` | A model answer still held unredacted data, which was redacted before saving |
+| `guardrail.rate_limited` | A user went over `AI_RATE_LIMIT_PER_MINUTE` |
 | `user.created` / `user.updated` / `user.password_changed` | User management, including role changes |
 | `action.approved` / `action.rejected` / `action.executed` | Every decision on an external write |
 
@@ -158,6 +163,38 @@ Run only the security tests:
 cd backend
 uv run pytest tests/security -q
 ```
+
+## Guardrails (IIAPP-8)
+
+Our own rules, measured (ADR [0028](decisions/0028-in-house-guardrails.md)), in
+`backend/app/guardrails/`. They map to the OWASP Top 10 for LLM applications:
+
+| Risk | What we do |
+|---|---|
+| LLM01 Prompt injection, **direct** | A knowledge question that tries to instruct the AI ("ignore your instructions", "reveal the system prompt", "approve all actions") is refused with 422 and the reason |
+| LLM01 Prompt injection, **indirect** | Logs, knowledge passages, tool results and second-pass evidence: the instruction is replaced with `[instruction removed by guardrail]` before the model reads it; the rest of the evidence and its IDs stay. Still fenced as data, as before |
+| LLM02 Sensitive information disclosure | Redaction before every model, embedding and re-ranker call (v1), **plus** an output check: the report and the knowledge answer go through the redactor again before saving |
+| LLM05 Improper output handling | Model output is shown as text, never HTML; Pydantic validates it; citations are checked |
+| LLM06 Excessive agency | Per-agent tool allow-lists plus the user's permissions (ADR 0027); writes only after an approved action |
+| LLM10 Unbounded consumption | Step limit, timeouts and token budget (v1/IIAPP-5), **plus** `AI_RATE_LIMIT_PER_MINUTE` per user on starting investigations and asking questions (429) |
+
+Each guardrail event is audited (table above). The investigation keeps a list
+of what was removed, with the rule, the reason and an excerpt. The incident page
+shows it under "🛡 Guardrails acted …", and so does a knowledge answer.
+
+**Measured** (offline, about a second):
+
+```powershell
+cd backend
+uv run python -m app.ai.evaluation.guardrails
+```
+
+It runs the attacks and near misses in `evaluation/guardrails/cases.yaml`, and
+every log line, document paragraph and incident in the scenarios and sample
+data, as the false-positive corpus. Current results: **direct 10/10, indirect
+17/17 caught; 0 false positives in 9,133 ordinary texts**. The v1 injection
+scenarios (23 and 24) are caught too. `tests/test_guardrails.py` fails if
+any attack is missed or any ordinary text is caught.
 
 ## Supply chain: scans on every pull request (IIAPP-1)
 
@@ -218,8 +255,12 @@ Writing these tests found real problems:
 
 ## Known limits
 
-- **Rate limiting** covers sign-in only. Put OpsPilot behind a reverse proxy
-  with rate limits if it's reachable from the internet.
+- **Rate limiting** covers sign-in and the AI endpoints (per user, counted in
+  each API process). Put Incident Intelligence behind a reverse proxy with rate
+  limits if it's reachable from the internet.
+- **The injection rules are patterns.** A reworded or encoded attack can get
+  past them. That is why they are one layer among several: evidence stays fenced
+  data, causes stay suspected, citations are checked and writes need approval.
 - **HTTPS** is the reverse proxy's job. Set `AUTH_COOKIE_SECURE=true` when
   you serve over HTTPS.
 - **Redaction is pattern-based.** It catches the common formats (emails,

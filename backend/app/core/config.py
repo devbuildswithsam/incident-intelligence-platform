@@ -561,6 +561,9 @@ class Settings(BaseSettings):
     # graph like v1's pipeline; "multi": a supervisor and specialist agents.
     # Both are capped by INVESTIGATION_MAX_STEPS and the other limits above.
     agent_mode: Literal["single", "multi"] = "single"
+    # Guardrails (IIAPP-8, ADR 0028): AI requests (start an investigation, ask
+    # the knowledge base) per signed-in user per minute; 0 = no limit.
+    ai_rate_limit_per_minute: int = Field(default=20, ge=0, le=1000)
     # Evaluation judge for Ragas and the RCA judge (IIAPP-9, ADR 0022).
     # "mock" (free, offline) by default; "ollama" for a local model.
     eval_judge_provider: Literal["mock", "ollama", "groq", "gemini"] = "mock"
