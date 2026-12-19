@@ -3,8 +3,8 @@
 - **Status:** Accepted (decided in `PROJECT_BRIEF.md` section 6; recorded under IIAPP-1).
 - **Date:** 2026-12-19
 - **Jira:** IIAPP-1 (adopted in IIAPP-2, IIAPP-5, IIAPP-7). Supersedes the provider part of
-  [0008](0008-investigation-pipeline-and-rca-schema.md) and the orchestration part of
-  [0014](0014-agent-workflow-orchestration.md) once those stories land.
+  [0008](0008-investigation-pipeline-and-rca-schema.md) (done in IIAPP-2) and the
+  orchestration part of [0014](0014-agent-workflow-orchestration.md) once IIAPP-5 lands.
 
 ## Context
 
@@ -24,10 +24,19 @@ the tools found in real enterprise AI apps.
 
 - **LangChain** (`langchain` 1.x, `langchain-core`) for chat models, prompt templates,
   tools and **Pydantic structured output**. Providers through their integration
-  packages: `langchain-groq`, `langchain-google-genai`, `langchain-ollama`
-  (and `langchain-openai` for any other OpenAI-compatible API). Tests and offline runs
-  use `GenericFakeChatModel` from `langchain_core.language_models.fake_chat_models`.
+  packages: `langchain-groq`, `langchain-google-genai`, `langchain-ollama`.
   Retries with `.with_retry(...)`, fallback model with `.with_fallbacks([...])`.
+- **As built in IIAPP-2** (`backend/app/ai/llm/`): `build_llm(settings)` returns a
+  `ChatLlm` for `LLM_PROVIDER` (mock, groq, gemini, ollama). Its `generate_structured`
+  calls `with_structured_output(schema, method=..., include_raw=True)` and returns the
+  raw answer text, so the existing validate-then-repair-once flow and the citation
+  check stay as they were. SDK exceptions become our own error kinds
+  (`app/ai/errors.py`); the SDKs' own retries are off so ours can count attempts for
+  `llm_calls`. The offline mock is our own `MockChatModel` (a `BaseChatModel`), not
+  `GenericFakeChatModel`: the fake has no structured output, and the mock must keep
+  v1's answers so the evaluation stays comparable with the baseline. Prompts are
+  `ChatPromptTemplate`s whose text is unchanged from v1 (the system prompt is a fixed
+  `SystemMessage`, because its JSON examples contain braces).
 - **LangGraph** (`langgraph` 1.x) for the investigation as a `StateGraph`:
   `interrupt()` / `Command(resume=...)` for "ask the engineer", the **Postgres
   checkpointer** (`langgraph-checkpoint-postgres`) for state that survives restarts,

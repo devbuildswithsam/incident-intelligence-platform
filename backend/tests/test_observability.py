@@ -1,21 +1,24 @@
-"""Observability (OPS-91): request IDs, log format, /api/metrics, Langfuse tracing."""
+"""Observability (OPS-91, IIAPP-2): request IDs, log format, /api/metrics, LangSmith tracing."""
 
-import base64
 import json
 import logging
-from dataclasses import replace
 
+import langsmith
 import pytest
+import requests
 from fastapi.testclient import TestClient
+from langchain_core.messages import HumanMessage, SystemMessage
+from langsmith.run_helpers import get_tracing_context
 from pydantic import SecretStr
 
-from app.ai import tracing
-from app.ai.providers import LLMRateLimited, Message, MockProvider, StructuredRequest
+from app.ai.llm import LLMResponse, MockLlm, StructuredRequest
+from app.ai.llm import tracing as llm_tracing
+from app.ai.rca_schema import RcaReport
 from app.api.middleware import HEADER, route_of
 from app.core.config import Settings, get_settings
 from app.core.logging import JsonFormatter, RequestIdFilter, configure_logging
 from app.core.metrics import REQUESTS
-from app.core.request_context import current_request_id, using_request_id
+from app.core.request_context import acting_as, current_request_id, using_request_id
 from app.jobs.registry import JobStepDef, JobType, register
 from app.main import create_app
 from app.models.incident import Incident
@@ -143,7 +146,7 @@ def test_configure_logging_is_idempotent():
 def test_log_settings_have_safe_defaults():
     assert Settings.model_fields["log_format"].default == "text"
     assert Settings.model_fields["log_level"].default == "INFO"
-    assert Settings.model_fields["langfuse_enabled"].default is False
+    assert Settings.model_fields["langsmith_tracing"].default is False
 
 
 # --- Jobs keep the request ID -----------------------------------------------------------------
@@ -206,10 +209,9 @@ def test_metrics_count_jobs_and_llm_calls(client, db_session):
     job = Job(type="demo", payload={})
     db_session.add_all([incident, job])
     db_session.flush()
-    service = LlmService(db_session, MockProvider(), prices={})
+    service = LlmService(db_session, MockLlm(), prices={})
     service.generate_structured(
-        StructuredRequest([Message("user", "hi")], {"type": "object"}, "x"),
-        CallContext(purpose="rca"),
+        StructuredRequest([HumanMessage("hi")], RcaReport), CallContext(purpose="rca")
     )
 
     body = client.get("/api/metrics").text
@@ -246,36 +248,49 @@ def test_without_a_metrics_token_a_bearer_is_not_enough(client, db_session, monk
     assert response.status_code == 401
 
 
-# --- Langfuse ---------------------------------------------------------------------------------
+# --- LangSmith tracing (IIAPP-2) --------------------------------------------------------------
 
-LANGFUSE = {
-    "langfuse_enabled": True,
-    "langfuse_host": "http://langfuse.example.test/",
-    "langfuse_public_key": "pk-lf-test",
-    "langfuse_secret_key": SecretStr("sk-lf-test"),
-}
-# Something the redactor removes: it must never reach Langfuse.
+# Something the redactor removes: it must never reach LangSmith.
 SECRET_EMAIL = "jordan.fictional@example.com"
+LANGSMITH = {"langsmith_tracing": True, "langsmith_api_key": SecretStr("lsv2-test")}
 
 
-class FakeLangfuse:
-    def __init__(self, status: int = 207, error: Exception | None = None) -> None:
-        self.status, self.error = status, error
-        self.requests: list = []
+class CapturedLangSmith:
+    """A real LangSmith client whose HTTP calls are kept here instead of sent."""
 
-    def __call__(self, request, timeout):
-        self.requests.append((request, timeout))
-        if self.error:
-            raise self.error
-        return self.status
+    def __init__(self, fail: bool = False) -> None:
+        self.bodies: list[bytes] = []
+        self.fail = fail
+        self.client = langsmith.Client(
+            api_key="lsv2-test",
+            api_url="http://langsmith.example.test",
+            hide_inputs=llm_tracing.scrub,
+            hide_outputs=llm_tracing.scrub,
+            auto_batch_tracing=False,  # send each run at once, so the test can read it
+        )
+        self.client.session.request = self._request
 
-    def batches(self) -> list[list[dict]]:
-        return [json.loads(request.data)["batch"] for request, _ in self.requests]
+    def _request(self, method, url, **kwargs):
+        body = kwargs.get("data") or kwargs.get("json") or b""
+        self.bodies.append(body if isinstance(body, bytes) else json.dumps(body).encode())
+        if self.fail:
+            raise ConnectionError("LangSmith is down")
+        response = requests.Response()
+        response.status_code, response._content = 200, b"{}"
+        return response
+
+    def sent(self) -> bytes:
+        return b"\n".join(self.bodies)
 
 
 @pytest.fixture
-def langfuse_settings() -> Settings:
-    return get_settings().model_copy(update=LANGFUSE)
+def langsmith_on(monkeypatch) -> CapturedLangSmith:
+    """Tracing switched on through the settings, sent to a captured client."""
+    captured = CapturedLangSmith()
+    for key, value in LANGSMITH.items():
+        monkeypatch.setattr(get_settings(), key, value)
+    monkeypatch.setattr(llm_tracing, "_client", lambda *_: captured.client)
+    return captured
 
 
 @pytest.fixture
@@ -295,136 +310,102 @@ def investigation(db_session) -> Investigation:
 def _request() -> StructuredRequest:
     return StructuredRequest(
         [
-            Message("system", "You are an SRE assistant."),
-            Message("user", f"Evidence EV-LOG-1:2 mailed to {SECRET_EMAIL}"),
+            SystemMessage("You are an SRE assistant."),
+            HumanMessage(f"Evidence EV-LOG-1:2 mailed to {SECRET_EMAIL}"),
         ],
-        {"type": "object"},
-        "rca",
+        RcaReport,
     )
 
 
-def test_langfuse_is_off_by_default():
-    assert tracing.make_tracer(get_settings()) is None
+def test_langsmith_is_off_by_default():
+    assert get_settings().langsmith_tracing is False
+    assert not llm_tracing.tracing_enabled(Settings(_env_file=None, langsmith_tracing=True))
 
 
-def test_langfuse_needs_host_and_keys(langfuse_settings):
-    assert tracing.make_tracer(langfuse_settings) is not None
-    assert tracing.make_tracer(langfuse_settings.model_copy(update={"langfuse_host": None})) is None
-    assert tracing.make_tracer(
-        langfuse_settings.model_copy(update={"langfuse_enabled": False})
-    ) is (None)
+def test_off_means_off_even_with_langsmith_environment_variables(monkeypatch):
+    # Our settings are the only switch: a stray LANGSMITH_TRACING=true does nothing.
+    monkeypatch.setenv("LANGSMITH_TRACING", "true")
+    with llm_tracing.langsmith_context(get_settings(), sample_key="x", tags=[], metadata={}):
+        assert get_tracing_context()["enabled"] is False
+
+
+@pytest.mark.parametrize(("rate", "expected"), [(0.0, False), (1.0, True)])
+def test_sampling_all_or_nothing(rate, expected):
+    assert all(llm_tracing.sampled(f"investigation-{n}", rate) is expected for n in range(50))
+
+
+def test_sampling_keeps_an_investigations_calls_together():
+    keys = [f"investigation-{n}" for n in range(2000)]
+    first = [llm_tracing.sampled(key, 0.25) for key in keys]
+
+    assert first == [llm_tracing.sampled(key, 0.25) for key in keys]  # same answer every time
+    assert 0.2 < sum(first) / len(keys) < 0.3  # about a quarter
+
+
+def test_scrub_redacts_messages_models_and_dataclasses():
+    scrubbed = llm_tracing.scrub(
+        {
+            "input": [HumanMessage(f"to {SECRET_EMAIL}")],
+            "output": LLMResponse(text=SECRET_EMAIL, provider="mock", model="m"),
+        }
+    )
+    assert SECRET_EMAIL not in repr(scrubbed)
+    assert "EMAIL" in scrubbed["input"][0].content
 
 
 @pytest.mark.usefixtures("require_database")
-def test_each_investigation_is_one_trace_of_redacted_generations(
-    db_session, investigation, langfuse_settings
+def test_a_traced_call_carries_its_labels_and_only_redacted_text(
+    db_session, investigation, langsmith_on
 ):
-    fake = FakeLangfuse()
-    tracer = tracing.LangfuseTracer(langfuse_settings, fake)
-    service = LlmService(db_session, MockProvider(), prices={}, tracer=tracer)
-    context = CallContext("rca", "rca-v1", investigation.id, investigation.job_id)
-
-    with using_request_id("trace-req-1"):
-        service.generate_structured(_request(), context)
-        service.generate_structured(_request(), replace(context, purpose="second_pass"))
-
-    assert len(fake.requests) == 2
-    request, timeout = fake.requests[0]
-    assert request.full_url == "http://langfuse.example.test/api/public/ingestion"
-    assert request.get_method() == "POST"
-    assert (
-        request.get_header("Authorization")
-        == "Basic " + base64.b64encode(b"pk-lf-test:sk-lf-test").decode()
-    )
-    assert timeout == langfuse_settings.langfuse_timeout_seconds
-
-    trace_ids = set()
-    for batch in fake.batches():
-        trace, generation = batch
-        assert trace["type"] == "trace-create" and generation["type"] == "generation-create"
-        trace_ids |= {trace["body"]["id"], generation["body"]["traceId"]}
-        body = generation["body"]
-        assert body["model"] == "mock-rca-1"
-        assert body["usage"]["unit"] == "TOKENS" and body["usage"]["input"] > 0
-        assert body["metadata"]["request_id"] == "trace-req-1"
-        assert body["metadata"]["investigation_id"] == investigation.id
-        assert body["level"] == "DEFAULT"
-        assert "EV-LOG-1:2" in body["input"][1]["content"]
-    assert trace_ids == {f"opspilot-investigation-{investigation.id}"}  # one trace
-    assert [b[1]["body"]["name"] for b in fake.batches()] == ["rca", "second_pass"]
-    everything = json.dumps(fake.batches())
-    assert SECRET_EMAIL not in everything  # redacted before it left
-
-
-@pytest.mark.usefixtures("require_database")
-def test_a_failed_call_is_traced_as_an_error(db_session, investigation, langfuse_settings):
-    class Failing:
-        name, model = "api.example.test", "test-model"
-
-        def generate_structured(self, request):
-            raise LLMRateLimited("rate limit reached (HTTP 429).")
-
-    fake = FakeLangfuse()
-    service = LlmService(
-        db_session, Failing(), prices={}, tracer=tracing.LangfuseTracer(langfuse_settings, fake)
-    )
-    with pytest.raises(LLMRateLimited):
+    service = LlmService(db_session, MockLlm(lambda request: f'{{"summary": "{SECRET_EMAIL}"}}'))
+    with using_request_id("req-trace-1"):
         service.generate_structured(
-            _request(), CallContext("rca", investigation_id=investigation.id)
+            _request(),
+            CallContext("rca", prompt_version="rca_v2", investigation_id=investigation.id),
         )
 
-    [[_, generation]] = fake.batches()
-    assert generation["body"]["level"] == "ERROR"
-    assert "rate_limited" in generation["body"]["statusMessage"]
-    assert generation["body"]["output"] is None
+    sent = langsmith_on.sent()
+    assert sent, "nothing was traced"
+    assert SECRET_EMAIL.encode() not in sent  # neither the prompt nor the answer
+    assert b"<EMAIL_1>" in sent
+    for label in (b"purpose:rca", b"prompt:rca_v2", b"req-trace-1", b'"rca_report"'):
+        assert label in sent
 
 
 @pytest.mark.usefixtures("require_database")
-@pytest.mark.parametrize(
-    "fake", [FakeLangfuse(error=TimeoutError()), FakeLangfuse(error=OSError()), FakeLangfuse(500)]
-)
-def test_a_broken_langfuse_never_breaks_the_call(
-    db_session, investigation, langfuse_settings, fake, caplog
-):
-    service = LlmService(
-        db_session,
-        MockProvider(),
-        prices={},
-        tracer=tracing.LangfuseTracer(langfuse_settings, fake),
-    )
-    with caplog.at_level(logging.WARNING, logger="app.ai.tracing"):
-        response = service.generate_structured(
-            _request(), CallContext("rca", investigation_id=investigation.id)
-        )
+def test_the_trace_names_the_users_role_never_the_user(db_session, langsmith_on):
+    AuthService(db_session).create_user("analyst@example.com", PASSWORD, Role.ENGINEER)
 
-    assert response.text  # the answer still came back
-    assert len(fake.requests) == 1
-    assert "Langfuse trace not" in caplog.text
-    assert "sk-lf-test" not in caplog.text
+    with acting_as("analyst@example.com"):
+        LlmService(db_session, MockLlm()).generate_structured(_request(), CallContext("kb_answer"))
+
+    sent = langsmith_on.sent()
+    assert b"role:engineer" in sent and b"analyst@example.com" not in sent
 
 
 @pytest.mark.usefixtures("require_database")
-def test_calls_outside_an_investigation_are_not_traced(db_session, langfuse_settings):
-    fake = FakeLangfuse()
-    service = LlmService(
-        db_session,
-        MockProvider(),
-        prices={},
-        tracer=tracing.LangfuseTracer(langfuse_settings, fake),
-    )
-    service.generate_structured(_request(), CallContext("connection_check"))
-    assert fake.requests == []
-
-
-@pytest.mark.usefixtures("require_database")
-def test_with_langfuse_off_nothing_is_sent(db_session, investigation, monkeypatch):
-    fake = FakeLangfuse()
-    monkeypatch.setattr(tracing, "sender", fake)
-    service = LlmService(db_session, MockProvider(), prices={})
-    service.generate_structured(_request(), CallContext("rca", investigation_id=investigation.id))
-    assert fake.requests == []
-
-    for key, value in LANGFUSE.items():  # switched on through the settings: sent
+def test_a_broken_langsmith_never_breaks_the_call(db_session, investigation, monkeypatch):
+    broken = CapturedLangSmith(fail=True)
+    for key, value in LANGSMITH.items():
         monkeypatch.setattr(get_settings(), key, value)
-    service.generate_structured(_request(), CallContext("rca", investigation_id=investigation.id))
-    assert len(fake.requests) == 1
+    monkeypatch.setattr(llm_tracing, "_client", lambda *_: broken.client)
+
+    response = LlmService(db_session, MockLlm()).generate_structured(
+        _request(), CallContext("rca", investigation_id=investigation.id)
+    )
+
+    assert "Mock analysis" in response.text
+    assert broken.bodies  # it tried
+
+
+@pytest.mark.usefixtures("require_database")
+def test_an_unsampled_investigation_is_not_traced(
+    db_session, investigation, langsmith_on, monkeypatch
+):
+    monkeypatch.setattr(get_settings(), "langsmith_tracing_sampling_rate", 0.0)
+
+    LlmService(db_session, MockLlm()).generate_structured(
+        _request(), CallContext("rca", investigation_id=investigation.id)
+    )
+
+    assert langsmith_on.bodies == []

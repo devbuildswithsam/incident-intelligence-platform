@@ -10,21 +10,24 @@ hand-written ground truth are sent. No logs or documents.
 """
 
 import json
-from typing import Any
+from typing import Any, ClassVar
+
+from langchain_core.messages import HumanMessage, SystemMessage
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.ai.evaluation.scenarios import GroundTruth
-from app.ai.providers.base import Message, StructuredRequest
+from app.ai.llm import StructuredRequest
 
-SCHEMA_NAME = "match_verdict"
-SCHEMA: dict[str, Any] = {
-    "type": "object",
-    "properties": {
-        "same": {"type": "boolean"},
-        "reason": {"type": "string", "maxLength": 300},
-    },
-    "required": ["same", "reason"],
-    "additionalProperties": False,
-}
+
+class MatchVerdict(BaseModel):
+    """The judge's answer: does the candidate name the same root cause?"""
+
+    schema_name: ClassVar[str] = "match_verdict"
+    model_config = ConfigDict(extra="forbid")
+
+    same: bool
+    reason: str = Field(max_length=300)
+
 
 SYSTEM = (
     "You grade an incident investigation. You get the known root cause of an incident and "
@@ -45,11 +48,10 @@ def build_request(truth: GroundTruth, cause: dict[str, Any]) -> StructuredReques
     candidate = candidate.replace("<", "‹").replace(">", "›")  # can't close the fence
     return StructuredRequest(
         messages=[
-            Message("system", SYSTEM),
-            Message("user", f"{known}\n\n<candidate>\n{candidate}\n</candidate>"),
+            SystemMessage(SYSTEM),
+            HumanMessage(f"{known}\n\n<candidate>\n{candidate}\n</candidate>"),
         ],
-        schema=SCHEMA,
-        schema_name=SCHEMA_NAME,
+        schema=MatchVerdict,
     )
 
 

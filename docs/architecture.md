@@ -28,7 +28,7 @@ flowchart LR
         monitoring["mcp-monitoring<br/>mock external monitoring (MCP)<br/>:8002"]
     end
 
-    llm["LLM provider<br/>mock (default) · Gemini / Groq · Ollama"]
+    llm["Chat model via LangChain<br/>mock (default) · Groq · Gemini · Ollama"]
     emb["Embedding provider<br/>mock (default) · Ollama · hosted"]
 
     aiclient([AI client<br/>Claude Code / Desktop])
@@ -59,7 +59,7 @@ flowchart LR
 | **CRM context** | Not a container: customer and order context (OPS-81). `IntegrationService.crm_references` finds `ORD-…` / `CUST-…` references in the incident and its log messages (`LogEntryRepository.messages_matching`). The CRM adapter looks them up and answers only `CRM_FIELDS`, never personal fields. The answers are then redacted, recorded and cited like other integration reads | `backend/app/integrations/adapters/crm/` |
 | **Alert triggers** | Not a container: Grafana alerts open incidents (OPS-80). The webhook (`POST /api/integrations/grafana/webhook`, Bearer secret) and the optional worker polling (`GRAFANA_POLL_SECONDS`) both parse alerts into `AlertNotice`s. `AlertTriggerService` creates or updates the open incident for each alert's fingerprint (a partial unique index prevents duplicates) and audits it. It never changes an incident's status | `backend/app/integrations/adapters/grafana/alerts.py`, `backend/app/services/alert_trigger_service.py`, `backend/app/api/integrations.py` |
 | **db** | PostgreSQL 16 with the pgvector extension: all data, the job queue, the audit log and the vectors | `backend/app/models/`, `backend/alembic/` |
-| **LLM provider** | Writes RCA reports and knowledge answers. `mock` by default (offline, no key); any OpenAI-compatible API (Gemini, Groq, a local Ollama) through one adapter ([ADR 0008](decisions/0008-investigation-pipeline-and-rca-schema.md)) | `backend/app/ai/providers/` |
+| **Chat model** | Writes RCA reports and knowledge answers. Called through LangChain (IIAPP-2, [ADR 0019](decisions/0019-langchain-and-langgraph.md)): `build_llm` picks `mock` (default, offline, no key), Groq, Gemini or a local Ollama from `LLM_PROVIDER`. `ChatLlm.generate_structured` asks for structured output (`with_structured_output`), maps SDK errors to `app/ai/errors.py`, retries 429/5xx/timeouts with backoff and can fall back to a second model. `LlmService` records every call in `llm_calls` and traces it to LangSmith when switched on ([ADR 0021](decisions/0021-langsmith-tracing-and-experiments.md)) | `backend/app/ai/llm/`, `backend/app/services/llm_service.py` |
 | **Embedding provider** | Turns redacted text into vectors. `mock` by default (a hashing embedder, keyword-level); Ollama or a hosted OpenAI-compatible API for real semantic search ([ADR 0011](decisions/0011-rag-chunking-embeddings-and-pgvector.md)) | `backend/app/ai/embeddings/` |
 
 There is no Redis, no message broker and no separate vector database: the job
@@ -79,7 +79,7 @@ flowchart TB
     scripts["app/scripts/<br/>seed, load_documents, embed_incidents, reembed, …"]
 
     subgraph pure["Plain Python (no FastAPI, no app.api)"]
-        ai["app/ai/<br/>LLM + embedding providers, prompts,<br/>RCA schema, citation check, evaluation"]
+        ai["app/ai/<br/>chat models (LangChain) + embedding providers,<br/>prompts, RCA schema, citation check, evaluation"]
         pre["app/preprocessing/<br/>parsers, redaction, templates, grouping,<br/>change detection, document extraction, chunking"]
     end
     evidence["app/evidence/<br/>evidence IDs, timeline, evidence summary,<br/>incident profile, knowledge block"]
@@ -318,7 +318,7 @@ questions past their deadline.
 | Only signed-in users (with `AUTH_ENABLED`) | One app-wide dependency (`app/api/security.py`) checks the session cookie before every route; only `@public` routes are open, and a test lists every route to prove it. Writes need an `X-Requested-With` header (CSRF). The audit actor is the signed-in user ([ADR 0017](decisions/0017-authentication.md)). On by default; in the UI, `<RequireAuth>` sends signed-out visitors to `/login` and `<Can role>` hides controls a role may not use. Scripts, CI and MCP clients send a personal API token (`Authorization: Bearer opk_…`, stored as a hash) |
 | Roles: viewer reads, engineer works incidents, admin manages users | The same check compares the user's role with the route's rule: reads need a viewer, writes an engineer, unless a route is marked `@role(...)`. Optional four-eyes rule for approving actions (`REQUIRE_SECOND_APPROVER`) |
 | Everything important is audited | `AuditService` writes `audit_events` for incidents, uploads, markers, investigations, root causes, actions, feedback, resolutions, documents and knowledge questions |
-| Observability never leaks data | `/api/metrics` holds counts and durations only, admins or `METRICS_TOKEN` when sign-in is on; Langfuse (off by default) receives redacted text only and can never stop an investigation ([ADR 0018](decisions/0018-observability.md)). Every request and job has a request ID in its log lines |
+| Observability never leaks data | `/api/metrics` holds counts and durations only, admins or `METRICS_TOKEN` when sign-in is on; LangSmith tracing (off by default, sampled) receives redacted text only, is redacted once more on the way out and can never stop an investigation ([ADR 0021](decisions/0021-langsmith-tracing-and-experiments.md)). Every request and job has a request ID in its log lines |
 | Limits on input | Upload size and type limits (logs and documents), PDF page limit, evidence size limit, all from settings |
 | Self-hostable, no paid services | Mock LLM, mock embedder and mock executor are the defaults; all ports are bound to `127.0.0.1` |
 

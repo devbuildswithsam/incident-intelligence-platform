@@ -10,7 +10,7 @@ import json
 import pytest
 from sqlalchemy import select
 
-from app.ai.providers.mock import MockProvider, mock_rca_answer
+from app.ai.llm import MockLlm, mock_rca_answer
 from app.core.config import InvestigationToolCall, McpServerSetting, get_settings
 from app.evidence.tool_context import (
     HEADER,
@@ -237,7 +237,7 @@ def test_citing_a_tool_result_the_model_was_not_shown(api, servers, monkeypatch)
     servers()  # no tools: EV-TOOL-1 was never in the pack
 
     answer_fn = lambda request: _with_tool_citation(mock_rca_answer(request))  # noqa: E731
-    monkeypatch.setattr(investigation_job, "make_provider", lambda: MockProvider(answer_fn))
+    monkeypatch.setattr(investigation_job, "make_llm", lambda: MockLlm(answer_fn))
     body = start(api, incident(api)).json()
 
     invalid = [

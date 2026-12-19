@@ -2,7 +2,7 @@
 
 Before any text leaves OpsPilot, redaction replaces personal data and
 secrets with placeholders such as `<EMAIL_1>`. This applies to text sent to
-an LLM, an embedding provider, Langfuse or an MCP client. The built-in rules
+an LLM, an embedding provider, LangSmith or an MCP client. The built-in rules
 cover:
 - emails, phone numbers and card numbers;
 - tokens, keys and passwords;

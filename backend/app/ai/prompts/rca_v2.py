@@ -17,7 +17,8 @@ Never edit a released prompt in place: copy it to rca_v3 and change the copy.
 
 import re
 
-from app.ai.providers import Message
+from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage
+from langchain_core.prompts import ChatPromptTemplate
 
 VERSION = "rca_v2"
 USES_KNOWLEDGE = True  # the job adds the <knowledge> block (rca_v1 has none)
@@ -91,28 +92,27 @@ def _fence_safe(text: str) -> str:
     return _FENCE_TAG.sub("[tag removed]", text)
 
 
-def build_messages(evidence: str, knowledge: str = "") -> list[Message]:
+# The system prompt is a fixed message (its JSON examples contain braces); the
+# user message is a template filled with the fenced evidence.
+PROMPT = ChatPromptTemplate.from_messages([SystemMessage(SYSTEM), ("human", USER)])
+
+
+def build_messages(evidence: str, knowledge: str = "") -> list[BaseMessage]:
     """`knowledge` comes from build_knowledge_block, whose items are fenced already;
     only the outer block tags are removed here (the <reference> tags are ours)."""
-    return [
-        Message("system", SYSTEM),
-        Message(
-            "user",
-            USER.format(
-                evidence=_fence_safe(evidence),
-                knowledge=_fence_safe(knowledge.strip()) or NO_KNOWLEDGE,
-            ),
-        ),
-    ]
+    return PROMPT.format_messages(
+        evidence=_fence_safe(evidence),
+        knowledge=_fence_safe(knowledge.strip()) or NO_KNOWLEDGE,
+    )
 
 
 def build_repair_messages(
     evidence: str, answer: str, problems: list[str], knowledge: str = ""
-) -> list[Message]:
+) -> list[BaseMessage]:
     """Ask once more, showing the model its own answer and what was wrong with it."""
     listed = "\n".join(f"- {problem}" for problem in problems)
     return [
         *build_messages(evidence, knowledge),
-        Message("assistant", answer),
-        Message("user", REPAIR.format(problems=listed)),
+        AIMessage(answer),
+        HumanMessage(REPAIR.format(problems=listed)),
     ]

@@ -5,10 +5,13 @@ from dataclasses import replace
 from decimal import Decimal
 
 import pytest
+from langchain_core.messages import HumanMessage
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.ai.providers import LLMRateLimited, Message, MockProvider, StructuredRequest
+from app.ai.errors import LLMRateLimited
+from app.ai.llm import MockLlm, StructuredRequest
+from app.ai.rca_schema import RcaReport
 from app.core.config import LlmPrice
 from app.models.investigation import Investigation
 from app.models.job import Job
@@ -17,7 +20,7 @@ from app.scripts import try_llm
 from app.services.llm_service import CallContext, LlmService, estimate_cost
 from tests.test_incident_model import make_incident
 
-REQUEST = StructuredRequest([Message("user", "Evidence: EV-LOG-1:2")], {"type": "object"}, "x")
+REQUEST = StructuredRequest([HumanMessage("Evidence: EV-LOG-1:2")], RcaReport)
 CONTEXT = CallContext(purpose="rca", prompt_version="rca-v1")
 PRICES = {"mock-rca-1": LlmPrice(input=0.5, output=1.5)}
 
@@ -26,7 +29,7 @@ class FailingProvider:
     name = "api.example.test"
     model = "test-model"
 
-    def generate_structured(self, request):
+    def generate_structured(self, request, config=None):
         error = LLMRateLimited("api.example.test rate limit reached (HTTP 429).")
         error.attempts = 3
         raise error
@@ -63,7 +66,7 @@ def test_a_successful_call_is_recorded(db_session):
     )
     db_session.add(investigation)
     db_session.flush()
-    service = LlmService(db_session, MockProvider(), prices=PRICES)
+    service = LlmService(db_session, MockLlm(), prices=PRICES)
     context = replace(CONTEXT, investigation_id=investigation.id, job_id=job.id)
 
     response = service.generate_structured(REQUEST, context)
@@ -109,7 +112,7 @@ def test_a_failed_call_is_recorded_and_the_error_raised(db_session):
 
 
 def test_try_script_works_with_the_mock_without_a_database(capsys):
-    assert try_llm.run(MockProvider(), record=False) == 0
+    assert try_llm.run(MockLlm(), record=False) == 0
 
     output = capsys.readouterr().out
     assert "Provider: mock" in output
@@ -121,14 +124,14 @@ def test_try_script_works_with_the_mock_without_a_database(capsys):
 def test_try_script_records_its_call(db_session, monkeypatch, capsys):
     monkeypatch.setattr(try_llm, "get_sessionmaker", lambda: lambda: nullcontext(db_session))
 
-    assert try_llm.run(MockProvider(), record=True) == 0
+    assert try_llm.run(MockLlm(), record=True) == 0
 
     [call] = calls(db_session)
     assert call.purpose == "connection_check"
 
 
 def test_try_script_reports_an_invalid_answer(capsys):
-    assert try_llm.run(MockProvider(responder=lambda request: '{"x": 1}'), record=False) == 1
+    assert try_llm.run(MockLlm(responder=lambda request: '{"x": 1}'), record=False) == 1
     assert "not a valid RCA report" in capsys.readouterr().out
 
 

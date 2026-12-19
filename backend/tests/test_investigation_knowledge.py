@@ -13,12 +13,13 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
+from app.ai.errors import LLMUnavailable
 from app.ai.evaluation.corpus import Corpus, build_corpus
 from app.ai.evaluation.run import LEAK, NOT_IN_CORPUS, leakage_guard
 from app.ai.evaluation.scenarios import load_scenarios
+from app.ai.llm import MockLlm, StructuredRequest, mock_rca_answer
 from app.ai.prompts import RCA_PROMPTS, current_rca_prompt, rca_v1, rca_v2
-from app.ai.providers import LLMUnavailable, MockProvider, StructuredRequest
-from app.ai.providers.mock import mock_rca_answer
+from app.ai.rca_schema import RcaReport
 from app.core.config import get_settings
 from app.core.errors import RequestRejected
 from app.evidence.knowledge_context import (
@@ -153,7 +154,7 @@ def test_rca_v2_fences_the_evidence_and_the_knowledge():
 def test_the_mock_cites_the_reference_material_it_was_shown():
     knowledge = build_knowledge_block([doc(), inc()], 10_000).text
     messages = rca_v2.build_messages("[EV-LOG-1:2] error", knowledge)
-    report = json.loads(mock_rca_answer(StructuredRequest(messages, {}, "rca_report")))
+    report = json.loads(mock_rca_answer(StructuredRequest(messages, RcaReport)))
     cited = {i for f in report["findings"] for i in f["evidence_ids"]}
     assert {"EV-LOG-1:2", "EV-DOC-1#c0", "EV-INC-10011"} <= cited
     assert report["suspected_causes"][0]["evidence_ids"] == ["EV-LOG-1:2"]  # logs only
@@ -357,7 +358,7 @@ def test_only_items_the_model_was_shown_are_valid_citations(api, corpus, monkeyp
             }
         )
 
-    monkeypatch.setattr(investigation_job, "make_provider", lambda: MockProvider(answer))
+    monkeypatch.setattr(investigation_job, "make_llm", lambda: MockLlm(answer))
     body = investigate(api, payment_incident(api))
 
     items = body["report"]["citation_check"]["items"]

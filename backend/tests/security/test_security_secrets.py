@@ -25,7 +25,9 @@ pytestmark = pytest.mark.usefixtures("require_database")
 SECRETS = {
     "POSTGRES_PASSWORD": "pg-pass-LEAKCHECK-01",
     "OPSPILOT_ADMIN_PASSWORD": "admin-pass-LEAKCHECK-02",
-    "LLM_API_KEY": "llm-key-LEAKCHECK-03",
+    "GROQ_API_KEY": "groq-key-LEAKCHECK-03",
+    "GOOGLE_API_KEY": "google-key-LEAKCHECK-10",
+    "LANGSMITH_API_KEY": "langsmith-key-LEAKCHECK-11",
     "EMBEDDING_API_KEY": "embed-key-LEAKCHECK-04",
     "JIRA_API_TOKEN": "jira-token-LEAKCHECK-05",
     "GRAFANA_TOKEN": "grafana-token-LEAKCHECK-06",
