@@ -12,7 +12,7 @@ from langchain_groq import ChatGroq
 from langchain_ollama import ChatOllama
 from pydantic import ValidationError
 
-from app.ai.errors import LLMError, LLMRateLimited, LLMRejected, LLMUnavailable
+from app.ai.errors import LLMBadResponse, LLMError, LLMRateLimited, LLMRejected, LLMUnavailable
 from app.ai.llm import (
     ChatLlm,
     MockChatModel,
@@ -54,11 +54,24 @@ def scripted(*outcomes, provider: str = "groq", max_retries: int = 2) -> ChatLlm
 
 
 class FakeSdkError(Exception):
-    """Like the provider SDKs' errors: an HTTP status on the exception."""
+    """Like the provider SDKs' errors: an HTTP status and the JSON error body."""
 
-    def __init__(self, status_code: int, message: str = "") -> None:
+    def __init__(self, status_code: int, message: str = "", body: dict | None = None) -> None:
         super().__init__(message or f"HTTP {status_code}")
         self.status_code = status_code
+        self.body = body
+
+
+def groq_tool_use_failed(failed_generation: str | None, message: str = "") -> FakeSdkError:
+    """Groq's HTTP 400 when the model's answer broke the tool schema (seen live, IIAPP-12)."""
+    error = {
+        "message": message or "Tool choice is required, but model did not call a tool",
+        "type": "invalid_request_error",
+        "code": "tool_use_failed",
+    }
+    if failed_generation is not None:
+        error["failed_generation"] = failed_generation
+    return FakeSdkError(400, f"Error code: 400 - {error}", body={"error": error})
 
 
 # --- Errors from the SDKs become our kinds ------------------------------------------
@@ -132,6 +145,52 @@ def test_the_fallback_answers_when_the_first_model_keeps_failing():
 def test_without_a_fallback_the_error_is_raised():
     with pytest.raises(LLMUnavailable):
         scripted(FakeSdkError(500), max_retries=0).generate_structured(REQUEST)
+
+
+# --- An answer the provider refused for breaking the schema (IIAPP-12) ---------------------
+
+
+def test_a_schema_mismatch_returns_the_models_answer_for_the_repair_step():
+    bad = '{"summary": "x", "timeline": [{"time": "10:02 to 10:28", "description": "d"}]}'
+    llm = scripted(groq_tool_use_failed(bad), VALID)
+
+    response = llm.generate_structured(REQUEST)
+
+    assert response.text == bad  # handed back as an answer, not raised
+    assert (response.provider, response.attempts) == ("groq", 1)  # and not retried
+
+
+def test_a_tool_call_validation_message_without_the_code_counts_too():
+    error = FakeSdkError(
+        400,
+        body={
+            "error": {
+                "message": "Tool call validation failed: parameters for tool RcaReport "
+                "did not match schema",
+                "type": "invalid_request_error",
+                "failed_generation": "{}",
+            }
+        },
+    )
+    assert scripted(error).generate_structured(REQUEST).text == "{}"
+
+
+def test_a_schema_mismatch_without_the_answer_is_a_bad_response():
+    with pytest.raises(LLMBadResponse, match="did not match the schema"):
+        scripted(groq_tool_use_failed(None)).generate_structured(REQUEST)
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"error": {"message": "The model does not exist", "code": "model_not_found"}},
+        {"error": {"message": "Please reduce the length of the messages or completion."}},
+        None,
+    ],
+)
+def test_other_bad_requests_are_still_rejected(body):
+    with pytest.raises(LLMRejected):
+        scripted(FakeSdkError(400, body=body), VALID).generate_structured(REQUEST)
 
 
 # --- What the client returns ---------------------------------------------------------------
