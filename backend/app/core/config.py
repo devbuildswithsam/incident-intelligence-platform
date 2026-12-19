@@ -384,6 +384,19 @@ class Settings(BaseSettings):
     investigation_ask_engineer: bool = True
     investigation_question_timeout_minutes: int = Field(default=60, ge=1, le=10_080)
 
+    # --- The investigation graph (IIAPP-5, ADR 0025) ------------------------
+    # Where LangGraph keeps an investigation's state between steps, so a paused
+    # or failed one continues after a restart: postgres (the app's database)
+    # or memory (this process only: tests and the evaluation).
+    investigation_checkpointer: Literal["postgres", "memory"] = "postgres"
+    # Limits per investigation run (brief 7.2, unbounded consumption): at most
+    # this many graph steps, this long running (waiting for an answer doesn't
+    # count), and this many model tokens (in + out) over all of its model calls.
+    # Near the budget the second pass is skipped; past it, no more model calls.
+    investigation_max_steps: int = Field(default=25, ge=12, le=200)
+    investigation_timeout_seconds: int = Field(default=900, ge=10, le=86_400)
+    investigation_token_budget: int = Field(default=50_000, ge=1_000, le=2_000_000)
+
     # --- OpsPilot's own MCP server (OPS-68, ADR 0015) ------------------------
     # Read-only tools for other AI clients: `python -m app.mcp.server` (stdio)
     # or `--http` (needs an API token when sign-in is on, OPS-88). Keep the

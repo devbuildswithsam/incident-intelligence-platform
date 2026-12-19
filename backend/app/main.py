@@ -38,6 +38,7 @@ from app.core.logging import configure_logging
 from app.db.session import get_sessionmaker
 from app.services.auth_service import AuthService
 from app.services.reembed_service import log_index_status
+from app.workflows.checkpointer import prepare_checkpointer
 
 
 @asynccontextmanager
@@ -47,7 +48,12 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     (python -m app.scripts.reembed --start or POST /api/knowledge/reembed).
 
     With sign-in on and no users yet, it also creates the first admin from
-    OPSPILOT_ADMIN_EMAIL / OPSPILOT_ADMIN_PASSWORD (OPS-85)."""
+    OPSPILOT_ADMIN_EMAIL / OPSPILOT_ADMIN_PASSWORD (OPS-85).
+
+    With JOB_EXECUTION=inline the API runs investigations itself, so it
+    prepares their checkpoint tables first (IIAPP-5)."""
+    if get_settings().job_execution == "inline":
+        prepare_checkpointer()  # before any transaction
     with get_sessionmaker()() as session:
         log_index_status(session)
         AuthService(session).bootstrap_admin()

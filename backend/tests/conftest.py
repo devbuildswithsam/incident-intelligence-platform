@@ -44,6 +44,10 @@ os.environ["DATABASE_URL"] = TEST_DATABASE_URL.render_as_string(hide_password=Fa
 # request, so tests see their results without a worker process. Tests of the
 # worker itself switch this back to "worker".
 os.environ["JOB_EXECUTION"] = "inline"
+# Investigation checkpoints in this process (IIAPP-5): the database work of a
+# test is rolled back, so Postgres checkpoints would outlive it.
+# test_investigation_graph.py checks the Postgres one itself.
+os.environ["INVESTIGATION_CHECKPOINTER"] = "memory"
 # Don't queue an embed_incident job (OPS-41) after every incident change: most
 # tests aren't about similar incidents, and the extra jobs and embedding calls
 # would get in their way. test_similar_incidents.py turns it back on.

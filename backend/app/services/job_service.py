@@ -109,8 +109,9 @@ class JobService:
     def answer(self, job_id: int, option: str, *, timed_out: bool = False) -> Job:
         """Answer a waiting job's question and queue it again (OPS-64).
 
-        The answer goes into the job's state under the step's name, so the
-        step sees it (`context.answer`) when it runs again. Audited.
+        The answer goes into the job's state under the step's name; the
+        workflow resumes with it (LangGraph `Command(resume=...)`, IIAPP-5),
+        so the step that asked gets it back from `interrupt`. Audited.
         """
         job = self.get(job_id)
         if job.status != JobStatus.WAITING or not job.question:

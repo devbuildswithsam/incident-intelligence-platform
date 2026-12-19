@@ -762,6 +762,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             help=f"sets {name.upper()}",
         )
     args = parser.parse_args(argv)
+    # The run's database work is rolled back at the end: keep the investigations'
+    # LangGraph checkpoints in this process too (IIAPP-5).
+    os.environ["INVESTIGATION_CHECKPOINTER"] = "memory"
+    get_settings.cache_clear()
     try:
         apply_overrides(args)
     except ValueError as error:  # pydantic's ValidationError is a ValueError

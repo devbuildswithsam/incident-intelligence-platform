@@ -1,6 +1,7 @@
-"""Job type "investigation": the AI root cause analysis (OPS-28, ADR 0008).
+"""Job type "investigation": the AI root cause analysis, as a LangGraph workflow
+(OPS-28, ADR 0008; IIAPP-5, ADR 0025).
 
-Payload: {"investigation_id": 5}. Twelve steps:
+Payload: {"investigation_id": 5}. Twelve steps, the nodes of the graph:
 
     collect            the incident and what we know about it
     check_evidence     what there is to work with, and the gaps (OPS-62)
@@ -24,15 +25,25 @@ Payload: {"investigation_id": 5}. Twelve steps:
     report      save the validated report and one "suspected" root cause per
                 suspected cause (engineers change the status, OPS-30)
 
-Each step keeps its output in `context.state`, so a retry after a failed
-"analyse" (say, a rate limit) doesn't rebuild the evidence.
+The graph (build_graph):
 
-**The investigation adapts to its evidence (OPS-62, ADR 0014).** Steps with
-a `should_run` check are skipped, with the reason shown in "How it ran":
+    collect → check_evidence ─┬─ nothing to analyse ─────────────────────→ report
+                              └→ ask_engineer → search_knowledge → similar_incidents
+                                 → external_tools → preprocess → analyse → validate
+    validate ─┬─ weak report → refine_retrieve → refine_analyse → report
+              └─ otherwise ──────────────────────────────────────→ report
 
-- nothing to analyse (no parsed logs, no timeline markers): retrieval,
-  preprocess, analyse and validate are skipped. No model is called; the
-  report says so and the evidence check lists what to upload.
+Each step keeps its output in `context.state` (the graph's state), saved in a
+checkpoint after every step (app/workflows/checkpointer.py), so a retry
+after a failed "analyse" (say, a rate limit) continues there and doesn't
+rebuild the evidence, even in another process.
+
+**The investigation adapts to its evidence (OPS-62).** Every step the graph
+doesn't run is shown as skipped, with the reason, in "How it ran":
+
+- nothing to analyse (no parsed logs, no timeline markers): the graph goes
+  straight to the report. No model is called; the report says so and the
+  evidence check lists what to upload.
 - the two retrieval steps: skipped for prompts that don't use knowledge
   (rca_v1, ADR 0013), when INVESTIGATION_RETRIEVAL_SHARE is 0, and (the
   knowledge search) when the knowledge base has no ready documents.
@@ -43,10 +54,18 @@ a `should_run` check are skipped, with the reason shown in "How it ran":
   fatal: its calls are recorded as failed and the report is written without
   them.
 - ask_engineer: skipped unless the evidence is thin (some gaps), or with
-  INVESTIGATION_ASK_ENGINEER=false.
+  INVESTIGATION_ASK_ENGINEER=false. It asks with LangGraph's `interrupt`:
+  the job waits until the engineer answers or the timeout answers
+  "continue without".
 - the second pass (refine_retrieve, refine_analyse): skipped when the
-  first report is well supported or INVESTIGATION_SECOND_PASS is false.
-  There is never a third attempt (app/ai/second_pass.py).
+  first report is well supported, when INVESTIGATION_SECOND_PASS is false
+  or when the token budget is nearly used up. There is never a third
+  attempt (app/ai/second_pass.py).
+
+**Limits (brief 7.2):** INVESTIGATION_MAX_STEPS and
+INVESTIGATION_TIMEOUT_SECONDS (app/workflows/graph_runner.py), and
+INVESTIGATION_TOKEN_BUDGET: no model call starts once the investigation's
+calls have used it up.
 
 The retrieval steps never fail the job: the embedder down or a rebuild in
 progress means "skipped" (decided while running) and the report is written
@@ -57,6 +76,11 @@ import hashlib
 import json
 from collections.abc import Callable
 from typing import Any
+
+from langgraph.graph import END, START, StateGraph
+from langgraph.types import interrupt
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
 
 from app.ai import second_pass
 from app.ai.citations import NOT_IN_PACK, as_json, check_citations, describe
@@ -90,6 +114,8 @@ from app.models.investigation import (
     Investigation,
     RcaReportRecord,
 )
+from app.models.job import Job
+from app.models.llm_call import LlmCall
 from app.models.log_file import LogFileStatus
 from app.preprocessing.evidence_check import (
     NONE,
@@ -105,6 +131,7 @@ from app.repositories.investigation_repository import InvestigationRepository
 from app.repositories.log_entry_repository import LogEntryRepository
 from app.repositories.log_file_repository import LogFileRepository
 from app.repositories.timeline_marker_repository import TimelineMarkerRepository
+from app.workflows.graph_runner import LimitExceeded, NodeFactory, WorkflowState, run_graph_job
 
 NAME = "investigation"
 PROMPTS = RCA_PROMPTS
@@ -212,11 +239,6 @@ def _nothing_to_analyse(context: JobContext) -> bool:
     return check is not None and check.level == NONE
 
 
-def skip_without_evidence(context: JobContext) -> str | None:
-    """should_run for the steps that need something to analyse."""
-    return NOTHING_TO_ANALYSE if _nothing_to_analyse(context) else None
-
-
 # --- asking the engineer (OPS-64) -------------------------------------------------------
 
 UPLOADED = "uploaded"
@@ -227,16 +249,12 @@ MAX_GAPS_IN_QUESTION = 3
 
 
 def skip_unless_gaps(context: JobContext) -> str | None:
-    """should_run for ask_engineer: only thin evidence (some gaps) is worth a question.
-
-    With nothing at all to analyse there is nothing to continue with, and the
-    report already says what to upload; with enough evidence, nothing to ask."""
+    """Skip check for ask_engineer: only thin evidence (some gaps) is worth a
+    question. (With nothing at all to analyse the graph doesn't get here.)"""
     if not get_settings().investigation_ask_engineer:
         return QUESTIONS_OFF
     check = _evidence(context)
     if check is None or check.level != THIN or not check.gaps:
-        if check is not None and check.level == NONE:
-            return NOTHING_TO_ANALYSE
         return NO_GAPS
     return None
 
@@ -252,23 +270,25 @@ def _question(check: EvidenceCheck) -> str:
 
 
 def ask_engineer(context: JobContext) -> str:
-    """Stop and ask whether to wait for more evidence (OPS-64). Runs again once answered."""
-    from app.jobs.registry import Option, Pause
-
+    """Stop and ask whether to wait for more evidence (OPS-64), with LangGraph's
+    `interrupt`. The job waits; the answer (JobService.answer, or the timeout's
+    default) resumes the graph here, and `interrupt` returns it."""
     check = _evidence(context)
-    assert check is not None  # should_run made sure
-    answer = context.answer
-    if answer is None:
-        raise Pause(
-            _question(check),
-            [
-                Option(UPLOADED, "I've uploaded more: check the evidence again"),
-                Option(CONTINUE, "Continue without it"),
+    assert check is not None  # skip_unless_gaps made sure
+    given = interrupt(
+        {
+            "step": context.step.name,
+            "question": _question(check),
+            "options": [
+                {"id": UPLOADED, "label": "I've uploaded more: check the evidence again"},
+                {"id": CONTINUE, "label": "Continue without it"},
             ],
-            default=CONTINUE,
-            timeout_minutes=get_settings().investigation_question_timeout_minutes,
-        )
-    given = context.state["answers"][context.step.name]
+            "default": CONTINUE,
+            "timeout_minutes": get_settings().investigation_question_timeout_minutes,
+        }
+    )
+    context.state["answers"] = {**context.state.get("answers", {}), context.step.name: given}
+    answer = given["option"]
     who = "Nobody answered in time" if given.get("timed_out") else f"{given['by']} answered"
     if answer == UPLOADED:
         summary = check_evidence_step(context)  # the uploads are in the database now
@@ -284,8 +304,6 @@ def _uses_knowledge(context: JobContext) -> bool:
 
 def _retrieval_off(context: JobContext) -> str | None:
     """Why this investigation doesn't retrieve anything, or None if it does."""
-    if _nothing_to_analyse(context):
-        return NOTHING_TO_ANALYSE
     if not _uses_knowledge(context):
         version = _investigation(context).prompt_version
         return f"Skipped: prompt {version} uses the log evidence only."
@@ -337,8 +355,6 @@ def similar_incidents(context: JobContext) -> str:
 
 
 def skip_external_tools(context: JobContext) -> str | None:
-    if _nothing_to_analyse(context):
-        return NOTHING_TO_ANALYSE
     settings = get_settings()
     if not settings.investigation_external_tools:
         return TOOLS_OFF
@@ -537,10 +553,33 @@ def _repair_messages(context: JobContext, prompt, answer: str, problems: list[st
     return prompt.build_repair_messages(context.state["evidence"], answer, problems)
 
 
+def tokens_used(session: Session, investigation_id: int) -> int:
+    """Model tokens (in + out) this investigation's calls have used so far."""
+    used = session.scalar(
+        select(
+            func.coalesce(func.sum(func.coalesce(LlmCall.input_tokens, 0)), 0)
+            + func.coalesce(func.sum(func.coalesce(LlmCall.output_tokens, 0)), 0)
+        ).where(LlmCall.investigation_id == investigation_id)
+    )
+    return int(used or 0)
+
+
+def _within_budget(context: JobContext, purpose: str) -> None:
+    """No model call once the token budget is used up (brief 7.2)."""
+    budget = get_settings().investigation_token_budget
+    used = tokens_used(context.session, _investigation(context).id)
+    if used >= budget:
+        raise LimitExceeded(
+            f"Token budget used up before the {purpose} call: {used:,} of {budget:,} tokens "
+            "(INVESTIGATION_TOKEN_BUDGET)."
+        )
+
+
 def analyse(context: JobContext) -> str:
     from app.services.llm_service import CallContext, LlmService
 
     investigation = _investigation(context)
+    _within_budget(context, "analysis")
     prompt = PROMPTS[investigation.prompt_version]
     llm = make_llm()
     context.progress(f"Waiting for {llm.name} / {llm.model}…")
@@ -572,6 +611,7 @@ def validate(context: JobContext) -> str:
     except InvalidRcaAnswer as first:
         investigation = _investigation(context)
         prompt = PROMPTS[investigation.prompt_version]
+        _within_budget(context, "repair")
         llm = make_llm()
         context.progress(f"Answer invalid ({len(first.problems)} problem(s)); asking once more…")
         messages = _repair_messages(context, prompt, answer, first.problems)
@@ -597,6 +637,7 @@ def validate(context: JobContext) -> str:
     context.state["report"] = report.model_dump(mode="json")
     context.state["repaired"] = repaired
     context.state["citation_check"] = as_json(check)
+    decide_second_pass(context)
     fixed = " after one repair" if repaired else ""
     return (
         f"Valid RCA report{fixed}: {len(report.findings)} finding(s), "
@@ -609,30 +650,31 @@ def validate(context: JobContext) -> str:
 SECOND_PASS_OFF = "Skipped: the second pass is off (INVESTIGATION_SECOND_PASS=false)."
 
 
-def skip_unless_weak(context: JobContext) -> str | None:
-    """should_run for refine_retrieve: only a weak first report gets a second pass."""
-    if _nothing_to_analyse(context):
-        reason = NOTHING_TO_ANALYSE
-    elif not get_settings().investigation_second_pass:
+def decide_second_pass(context: JobContext) -> None:
+    """Only a weak first report gets a second pass (the graph reads the decision:
+    `weak_reason`, or why not in `second_pass_skipped`)."""
+    settings = get_settings()
+    context.state.pop("weak_reason", None)
+    context.state.pop("second_pass_skipped", None)
+    check = context.state.get("citation_check")
+    weak = second_pass.weak_reason(check, settings.investigation_second_pass_min_citation_score)
+    if not settings.investigation_second_pass:
         reason = SECOND_PASS_OFF
-    else:
-        check = context.state.get("citation_check")
-        weak = second_pass.weak_reason(
-            check, get_settings().investigation_second_pass_min_citation_score
-        )
-        if weak is not None:
-            context.state["weak_reason"] = weak
-            return None
+    elif weak is None:
         reason = second_pass.well_supported(check)
+    else:
+        # The second analysis costs about as much as the first: it must fit.
+        used = tokens_used(context.session, _investigation(context).id)
+        budget = settings.investigation_token_budget
+        if used * 2 > budget:
+            reason = (
+                f"Skipped: the report is weak but a second analysis wouldn't fit the token "
+                f"budget ({used:,} of {budget:,} tokens used, INVESTIGATION_TOKEN_BUDGET)."
+            )
+        else:
+            context.state["weak_reason"] = weak
+            return
     context.state["second_pass_skipped"] = reason
-    return reason
-
-
-def skip_without_second_evidence(context: JobContext) -> str | None:
-    """should_run for refine_analyse: runs only after refine_retrieve did."""
-    if "second_evidence" in context.state:
-        return None
-    return context.state.get("second_pass_skipped") or "Skipped: no second pass."
 
 
 def _pack_ids(context: JobContext) -> list[str]:
@@ -722,6 +764,10 @@ def refine_analyse(context: JobContext) -> str:
         second_pass.problems(first_check),
         context.state.get("extra_lines", 0),
     )
+    try:
+        _within_budget(context, "second analysis")
+    except LimitExceeded as error:
+        return _keep_first(context, str(error))
     llm = make_llm()
     context.progress(f"Second analysis: waiting for {llm.name} / {llm.model}…")
     try:
@@ -890,22 +936,65 @@ def save_report(context: JobContext) -> str:
     )
 
 
-register(
-    JobType(
-        NAME,
-        (
-            JobStepDef("collect", collect),
-            JobStepDef("check_evidence", check_evidence_step),
-            JobStepDef("ask_engineer", ask_engineer, skip_unless_gaps),
-            JobStepDef("search_knowledge", search_knowledge, skip_knowledge_search),
-            JobStepDef("similar_incidents", similar_incidents, skip_similar_incidents),
-            JobStepDef("external_tools", external_tools, skip_external_tools),
-            JobStepDef("preprocess", preprocess, skip_without_evidence),
-            JobStepDef("analyse", analyse, skip_without_evidence),
-            JobStepDef("validate", validate, skip_without_evidence),
-            JobStepDef("refine_retrieve", refine_retrieve, skip_unless_weak),
-            JobStepDef("refine_analyse", refine_analyse, skip_without_second_evidence),
-            JobStepDef("report", save_report),
-        ),
-    )
+# The graph's nodes: (step, what it does, why it may be skipped). Their order
+# is the order "How it ran" shows them in.
+STEPS: tuple[tuple[str, Any, Any], ...] = (
+    ("collect", collect, None),
+    ("check_evidence", check_evidence_step, None),
+    ("ask_engineer", ask_engineer, skip_unless_gaps),
+    ("search_knowledge", search_knowledge, skip_knowledge_search),
+    ("similar_incidents", similar_incidents, skip_similar_incidents),
+    ("external_tools", external_tools, skip_external_tools),
+    ("preprocess", preprocess, None),
+    ("analyse", analyse, None),
+    ("validate", validate, None),
+    ("refine_retrieve", refine_retrieve, None),
+    ("refine_analyse", refine_analyse, None),
+    ("report", save_report, None),
 )
+
+
+def after_evidence_check(state: WorkflowState) -> str:
+    """Nothing to analyse: straight to the report (no model call)."""
+    check = state["data"].get("evidence_check")
+    if check and EvidenceCheck.from_json(check).level == NONE:
+        return "report"
+    return "ask_engineer"
+
+
+def after_validation(state: WorkflowState) -> str:
+    """A weak report gets one second pass (decide_second_pass decided)."""
+    return "refine_retrieve" if "weak_reason" in state["data"] else "report"
+
+
+def build_graph(node: NodeFactory) -> StateGraph:
+    graph = StateGraph(WorkflowState)
+    for name, run, skip in STEPS:
+        graph.add_node(name, node(name, run, skip))
+    graph.add_edge(START, "collect")
+    graph.add_edge("collect", "check_evidence")
+    graph.add_conditional_edges("check_evidence", after_evidence_check, ["ask_engineer", "report"])
+    chain = ["ask_engineer", "search_knowledge", "similar_incidents", "external_tools"]
+    chain += ["preprocess", "analyse", "validate"]
+    for before, after in zip(chain, chain[1:], strict=False):
+        graph.add_edge(before, after)
+    graph.add_conditional_edges("validate", after_validation, ["refine_retrieve", "report"])
+    graph.add_edge("refine_retrieve", "refine_analyse")
+    graph.add_edge("refine_analyse", "report")
+    graph.add_edge("report", END)
+    return graph
+
+
+def unvisited_reason(step: str, data: dict[str, Any]) -> str:
+    """Why the graph didn't go through a step (shown in "How it ran")."""
+    check = data.get("evidence_check")
+    if check and EvidenceCheck.from_json(check).level == NONE:
+        return NOTHING_TO_ANALYSE
+    return data.get("second_pass_skipped") or "Skipped: not needed."
+
+
+def run(session: Session, job: Job) -> Job:
+    return run_graph_job(session, job, build_graph, unvisited_reason)
+
+
+register(JobType(NAME, tuple(JobStepDef(name, step) for name, step, _ in STEPS), run=run))

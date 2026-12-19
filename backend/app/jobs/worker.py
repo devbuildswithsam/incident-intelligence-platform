@@ -35,6 +35,7 @@ from app.core.logging import configure_logging
 from app.db.session import get_sessionmaker
 from app.jobs.runner import claim_next_job, fail_stale_jobs, run_job
 from app.services.reembed_service import log_index_status
+from app.workflows.checkpointer import prepare_checkpointer
 
 logger = logging.getLogger("app.jobs.worker")
 
@@ -146,6 +147,7 @@ def main(argv: Sequence[str] | None = None, session_factory: SessionFactory | No
 
     worker = Worker(session_factory)
     signal.signal(signal.SIGTERM, worker.stop)
+    prepare_checkpointer()  # before any transaction (IIAPP-5)
     worker.recover()
     with worker.session_factory() as session:
         log_index_status(session)  # warns when the embedding settings changed (OPS-43)

@@ -1,6 +1,6 @@
 # 0014. Agent workflows: extend our job runner or adopt LangGraph
 
-- **Status:** accepted (option A, chosen by the owner on 2026-12-05)
+- **Status:** **Superseded by [0019](0019-langchain-and-langgraph.md)** (LangGraph adopted; implemented in IIAPP-5, [0025](0025-investigation-graph-runner.md)). Was: accepted (option A, chosen by the owner on 2026-12-05)
 - **Date:** 2026-12-05
 - **Story:** OPS-61 (epic OPS-47, P5; builds on ADR 0008 and ADR 0009)
 
