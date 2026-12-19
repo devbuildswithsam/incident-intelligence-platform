@@ -146,6 +146,8 @@ class InvestigationRead(BaseModel):
     created_by: str
     created_at: datetime
     prompt_version: str
+    # IIAPP-7: "single" or "multi" (which agents ran it, see `steps`).
+    agent_mode: str
     provider: str | None
     model: str | None
     evidence_hash: str | None
@@ -179,6 +181,7 @@ class InvestigationRead(BaseModel):
             created_by=investigation.created_by,
             created_at=investigation.created_at,
             prompt_version=investigation.prompt_version,
+            agent_mode=investigation.agent_mode,
             provider=investigation.provider,
             model=investigation.model,
             evidence_hash=investigation.evidence_hash,

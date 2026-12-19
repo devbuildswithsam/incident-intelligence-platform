@@ -101,7 +101,8 @@ export function InvestigationsTab({ incidentId }: { incidentId: number }) {
                 {list.map((i) => (
                   <option key={i.id} value={i.id}>
                     #{i.id} · {formatTime(i.created_at)} · {i.model ?? 'model pending'} ·{' '}
-                    {i.prompt_version} · {i.status ?? 'unknown'}
+                    {i.prompt_version} · {i.agent_mode === 'multi' ? 'multi-agent · ' : ''}
+                    {i.status ?? 'unknown'}
                   </option>
                 ))}
               </select>

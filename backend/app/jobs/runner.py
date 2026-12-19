@@ -51,7 +51,7 @@ def run_job(session: Session, job: Job) -> Job:
     # acts with the permissions of whoever queued it (IIAPP-6).
     from app.services.authorization import principal_for  # services import the job system
 
-    principal = principal_for(session, job.requested_by)
+    principal = principal_for(session, job.requested_by, (job.payload or {}).get("permissions"))
     with (
         acting_as(job.requested_by),
         acting_principal(principal),

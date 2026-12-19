@@ -5,6 +5,7 @@ from app.jobs.types import (
     embed_incident,
     ingest_document,
     investigation,
+    investigation_multi,
     parse_log_file,
     reembed,
 )
@@ -14,6 +15,7 @@ __all__ = [
     "embed_incident",
     "ingest_document",
     "investigation",
+    "investigation_multi",
     "parse_log_file",
     "reembed",
 ]

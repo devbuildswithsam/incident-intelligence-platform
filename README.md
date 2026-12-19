@@ -17,7 +17,7 @@ written to an external system without an **approved** action.
 > **Status: in development.** Incident Intelligence starts from
 > [OpsPilot AI v1.0.0](https://github.com/devbuildswithsam/opspilot-ai) and is being
 > rebuilt around five pillars (see [`PROJECT_BRIEF.md`](PROJECT_BRIEF.md)):
-> - **Agentic AI:** LangChain + LangGraph, single-agent and multi-agent (supervisor + specialists).
+> - **Agentic AI:** LangChain + LangGraph, single-agent and multi-agent (supervisor + specialists, `AGENT_MODE`; ADR 0027).
 > - **Advanced RAG:** Qdrant, hybrid search, query rewriting and re-ranking.
 > - **Evaluation:** LangSmith, Ragas and a CI quality gate, measured against the
 >   [v1 baseline](evaluation/baseline-v1/).

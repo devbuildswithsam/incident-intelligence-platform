@@ -25,7 +25,7 @@ def imported_modules(path: Path) -> list[str]:
     return modules
 
 
-@pytest.mark.parametrize("package", ["ai", "preprocessing"])
+@pytest.mark.parametrize("package", ["agents", "ai", "preprocessing"])
 def test_plain_python_packages_do_not_import_the_web_layer(package):
     files = sorted((APP / package).rglob("*.py"))
     assert files, f"app/{package} has no Python files"

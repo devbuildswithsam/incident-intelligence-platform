@@ -468,6 +468,35 @@ with twelve steps, the nodes of a LangGraph graph (IIAPP-5, [ADR 0025](decisions
 11. **refine_analyse** (OPS-63): **one** more model call (prompt `second_pass_v1`) with the first answer, what was wrong with it and the extra lines. The better-supported report is kept; both attempts are listed under **Second pass**. Never a third call. Turn it off with `INVESTIGATION_SECOND_PASS=false`
 12. **report**: save the report
 
+### Single agent or multi-agent (IIAPP-7, [ADR 0027](decisions/0027-multi-agent-investigation.md))
+
+`AGENT_MODE` (default `single`) chooses how an investigation runs; the
+investigation's `agent_mode` says which one ran.
+
+- **single**: the twelve steps above, one after another.
+- **multi**: a **supervisor** picks the next agent after every agent (it is
+  code, not a model, so the route is predictable and can't be steered by a
+  log line). The route is shown in the supervisor's step message.
+
+| Step (agent) | What it does | May use |
+|---|---|---|
+| `supervisor` | Picks the next agent from what is known so far | nothing |
+| `log_analyst` | collect + check_evidence | `logs.read`, `engineer.ask` |
+| `engineer_question` | The log analyst's question about gaps (waits, as `ask_engineer`) | |
+| `knowledge_agent` | search_knowledge + similar_incidents | `knowledge.search`, `incidents.similar` |
+| `tools_agent` | external_tools (MCP servers, integrations) | `mcp.read`, `integration.read` |
+| `rca_writer` | preprocess + analyse + validate: the cited draft | `logs.read`, `model.call` |
+| `critic` | Accepts the draft or sends it back **once** (weak citations) | nothing |
+| `rca_revision` | The RCA writer's second draft; kept only if better supported | `logs.read`, `model.call` |
+| `report` | Saves the report and the suspected root causes | |
+
+**Agents never do more than their user.** Each tool also needs the user's
+permission (`mcp.read` and `integration.read` need `tool:call`). The job keeps
+the permissions of whoever started it, including an API token's scopes. A
+refused optional tool is skipped (the step says why) and the report is
+written without it; every refusal is audited as `agent.tool_denied`. Single
+mode follows the same rules for its steps.
+
 **When steps are skipped:** with no parsed logs and no markers, nothing is sent to the model and the report says what to upload ("insufficient evidence"). With logs only from a service whose errors blame another one, the report's **Evidence check** lists the gap. A well-supported first report skips the second pass.
 
 **Knowledge in investigations (OPS-42, [ADR 0013](decisions/0013-knowledge-in-investigations.md)):**

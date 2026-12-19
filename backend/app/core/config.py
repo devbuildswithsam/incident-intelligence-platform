@@ -557,12 +557,10 @@ class Settings(BaseSettings):
         default="incident_intelligence", pattern=r"^[a-z][a-z0-9_]{0,40}$"
     )
     qdrant_timeout_seconds: float = Field(default=10, gt=0, le=120)
-    # Investigation agents (IIAPP-5, IIAPP-7, ADR 0019). "single": one LangGraph
-    # graph like v1's pipeline; "multi": supervisor + specialist agents.
-    # AGENT_RECURSION_LIMIT caps graph steps (LangGraph's own default is far too
-    # high to stop a loop early).
+    # Investigation agents (IIAPP-5, IIAPP-7, ADR 0027). "single": one LangGraph
+    # graph like v1's pipeline; "multi": a supervisor and specialist agents.
+    # Both are capped by INVESTIGATION_MAX_STEPS and the other limits above.
     agent_mode: Literal["single", "multi"] = "single"
-    agent_recursion_limit: int = Field(default=40, ge=5, le=500)
     # Evaluation judge for Ragas and the RCA judge (IIAPP-9, ADR 0022).
     # "mock" (free, offline) by default; "ollama" for a local model.
     eval_judge_provider: Literal["mock", "ollama", "groq", "gemini"] = "mock"
