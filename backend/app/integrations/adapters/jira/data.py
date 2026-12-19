@@ -1,7 +1,7 @@
 """Fictional Jira issues for the mock Jira adapter (OPS-76).
 
 Everything here is invented. The issues live in a made-up test project,
-OPSDEMO, and describe past bugs of the same fictional systems as OpsPilot's
+OPSDEMO, and describe past bugs of the same fictional systems as Incident Intelligence's
 sample incidents and the mock monitoring server, so a related-issue search
 finds something useful. They add history (a similar bug last month, a known
 setting) and never contradict the sample logs. Some systems have no issues on

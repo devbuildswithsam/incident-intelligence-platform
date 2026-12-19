@@ -21,10 +21,6 @@ export function parseLogEvidenceId(text: string | null | undefined): LogLineRef 
   return fileId <= MAX_INT && lineNo <= MAX_INT ? { fileId, lineNo } : null
 }
 
-export function isLogEvidenceId(text: string): boolean {
-  return parseLogEvidenceId(text) !== null
-}
-
 const MARKER_ID = /^EV-MRK-([1-9]\d{0,9})$/
 
 /** "EV-MRK-5" -> 5 (the timeline marker's id); anything else -> null. */

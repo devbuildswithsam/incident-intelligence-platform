@@ -29,7 +29,7 @@ Service = Annotated[McpToolService, Depends(get_mcp_tool_service)]
 @router.get("/mcp/servers")
 @requires(Permission.INCIDENT_READ)
 def list_servers(service: Service) -> list[McpServerStatus]:
-    """Every server in MCP_SERVERS: reachable or not, its tools and what OpsPilot
+    """Every server in MCP_SERVERS: reachable or not, its tools and what Incident Intelligence
     allows for each (read, write through an approved action, or not allowed)."""
     return [McpServerStatus.model_validate(server) for server in service.servers()]
 

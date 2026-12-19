@@ -8,7 +8,7 @@
 
 ## Context
 
-When something goes wrong in a running OpsPilot, an operator needs to answer
+When something goes wrong in a running Incident Intelligence, an operator needs to answer
 three questions quickly:
 
 1. *What happened to this one request?* (a user reports an error)

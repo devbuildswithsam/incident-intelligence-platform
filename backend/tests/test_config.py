@@ -1,3 +1,5 @@
+"""Settings: defaults, validation, secrets kept hidden, and the checks for each provider."""
+
 import pytest
 from pydantic import ValidationError
 
@@ -57,7 +59,7 @@ def test_empty_settings_fall_back_to_defaults(monkeypatch: pytest.MonkeyPatch) -
     settings = make_settings()
 
     assert settings.app_env == "development"
-    assert settings.postgres_user == "opspilot"
+    assert settings.postgres_user == "incident_intel"
 
 
 def test_database_url_built_from_postgres_parts(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -95,7 +97,7 @@ def test_plain_postgresql_url_uses_psycopg_driver(monkeypatch: pytest.MonkeyPatc
 
 
 def test_password_is_hidden_when_printed() -> None:
-    assert "opspilot" not in repr(make_settings().postgres_password)
+    assert "incident_intel" not in repr(make_settings().postgres_password)
 
 
 def test_production_requires_database_url(monkeypatch: pytest.MonkeyPatch) -> None:

@@ -1,6 +1,6 @@
 """Synthetic monitoring data for the mock monitoring MCP server (OPS-69).
 
-Everything here is fictional. It is written to match OpsPilot's fictional
+Everything here is fictional. It is written to match Incident Intelligence's fictional
 sample incidents and evaluation scenarios: the same systems, at the same
 times. A good tool result *adds* to the logs (a deployment, a metric jump,
 an alert) and never contradicts them. Some systems have nothing unusual on
@@ -9,7 +9,7 @@ purpose: real monitoring is often quiet.
 Three kinds of data:
 
 - SERVICES: what the monitoring system knows, with the names people use for
-  them (OpsPilot's `affected_system` values are aliases, so a lookup by an
+  them (Incident Intelligence's `affected_system` values are aliases, so a lookup by an
   incident's affected system works).
 - DEPLOYMENTS and ALERTS: fixed lists of events.
 - ANOMALIES: how a metric moves away from its normal value around a time.

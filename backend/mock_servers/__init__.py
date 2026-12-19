@@ -1,1 +1,1 @@
-"""Mock third-party servers used in development, tests and demos. Not part of OpsPilot."""
+"""Mock third-party servers for development, tests and demos; not part of the app itself."""

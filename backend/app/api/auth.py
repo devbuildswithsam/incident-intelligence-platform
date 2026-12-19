@@ -6,8 +6,8 @@ Personal API tokens (OPS-88): GET/POST /api/auth/tokens, DELETE /api/auth/tokens
 Signing in sets two HttpOnly cookies, which JavaScript can't read (so a script
 injected into the page can't steal them), both SameSite=Strict (the browser
 doesn't send them with requests other sites start):
-- `opspilot_session`: the access token, a JWT valid AUTH_ACCESS_MINUTES;
-- `opspilot_refresh`: the refresh token, sent only to /api/auth. The UI
+- `ii_access`: the access token, a JWT valid AUTH_ACCESS_MINUTES;
+- `ii_refresh`: the refresh token, sent only to /api/auth. The UI
   calls /api/auth/refresh when the access token has expired; each refresh
   replaces both tokens (rotation).
 """

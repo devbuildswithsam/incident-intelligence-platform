@@ -1,4 +1,4 @@
-"""The one place OpsPilot reads from an integration: Jira, Grafana or the CRM
+"""The one place Incident Intelligence reads from an integration: Jira, Grafana or the CRM
 (P7, ADR 0016).
 
 - `statuses()`: every integration, its mode (off / mock / real) and whether
@@ -124,7 +124,7 @@ class IntegrationService:
 
     def crm_references(self, incident: Incident) -> tuple[list[str], list[str]]:
         """Order and customer references in the incident's title, description
-        and logs (OPS-81). Found by OpsPilot's code, never by a model."""
+        and logs (OPS-81). Found by Incident Intelligence's code, never by a model."""
         patterns = [self.settings.crm_order_pattern, self.settings.crm_customer_pattern]
         messages = LogEntryRepository(self.session).messages_matching(
             incident.id, patterns, LOG_MESSAGES_SCANNED

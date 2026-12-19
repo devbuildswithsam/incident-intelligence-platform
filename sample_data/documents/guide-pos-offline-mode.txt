@@ -1,7 +1,7 @@
 TROUBLESHOOTING GUIDE: POS TERMINALS IN OFFLINE MODE
 Guide GD-POS-02 - ABC Technologies (fictional) store support
 
-This is a fictional document for the OpsPilot AI sample data.
+This is a fictional document for the Incident Intelligence sample data.
 
 
 WHAT OFFLINE MODE MEANS

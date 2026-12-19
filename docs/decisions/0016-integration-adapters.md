@@ -7,7 +7,7 @@
 
 ## Context
 
-P7 connects OpsPilot to **real systems** (spec Module 5, Module 7 and
+P7 connects Incident Intelligence to **real systems** (spec Module 5, Module 7 and
 section B, epic OPS-49):
 
 - **Jira:** read past bugs and defects related to an incident; create a defect
@@ -40,7 +40,7 @@ relevant system and time window.
 
 ## Options
 
-### A. REST adapters inside OpsPilot, one interface per kind of system (chosen)
+### A. REST adapters inside Incident Intelligence, one interface per kind of system (chosen)
 
 For each kind (issue tracker, monitoring, CRM) a small **interface**, with:
 
@@ -120,7 +120,7 @@ offers an MCP server (option B remains possible per system). The rules:
   through MCP or REST.
 - The integration names `jira`, `grafana` and `crm` are reserved: an
   `MCP_SERVERS` entry can't use them.
-- **OpsPilot's code chooses each read** (system, time window, project), as in
+- **Incident Intelligence's code chooses each read** (system, time window, project), as in
   OPS-71. The model never picks systems or arguments.
 - Reads are limited to what's relevant:
   - Jira only searches the projects in `JIRA_PROJECTS`;
@@ -207,5 +207,5 @@ the same numbers.
   10:30 for this service" without knowing whether a mock, Grafana or
   something else answers. Swapping the answerer doesn't touch the
   investigation.
-- **Least privilege:** give each token only what OpsPilot needs: read-only
+- **Least privilege:** give each token only what Incident Intelligence needs: read-only
   where possible, and one test project for Jira writes.

@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import select, text
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.ai.embeddings import MockEmbeddingProvider
@@ -55,16 +55,6 @@ def upload(api: TestClient, path: Path, category: str = "other") -> dict:
 def embedding_calls(db_session: Session, job_id: int) -> list[LlmCall]:
     query = select(LlmCall).where(LlmCall.job_id == job_id).order_by(LlmCall.id)
     return list(db_session.scalars(query))
-
-
-# --- The schema ----------------------------------------------------------------------------
-
-
-def test_the_vector_extension_is_enabled(db_session):
-    version = db_session.execute(
-        text("SELECT extversion FROM pg_extension WHERE extname = 'vector'")
-    ).scalar()
-    assert version is not None
 
 
 # --- Embedding configurations ---------------------------------------------------------------

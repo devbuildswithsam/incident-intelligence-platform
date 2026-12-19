@@ -69,15 +69,15 @@ def test_custom_redaction_rules_redact_the_sample(monkeypatch):
 
 def test_mcp_client_configs():
     stdio = json.loads((EXAMPLES / "mcp-clients" / "claude-desktop-stdio.json").read_text("utf-8"))
-    server = stdio["mcpServers"]["opspilot"]
+    server = stdio["mcpServers"]["incident-intelligence"]
     assert server["command"] == "uv"
     assert server["args"][-2:] == ["-m", "app.mcp.server"]
 
     http = json.loads((EXAMPLES / "mcp-clients" / "mcp-http-token.json").read_text("utf-8"))
-    server = http["mcpServers"]["opspilot"]
+    server = http["mcpServers"]["incident-intelligence"]
     assert server["url"] == "http://localhost:8001/mcp"
     # The token comes from the environment; the file holds no secret.
-    assert server["headers"]["Authorization"] == "Bearer ${OPSPILOT_TOKEN}"
+    assert server["headers"]["Authorization"] == "Bearer ${INCIDENT_INTEL_TOKEN}"
 
 
 def test_prometheus_config_scrapes_the_metrics_with_a_token_file():
@@ -106,7 +106,7 @@ def test_the_python_example_needs_a_token(monkeypatch, capsys):
     )
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    monkeypatch.delenv("OPSPILOT_TOKEN", raising=False)
+    monkeypatch.delenv("INCIDENT_INTEL_TOKEN", raising=False)
 
     assert module.main(["--url", "http://127.0.0.1:9"]) == 2
-    assert "OPSPILOT_TOKEN" in capsys.readouterr().out
+    assert "INCIDENT_INTEL_TOKEN" in capsys.readouterr().out

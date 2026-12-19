@@ -1,6 +1,6 @@
 # SOP-NET-04: Renewing the internal API gateway's TLS certificate
 
-> Fictional document for the OpsPilot AI sample data. "ABC Technologies" and
+> Fictional document for the Incident Intelligence sample data. "ABC Technologies" and
 > everything below are made up.
 
 | Field | Value |

@@ -1,8 +1,8 @@
 # Performance (OPS-92)
 
-OpsPilot's demo data is tiny: a few incidents, a few hundred log lines. Real
+Incident Intelligence's demo data is tiny: a few incidents, a few hundred log lines. Real
 support teams upload large logs and keep years of incidents. This page shows
-how to measure OpsPilot with a realistic amount of data, what we measured,
+how to measure Incident Intelligence with a realistic amount of data, what we measured,
 and what we changed because of it.
 
 ## Run the benchmark
@@ -14,21 +14,21 @@ data into yours. With the Docker Compose database running
 
 ```powershell
 # 1. An empty database for the benchmark
-docker compose exec db psql -U opspilot -d postgres -c "CREATE DATABASE opspilot_bench"
+docker compose exec db psql -U incident_intel -d postgres -c "CREATE DATABASE incident_intel_bench"
 
 # 2. Run it (from backend/). It applies the migrations itself.
 cd backend
-$env:POSTGRES_DB = "opspilot_bench"
+$env:POSTGRES_DB = "incident_intel_bench"
 uv run python -m app.scripts.benchmark                     # full size, about 1-2 minutes
 uv run python -m app.scripts.benchmark --scale 0.1         # 10% of the data, quick look
 uv run python -m app.scripts.benchmark --out ..\bench.md   # also save the report
 Remove-Item Env:POSTGRES_DB
 
 # 3. Drop the database when you're done
-docker compose exec db psql -U opspilot -d postgres -c "DROP DATABASE opspilot_bench WITH (FORCE)"
+docker compose exec db psql -U incident_intel -d postgres -c "DROP DATABASE incident_intel_bench WITH (FORCE)"
 ```
 
-(Git Bash: `POSTGRES_DB=opspilot_bench uv run python -m app.scripts.benchmark`.)
+(Git Bash: `POSTGRES_DB=incident_intel_bench uv run python -m app.scripts.benchmark`.)
 If you set `DATABASE_URL` in `.env`, point it at the benchmark database
 instead. The script prints the database it uses (password hidden) before it
 writes anything.
@@ -53,7 +53,7 @@ Settings for the run, whatever `.env` says:
 - investigations don't stop to ask the engineer a question;
 - uploads go to a temporary folder.
 
-So the numbers measure OpsPilot itself, not a model provider.
+So the numbers measure Incident Intelligence itself, not a model provider.
 
 The calls run **in-process** (the real app, routes, database and
 serialisation, but no network and no nginx). A browser adds a few

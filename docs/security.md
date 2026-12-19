@@ -1,6 +1,6 @@
 # Security in Incident Intelligence
 
-This page explains what OpsPilot protects, what it assumes about attackers, and
+This page explains what Incident Intelligence protects, what it assumes about attackers, and
 **which test proves each rule**. Rules that live only in documentation tend to
 be broken quietly. Rules backed by a test are broken loudly, in CI.
 
@@ -12,7 +12,7 @@ To report a vulnerability, see [SECURITY.md](../SECURITY.md).
 | --- | --- |
 | Logs and documents | They can hold customer data, card numbers, emails, internal hosts and secrets |
 | Credentials | LLM keys, Jira/Grafana/HubSpot tokens, the database password, users' passwords and API tokens |
-| Other systems | OpsPilot can write to Jira and acknowledge alerts, but only with an engineer's approval |
+| Other systems | Incident Intelligence can write to Jira and acknowledge alerts, but only with an engineer's approval |
 | The record | Root cause statuses, approvals and the audit log are what a post-incident review relies on |
 
 ## Who we assume might attack

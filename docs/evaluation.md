@@ -698,13 +698,13 @@ An empty database is still possible if you want one (the run rolls back, so
 nothing is kept):
 
 ```powershell
-docker compose exec db psql -U opspilot -d postgres -c "create database opspilot_eval owner opspilot;"
+docker compose exec db psql -U incident_intel -d postgres -c "create database incident_intel_eval owner incident_intel;"
 cd backend
-$env:POSTGRES_DB = 'opspilot_eval'          # Git Bash: POSTGRES_DB=opspilot_eval uv run ...
+$env:POSTGRES_DB = 'incident_intel_eval'          # Git Bash: POSTGRES_DB=incident_intel_eval uv run ...
 uv run alembic upgrade head
 uv run python -m app.ai.evaluation.run
 Remove-Item Env:POSTGRES_DB
-docker compose exec db psql -U opspilot -d postgres -c "drop database opspilot_eval;"
+docker compose exec db psql -U incident_intel -d postgres -c "drop database incident_intel_eval;"
 ```
 
 ## The evidence check (OPS-62)

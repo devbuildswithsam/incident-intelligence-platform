@@ -6,7 +6,7 @@
 
 ## Context
 
-OpsPilot AI changes incidents and, from P3, proposes AI findings and actions
+Incident Intelligence changes incidents and, from P3, proposes AI findings and actions
 that engineers approve. People need to trust that history: who changed an
 incident's priority, who approved an action, what the values were before. The
 spec (Module 8) requires every important change to be recorded.

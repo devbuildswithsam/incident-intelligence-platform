@@ -156,7 +156,7 @@ NO_TOOLS = (
     "(investigation_calls in MCP_SERVERS, JIRA_ADAPTER, GRAFANA_ADAPTER, CRM_ADAPTER)."
 )
 TOOLS_OFF = "Skipped: INVESTIGATION_EXTERNAL_TOOLS is false."
-TOOL_ACTOR = "opspilot-ai"  # the audit actor of the investigation's tool calls
+TOOL_ACTOR = "incident-intelligence-ai"  # the audit actor of the investigation's tool calls
 NOTHING_TO_ANALYSE = (
     "Skipped: there are no parsed logs or timeline markers to analyse (see the evidence check)."
 )

@@ -143,7 +143,7 @@ in a few seconds:
 **Investigate**. The evidence check finds nothing to analyse, so eight steps
 show as *skipped* with the reason, no model is called, and the report lists
 what to upload. There is no "Draft" button: there is nothing to draft from
-([screenshot 18](screenshots/18-insufficient-evidence.png)).
+.
 
 **Optional, a question (P5):** create an incident and upload only
 `evaluation/scenarios/16-missing-upstream-logs/logs/edge-proxy.log`, then
@@ -152,7 +152,7 @@ from order-api … Upload what's missing, or continue without it." Press
 **Continue without it** (or upload an `order-api.log` and press "I've uploaded
 more"), and it carries on. The report's **Evidence check** lists the gap.
 The answer is in the History. Restarting the containers while it waits
-changes nothing ([screenshots 16 and 17](screenshots/README.md)).
+changes nothing.
 
 The mock model always cites what it was shown, so it never triggers the
 **second pass** (OPS-63). With a real model, a report with unsupported claims
@@ -250,9 +250,9 @@ All of it uses the **mock monitoring server** (`mcp-monitoring`), with
 fictional services, deployments, metrics and alerts.
 
 1. **System status** (top bar): under **External tools (MCP)** the
-   `monitoring` server is *connected*, with each tool and what OpsPilot allows:
+   `monitoring` server is *connected*, with each tool and what Incident Intelligence allows:
    four **read** tools and `acknowledge_alert` as **write (approval)**
-   ([screenshot 19](screenshots/19-mcp-servers.png)).
+  .
 2. **A deployment as evidence.** Open **INC-10022 "Checkout page errors for
    mobile app users"**, upload
    `evaluation/scenarios/10-bad-release/logs/mobile-checkout-api.log` and press
@@ -260,8 +260,8 @@ fictional services, deployments, metrics and alerts.
    deployments, alerts and a metrics summary around the incident's start. In
    the report, click a **monitoring · recent_deployments** citation: release
    **3.8.0** of mobile-checkout-api went out at 12:10, five minutes before the
-   checkout errors start ([screenshot 20](screenshots/20-tool-evidence.png)).
-   *Say:* OpsPilot's code chose these calls, not the model; the answers are
+   checkout errors start.
+   *Say:* Incident Intelligence's code chose these calls, not the model; the answers are
    redacted and treated as data, and the citation check only accepts tool
    results the model was shown. (The mock LLM cites them all; a real model
    decides what matters.)
@@ -269,12 +269,12 @@ fictional services, deployments, metrics and alerts.
    external tool action**, choose `monitoring · acknowledge_alert`, arguments
    `{"alert_id": "ALR-2012", "note": "Rolling back 3.8.0"}`, and draft it. It
    can't be sent yet: **Approve**, then **Send**. The answer shows the alert
-   acknowledged ([screenshot 21](screenshots/21-external-tool-action.png)).
+   acknowledged.
    *Say:* write tools have no other path: the API's direct tool call refuses
    them (403), and a test reads the code to prove it.
-4. **From an AI client:** OpsPilot's own MCP server (port 8001) offers
+4. **From an AI client:** Incident Intelligence's own MCP server (port 8001) offers
    read-only tools to clients such as Claude Code or the MCP Inspector; see
-   the [README](../README.md#use-opspilot-from-an-ai-client-mcp).
+   the [README](../README.md#use-incident-intelligence-from-an-ai-client-mcp).
 
 ## 13. Integrations: Jira, Grafana and the CRM (P7)
 
@@ -285,15 +285,15 @@ HubSpot, follow the set-up guides in [development.md](development.md):
 
 1. **System status → Integrations:** Jira, Grafana and CRM are *connected* in
    mock mode, each with its read operations
-   ([screenshot 22](screenshots/22-integrations.png)).
+  .
 2. **Related Jira issues.** On **INC-10025**, press **Search Jira** in the
    *Related Jira issues* panel: past issues about the POS application, with
    their status, resolution and a short excerpt
-   ([screenshot 23](screenshots/23-related-jira-issues.png)).
+  .
 3. **Monitoring.** Press **Check Grafana**: the POS app's error rate and p95
    latency around the incident's start (0.2 → 22%, peaking at 14 s), the
    deployments before it, and alert ALR-2008 going from Normal to Alerting
-   ([screenshot 24](screenshots/24-grafana-monitoring.png)).
+  .
    *Say:* each lookup is recorded as `EV-TOOL-…`, the same reads an
    investigation makes, and its answer is a summary, not raw points, so it
    fits the evidence budget.
@@ -304,7 +304,7 @@ HubSpot, follow the set-up guides in [development.md](development.md):
    "Store 112 reports order ORD-5530001 failed twice", then press **Look up
    orders and customers**: the order is *payment_failed*, with two card
    payments that timed out after 30 s, and its customer's segment and tier
-   ([screenshot 26](screenshots/26-crm-context.png)).
+  .
    *Say:* the CRM gives only allowlisted fields. Names, emails and phones
    are never fetched, and a test proves none reach the model.
 6. **An alert opens an incident** (optional, needs the Grafana demo): put a
@@ -312,7 +312,7 @@ HubSpot, follow the set-up guides in [development.md](development.md):
    `docker compose --profile grafana up -d --build`. A few minutes later, the demo's
    *High error rate* alert fires and a **P1 incident for Payment gateway**
    appears: "Opened by a Grafana alert · the alert is firing"
-   ([screenshot 25](screenshots/25-alert-opened-incident.png)). Repeated
+  . Repeated
    notifications update it instead of creating duplicates. When the alert
    resolves, the incident says so, but its status stays the engineer's
    decision.
@@ -374,9 +374,9 @@ box ticked, and one **as the lead** with `rootcause:confirm` and
 `action:approve`. Then:
 
 ```powershell
-$env:OPSPILOT_TOKEN = "opk_..."      # the engineer's token; it isn't saved anywhere
+$env:INCIDENT_INTEL_TOKEN = "opk_..."      # the engineer's token; it isn't saved anywhere
 $env:LEAD_TOKEN = "opk_..."          # the lead's token
-$h = @{ Authorization = "Bearer $env:OPSPILOT_TOKEN" }
+$h = @{ Authorization = "Bearer $env:INCIDENT_INTEL_TOKEN" }
 $lead = @{ Authorization = "Bearer $env:LEAD_TOKEN" }
 $api = "http://localhost:8080/api"
 $inc = (Invoke-RestMethod -Headers $h "$api/incidents?q=INC-10025").items[0].id
@@ -385,8 +385,8 @@ $inc = (Invoke-RestMethod -Headers $h "$api/incidents?q=INC-10025").items[0].id
 (Invoke-RestMethod -Headers $h "$api/incidents/$inc/similar").results | Select-Object key, score, has_validated_resolution
 
 # Upload the logs (curl.exe, because PowerShell 5.1 has no multipart -Form)
-curl.exe -s -H "Authorization: Bearer $env:OPSPILOT_TOKEN" -F "file=@sample_data/logs/INC-10025/payment-gateway.log" "$api/incidents/$inc/logs"
-curl.exe -s -H "Authorization: Bearer $env:OPSPILOT_TOKEN" -F "file=@sample_data/logs/INC-10025/pos-terminals.jsonl" "$api/incidents/$inc/logs"
+curl.exe -s -H "Authorization: Bearer $env:INCIDENT_INTEL_TOKEN" -F "file=@sample_data/logs/INC-10025/payment-gateway.log" "$api/incidents/$inc/logs"
+curl.exe -s -H "Authorization: Bearer $env:INCIDENT_INTEL_TOKEN" -F "file=@sample_data/logs/INC-10025/pos-terminals.jsonl" "$api/incidents/$inc/logs"
 do { Start-Sleep 1; $logs = Invoke-RestMethod -Headers $h "$api/incidents/$inc/logs" } while ($logs.status -contains 'uploaded')
 $logs | Select-Object id, status, format, entry_count                # parsed, text 253 / jsonl 240
 $groups = Invoke-RestMethod -Headers $h "$api/incidents/$inc/error-groups?limit=3"
@@ -427,7 +427,7 @@ $audit | Select-Object occurred_at, actor, action
 # Behind the scenes (P8): every answer carries a request ID, and admins can
 # read the metrics (requests, jobs, LLM calls and tokens) in Prometheus format
 (Invoke-WebRequest -UseBasicParsing -Headers $h "$api/health").Headers["X-Request-ID"]
-(Invoke-WebRequest -UseBasicParsing -Headers $h "$api/metrics").Content -split "`n" | Select-String "opspilot_llm_calls_total|opspilot_jobs\{"
+(Invoke-WebRequest -UseBasicParsing -Headers $h "$api/metrics").Content -split "`n" | Select-String "incident_intel_llm_calls_total|incident_intel_jobs\{"
 ```
 
 (The metrics call needs an **admin**'s token; an engineer gets 403. The

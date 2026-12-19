@@ -80,14 +80,14 @@ def test_an_access_token_is_signed_short_lived_and_strict():
 
 def test_refresh_rotates_both_tokens(client, db_session, people):
     sign_in(client, "engineer@example.com")
-    first_access = client.cookies["opspilot_session"]
-    first_refresh = client.cookies["opspilot_refresh"]
+    first_access = client.cookies["ii_access"]
+    first_refresh = client.cookies["ii_refresh"]
 
     renewed = refresh(client)
 
     assert renewed.status_code == 200 and renewed.json()["email"] == "engineer@example.com"
-    assert client.cookies["opspilot_refresh"] != first_refresh
-    assert client.cookies["opspilot_session"] != first_access
+    assert client.cookies["ii_refresh"] != first_refresh
+    assert client.cookies["ii_access"] != first_access
     rows = db_session.scalars(select(RefreshToken).order_by(RefreshToken.id)).all()
     assert len(rows) == 2 and rows[0].used_at is not None and rows[1].used_at is None
     assert rows[0].family_id == rows[1].family_id
@@ -99,24 +99,24 @@ def test_refresh_rotates_both_tokens(client, db_session, people):
 
 def test_a_reused_refresh_token_revokes_the_whole_sign_in(client, db_session, people):
     sign_in(client, "engineer@example.com")
-    stolen = client.cookies["opspilot_refresh"]
+    stolen = client.cookies["ii_refresh"]
     assert refresh(client).status_code == 200  # the user refreshes; `stolen` is used up
-    access = client.cookies["opspilot_session"]
+    access = client.cookies["ii_access"]
 
     client.cookies.clear()
-    client.cookies.set("opspilot_refresh", stolen, path="/api/auth")
+    client.cookies.set("ii_refresh", stolen, path="/api/auth")
     reused = refresh(client)
 
     assert reused.status_code == 401
     assert actions(db_session, "user.refresh_token_reused") == ["user.refresh_token_reused"]
     client.cookies.clear()
-    client.cookies.set("opspilot_session", access, path="/api")
+    client.cookies.set("ii_access", access, path="/api")
     assert client.get("/api/incidents").status_code == 401  # the user's sign-in ended too
 
 
 def test_signing_out_revokes_even_a_copied_access_token(client, people):
     sign_in(client, "engineer@example.com")
-    copied = {"Authorization": f"Bearer {client.cookies['opspilot_session']}"}
+    copied = {"Authorization": f"Bearer {client.cookies['ii_access']}"}
     assert client.get("/api/incidents", headers=copied).status_code == 200
 
     assert client.post("/api/auth/logout").status_code == 204
@@ -127,7 +127,7 @@ def test_signing_out_revokes_even_a_copied_access_token(client, people):
 
 def test_a_password_change_ends_every_sign_in(client, db_session, people):
     sign_in(client, "engineer@example.com")
-    other_device = client.cookies["opspilot_session"]
+    other_device = client.cookies["ii_access"]
     sign_in(client, "engineer@example.com")
     changed = client.post(
         "/api/auth/password",
@@ -174,7 +174,7 @@ def test_services_check_permissions_without_the_api(db_session, people):
     people[Role.ADMIN].is_active = False
     db_session.flush()
     assert principal_for(db_session, "admin@example.com").permissions == frozenset()
-    assert principal_for(db_session, "opspilot-ai") is None  # a system actor
+    assert principal_for(db_session, "incident-intelligence-ai") is None  # a system actor
 
 
 def test_only_the_requester_or_a_lead_answers_an_investigation(client, db_session, people):

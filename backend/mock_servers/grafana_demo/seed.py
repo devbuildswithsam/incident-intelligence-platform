@@ -5,7 +5,7 @@ hand: `python -m mock_servers.grafana_demo.seed`. It is safe to run again: it
 replaces what it wrote before.
 
 What it writes (all fictional, from the same data as the mock monitoring
-server, OPS-69, so it matches OpsPilot's sample incidents):
+server, OPS-69, so it matches Incident Intelligence's sample incidents):
 
 1. **Postgres**, database `monitoring_demo` (created if missing):
    - `service_metrics(time, service, metric, value)`: every 5 minutes around
@@ -17,23 +17,23 @@ server, OPS-69, so it matches OpsPilot's sample incidents):
      alert rule really fires (the webhook story, OPS-80, uses it);
    - a read-only role, `grafana_reader`, that Grafana's data source uses.
 2. **Grafana** (HTTP API, admin account): one annotation per deployment,
-   tagged `deployment`, the service and `opspilot-demo`.
+   tagged `deployment`, the service and `incident-intelligence-demo`.
 
 3. **Grafana alert webhook** (OPS-80), only when GRAFANA_WEBHOOK_SECRET is
-   set: a webhook contact point `opspilot` that posts the demo's alerts to
-   OPSPILOT_WEBHOOK_URL with "Authorization: Bearer <secret>", and a
-   notification policy route that sends alerts labelled `source=opspilot-demo`
+   set: a webhook contact point `incident-intelligence` that posts the demo's alerts to
+   INCIDENT_INTEL_WEBHOOK_URL with "Authorization: Bearer <secret>", and a
+   notification policy route that sends alerts labelled `source=incident-intelligence-demo`
    to it. Done through the API (not a provisioning file) so the secret is
    never written to a file in the repository.
 
-`--token` also creates a *Viewer* service account, `opspilot`, and prints a
+`--token` also creates a *Viewer* service account, `incident-intelligence`, and prints a
 new token for GRAFANA_TOKEN in `.env`. It is printed once; Grafana keeps only
 its hash.
 
 Settings, from the environment: POSTGRES_HOST, POSTGRES_PORT, POSTGRES_USER,
 POSTGRES_PASSWORD (the admin connection), GRAFANA_DB_PASSWORD (the reader's
 password), GRAFANA_URL, GRAFANA_ADMIN_USER, GRAFANA_ADMIN_PASSWORD, and for the webhook
-GRAFANA_WEBHOOK_SECRET and OPSPILOT_WEBHOOK_URL.
+GRAFANA_WEBHOOK_SECRET and INCIDENT_INTEL_WEBHOOK_URL.
 """
 
 import argparse
@@ -52,7 +52,7 @@ from mock_servers.monitoring.data import ANOMALIES, DEPLOYMENTS, SERVICES, Servi
 
 DATABASE = "monitoring_demo"
 READER = "grafana_reader"
-DEMO_TAG = "opspilot-demo"
+DEMO_TAG = "incident-intelligence-demo"
 METRICS = (
     "cpu_percent",
     "memory_percent",
@@ -68,7 +68,7 @@ LIVE_PEAK = 25.0
 LIVE_DELAY = timedelta(minutes=2)
 LIVE_MINUTES = 120
 LIVE_AHEAD = timedelta(hours=3)  # normal values written ahead of time
-CONTACT_POINT = "opspilot"
+CONTACT_POINT = "incident-intelligence"
 DEFAULT_WEBHOOK_URL = "http://backend:8000/api/integrations/grafana/webhook"
 
 SCHEMA = """
@@ -160,8 +160,8 @@ def _connect(database: str):
     return psycopg.connect(
         host=os.environ.get("POSTGRES_HOST", "127.0.0.1"),
         port=int(os.environ.get("POSTGRES_PORT", "5432")),
-        user=os.environ.get("POSTGRES_USER", "opspilot"),
-        password=os.environ.get("POSTGRES_PASSWORD", "opspilot"),
+        user=os.environ.get("POSTGRES_USER", "incident_intel"),
+        password=os.environ.get("POSTGRES_PASSWORD", "incident_intel"),
         dbname=database,
         autocommit=True,
     )
@@ -211,7 +211,7 @@ def seed_database(seeded_at: datetime) -> int:
 
 
 def contact_point(url: str, secret: str, uid: str | None = None) -> dict[str, Any]:
-    """The webhook contact point that sends alerts to OpsPilot (OPS-80)."""
+    """The webhook contact point that sends alerts to Incident Intelligence (OPS-80)."""
     body: dict[str, Any] = {
         "name": CONTACT_POINT,
         "type": "webhook",
@@ -229,7 +229,7 @@ def contact_point(url: str, secret: str, uid: str | None = None) -> dict[str, An
 
 
 def with_webhook_route(policies: dict[str, Any]) -> dict[str, Any]:
-    """The notification policy tree plus (once) a route: the demo's alerts go to OpsPilot."""
+    """The notification policy tree plus (once) a route that sends the demo's alerts to us."""
     tree = dict(policies or {})
     tree.setdefault("receiver", "grafana-default-email")
     routes = [r for r in tree.get("routes") or [] if r.get("receiver") != CONTACT_POINT]
@@ -289,7 +289,7 @@ class Grafana:
         return len(annotation_payloads())
 
     def configure_webhook(self, url: str, secret: str) -> None:
-        """Create or update the `opspilot` contact point and its policy route.
+        """Create or update the `incident-intelligence` contact point and its policy route.
         X-Disable-Provenance keeps them editable in Grafana's UI."""
         editable = {"X-Disable-Provenance": "true"}
         base = "/api/v1/provisioning"
@@ -305,17 +305,19 @@ class Grafana:
         self.call("PUT", f"{base}/policies", with_webhook_route(policies), editable)
 
     def viewer_token(self) -> str:
-        """A new token of the Viewer service account `opspilot` (created if missing)."""
-        found = self.call("GET", "/api/serviceaccounts/search?query=opspilot") or {}
-        accounts = [a for a in found.get("serviceAccounts", []) if a.get("name") == "opspilot"]
+        """A new token of the Viewer service account (created if missing)."""
+        found = self.call("GET", "/api/serviceaccounts/search?query=incident-intelligence") or {}
+        accounts = [
+            a for a in found.get("serviceAccounts", []) if a.get("name") == "incident-intelligence"
+        ]
         if accounts:
             account_id = accounts[0]["id"]
         else:
             account = self.call(
-                "POST", "/api/serviceaccounts", {"name": "opspilot", "role": "Viewer"}
+                "POST", "/api/serviceaccounts", {"name": "incident-intelligence", "role": "Viewer"}
             )
             account_id = account["id"]
-        name = f"opspilot-{datetime.now(UTC):%Y%m%d%H%M%S}"
+        name = f"incident-intelligence-{datetime.now(UTC):%Y%m%d%H%M%S}"
         token = self.call("POST", f"/api/serviceaccounts/{account_id}/tokens", {"name": name})
         return str(token["key"])
 
@@ -336,17 +338,17 @@ def main(argv: list[str] | None = None) -> int:
     grafana = Grafana(
         os.environ.get("GRAFANA_URL", "http://127.0.0.1:3000"),
         os.environ.get("GRAFANA_ADMIN_USER", "admin"),
-        os.environ.get("GRAFANA_ADMIN_PASSWORD", "opspilot-demo"),
+        os.environ.get("GRAFANA_ADMIN_PASSWORD", "incident-intelligence-demo"),
     )
     grafana.wait()
     print(f"Grafana: {grafana.replace_annotations()} deployment annotations.")
     secret = os.environ.get("GRAFANA_WEBHOOK_SECRET", "").strip()
     if secret:
-        url = os.environ.get("OPSPILOT_WEBHOOK_URL") or DEFAULT_WEBHOOK_URL
+        url = os.environ.get("INCIDENT_INTEL_WEBHOOK_URL") or DEFAULT_WEBHOOK_URL
         grafana.configure_webhook(url, secret)
         print(f"Grafana: the demo's alerts are sent to {url}.")
     else:
-        print("Grafana: no GRAFANA_WEBHOOK_SECRET, so alerts aren't sent to OpsPilot.")
+        print("Grafana: no GRAFANA_WEBHOOK_SECRET, so alerts aren't sent to Incident Intelligence.")
     if args.token:
         print("GRAFANA_TOKEN for .env (shown once):", grafana.viewer_token())
     return 0

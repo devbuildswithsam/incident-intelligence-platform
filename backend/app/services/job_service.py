@@ -24,7 +24,7 @@ from app.repositories.job_repository import JobRepository
 from app.services.audit_service import AuditService
 
 ENTITY = "job"
-TIMEOUT_ACTOR = "opspilot (timeout)"
+TIMEOUT_ACTOR = "incident-intelligence (timeout)"
 
 
 class JobService:

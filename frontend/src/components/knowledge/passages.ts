@@ -74,7 +74,7 @@ export function plainSnippet(text: string): string {
   // line breaks and spaces at their edges belong to the layout.
 }
 
-export type PassagePart = { kind: 'text' | 'code'; text: string }
+type PassagePart = { kind: 'text' | 'code'; text: string }
 
 /**
  * Split a passage at its fenced code blocks (```), so the passage panel can
@@ -92,7 +92,7 @@ export function splitCodeBlocks(text: string): PassagePart[] {
   return parts
 }
 
-export type AnswerPart = { kind: 'text'; text: string } | { kind: 'citation'; ids: string[] }
+type AnswerPart = { kind: 'text'; text: string } | { kind: 'citation'; ids: string[] }
 
 /**
  * Split the model's answer into plain text and citation markers. A marker is

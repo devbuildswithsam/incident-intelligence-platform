@@ -13,8 +13,8 @@
 # so every setting in .env.example works here too. Empty or missing values fall
 # back to the defaults (backend/app/core/config.py, or after ":-" below). All
 # ports are bound to 127.0.0.1, so they're only reachable from this machine.
-# If one is taken, choose another in .env (OPS-94): OPSPILOT_WEB_PORT (8080),
-# OPSPILOT_API_PORT (8000), OPSPILOT_MCP_PORT (8001), OPSPILOT_MONITORING_PORT
+# If one is taken, choose another in .env (OPS-94): WEB_PORT (8080),
+# API_PORT (8000), MCP_PORT (8001), MONITORING_PORT
 # (8002), POSTGRES_PORT (5432), QDRANT_PORT (6333) and GRAFANA_PORT (3000). Only the port on your
 # machine changes; inside the Docker network the services keep their ports.
 
@@ -24,13 +24,13 @@ name: incident-intelligence
 
 services:
   db:
-    # PostgreSQL 16 with the pgvector extension available (used from P4).
+    # PostgreSQL 16. The pgvector image is kept (CLAUDE.md), though vectors now live in Qdrant (ADR 0020, 0030).
     image: pgvector/pgvector:pg16
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-opspilot}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-opspilot}
-      POSTGRES_DB: ${POSTGRES_DB:-opspilot}
+      POSTGRES_USER: ${POSTGRES_USER:-incident_intel}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-incident_intel}
+      POSTGRES_DB: ${POSTGRES_DB:-incident_intel}
     ports:
       - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
@@ -90,9 +90,9 @@ services:
       POSTGRES_HOST: db
       POSTGRES_PORT: "5432"
       # Same fallbacks as the db service above, so both always agree.
-      POSTGRES_USER: ${POSTGRES_USER:-opspilot}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-opspilot}
-      POSTGRES_DB: ${POSTGRES_DB:-opspilot}
+      POSTGRES_USER: ${POSTGRES_USER:-incident_intel}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-incident_intel}
+      POSTGRES_DB: ${POSTGRES_DB:-incident_intel}
       # The qdrant service by its name (IIAPP-3, ADR 0020). Like DATABASE_URL, a
       # value in .env usually points to 127.0.0.1, which means "this container".
       QDRANT_URL: http://qdrant:6333
@@ -108,7 +108,7 @@ services:
       # X-Real-IP with the browser's address; the sign-in limit counts by it.
       AUTH_TRUST_X_REAL_IP: "true"
       # Used by the worker's healthcheck (python -m app.jobs.healthcheck).
-      WORKER_HEARTBEAT_FILE: /tmp/opspilot-worker-heartbeat
+      WORKER_HEARTBEAT_FILE: /tmp/incident-intel-worker-heartbeat
       # External MCP servers (OPS-70): the mock monitoring server below, by its
       # service name. Like DATABASE_URL, a value in .env usually points to
       # 127.0.0.1 (this container here), so Docker sets its own. Edit it here
@@ -131,7 +131,7 @@ services:
       # (--profile grafana) unless GRAFANA_URL points elsewhere.
       GRAFANA_ADAPTER: ${GRAFANA_ADAPTER:-mock}
       GRAFANA_URL: ${GRAFANA_URL:-http://grafana:3000}
-      GRAFANA_DASHBOARD_UID: ${GRAFANA_DASHBOARD_UID:-opspilot-demo}
+      GRAFANA_DASHBOARD_UID: ${GRAFANA_DASHBOARD_UID:-incident-intelligence-demo}
       # CRM (OPS-81): the mock with fictional customers and orders by default.
       CRM_ADAPTER: ${CRM_ADAPTER:-mock}
     # Note: URLs in .env (OLLAMA_BASE_URL, EMBEDDING_BASE_URL) are used as they
@@ -152,7 +152,7 @@ services:
       qdrant:
         condition: service_healthy # the vectors (IIAPP-3)
     ports:
-      - "127.0.0.1:${OPSPILOT_API_PORT:-8000}:8000" # handy for http://localhost:8000/docs
+      - "127.0.0.1:${API_PORT:-8000}:8000" # handy for http://localhost:8000/docs
     healthcheck:
       test:
         - CMD
@@ -219,7 +219,7 @@ services:
       mcp-monitoring:
         condition: service_started
 
-  # OpsPilot's own MCP server (OPS-68, ADR 0015): read-only tools for AI
+  # Incident Intelligence's own MCP server (OPS-68, ADR 0015): read-only tools for AI
   # clients over streamable HTTP at http://localhost:8001/mcp. With sign-in
   # on, every request needs a personal API token (OPS-88). The port is
   # published on 127.0.0.1 only.
@@ -239,7 +239,7 @@ services:
       backend:
         condition: service_healthy # the backend applies the migrations
     ports:
-      - "127.0.0.1:${OPSPILOT_MCP_PORT:-8001}:8001"
+      - "127.0.0.1:${MCP_PORT:-8001}:8001"
     healthcheck:
       # Is the port open? (A real MCP call needs a handshake.)
       test:
@@ -253,8 +253,8 @@ services:
       start_period: 20s
 
   # A mock *external* monitoring system (OPS-69): fictional deployments,
-  # metrics and alerts as an MCP server, for OpsPilot's MCP client (OPS-70) to
-  # call. Not part of OpsPilot: no database, no OpsPilot settings. It reuses
+  # metrics and alerts as an MCP server, for Incident Intelligence's MCP client (OPS-70) to
+  # call. Not part of Incident Intelligence: no database, no Incident Intelligence settings. It reuses
   # the backend image only to avoid a second build.
   mcp-monitoring:
     build: ./backend
@@ -262,10 +262,10 @@ services:
     environment:
       MONITORING_MCP_HOST: 0.0.0.0 # inside the container; the port mapping keeps it local
       MONITORING_MCP_PORT: "8002"
-      MONITORING_MCP_ALLOWED_HOSTS: "mcp-monitoring:*" # OpsPilot calls it by name
+      MONITORING_MCP_ALLOWED_HOSTS: "mcp-monitoring:*" # Incident Intelligence calls it by name
     entrypoint: ["python", "-m", "mock_servers.monitoring.server", "--http"]
     ports:
-      - "127.0.0.1:${OPSPILOT_MONITORING_PORT:-8002}:8002"
+      - "127.0.0.1:${MONITORING_PORT:-8002}:8002"
     healthcheck:
       test:
         - CMD
@@ -288,7 +288,7 @@ services:
     environment:
       GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
       # A local demo default: set your own in .env.
-      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-opspilot-demo}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-incident-intelligence-demo}
       GF_USERS_ALLOW_SIGN_UP: "false"
       # Self-hosted and offline: no usage reports, update checks, news or
       # plugin downloads.
@@ -325,16 +325,16 @@ services:
     environment:
       POSTGRES_HOST: db
       POSTGRES_PORT: "5432"
-      POSTGRES_USER: ${POSTGRES_USER:-opspilot}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-opspilot}
+      POSTGRES_USER: ${POSTGRES_USER:-incident_intel}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-incident_intel}
       GRAFANA_DB_PASSWORD: ${GRAFANA_DB_PASSWORD:-grafana-reader}
       GRAFANA_URL: http://grafana:3000
       GRAFANA_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
-      GRAFANA_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-opspilot-demo}
+      GRAFANA_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-incident-intelligence-demo}
       # OPS-80: with a secret in .env, the seed points Grafana's alerts at
-      # OpsPilot's webhook (the backend reads the same secret from .env).
+      # Incident Intelligence's webhook (the backend reads the same secret from .env).
       GRAFANA_WEBHOOK_SECRET: ${GRAFANA_WEBHOOK_SECRET:-}
-      OPSPILOT_WEBHOOK_URL: ${OPSPILOT_WEBHOOK_URL:-http://backend:8000/api/integrations/grafana/webhook}
+      INCIDENT_INTEL_WEBHOOK_URL: ${INCIDENT_INTEL_WEBHOOK_URL:-http://backend:8000/api/integrations/grafana/webhook}
     entrypoint: ["python", "-m", "mock_servers.grafana_demo.seed"]
     depends_on:
       db:
@@ -351,7 +351,7 @@ services:
       backend:
         condition: service_healthy
     ports:
-      - "127.0.0.1:${OPSPILOT_WEB_PORT:-8080}:80"
+      - "127.0.0.1:${WEB_PORT:-8080}:80"
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
       interval: 10s

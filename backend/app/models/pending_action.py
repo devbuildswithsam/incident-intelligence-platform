@@ -1,6 +1,6 @@
 """The `pending_actions` table (OPS-31): writes to other systems, waiting for a human.
 
-OpsPilot never writes to an outside system (ITSM work notes, Jira defects,
+Incident Intelligence never writes to an outside system (ITSM work notes, Jira defects,
 incident updates) on its own. It drafts the change as a pending action; an
 engineer edits it, then approves or rejects it. Only an approved action can be
 executed, and only through an ActionExecutor (app/integrations/actions.py).

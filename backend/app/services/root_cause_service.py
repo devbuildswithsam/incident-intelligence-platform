@@ -27,7 +27,7 @@ from app.services.authorization import authorize
 from app.services.incident_index_service import IncidentIndexService
 
 ENTITY = "root_cause"
-AI_ACTOR = "opspilot-ai"  # the audit actor for causes the AI proposes
+AI_ACTOR = "incident-intelligence-ai"  # the audit actor for causes the AI proposes
 
 S = RootCauseStatus
 ALLOWED: dict[RootCauseStatus, frozenset[RootCauseStatus]] = {

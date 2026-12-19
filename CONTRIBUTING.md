@@ -1,6 +1,6 @@
-# Contributing to OpsPilot AI
+# Contributing to Incident Intelligence
 
-Thank you for helping. OpsPilot AI is a self-hostable copilot for IT
+Thank you for helping. Incident Intelligence is a self-hostable copilot for IT
 production support. People will trust its reports during real incidents, so
 a few rules are strict (see [The rules](#the-rules-a-pr-must-keep)). Everything else is
 open to discussion.
@@ -11,7 +11,7 @@ Found a **security problem**? Don't open an issue: see [SECURITY.md](SECURITY.md
 ## Ways to help
 
 - **Report a bug** or **suggest a feature** with the
-  [issue templates](https://github.com/devbuildswithsam/opspilot-ai/issues/new/choose).
+  [issue templates](https://github.com/devbuildswithsam/incident-intelligence-platform/issues/new/choose).
 - **Improve the docs.** If a step in the README didn't work for you, that is
   a bug too.
 - **Add an evaluation scenario, a log parser or an integration adapter.** See
@@ -65,13 +65,13 @@ npm run build                 # TypeScript + Vite
 
 ## Branches, commits and pull requests
 
-The full guide is [docs/git-workflow.md](docs/git-workflow.md). In short:
+In short:
 
 - **Branch** from an up-to-date `main`. Name it `feature/…`, `fix/…`,
   `docs/…` or `chore/…`, with a short name:
   `fix/123-timeline-sort-order` (use the issue number when there is one).
 - **Commits:** use [Conventional Commits](https://www.conventionalcommits.org/).
-  The maintainers use the Jira key as the scope (`feat(OPS-4): …`). You use
+  The maintainers use the Jira key as the scope (`feat(IIAPP-4): …`). You use
   the issue number, or no scope:
   - `fix(#123): sort timeline events by timestamp`
   - `docs: explain the port settings`
@@ -94,7 +94,7 @@ option isn't enough. Accepted decisions are written down in
 
 ## The rules a PR must keep
 
-These protect the people who use OpsPilot during an incident. A PR that
+These protect the people who use Incident Intelligence during an incident. A PR that
 breaks one won't be merged, however useful it is otherwise.
 
 1. **Layers.**

@@ -16,7 +16,7 @@ import type { DocumentCategory, DocumentStatus } from '../types/knowledge'
 
 // Cache keys. Everything about the knowledge base starts with ['knowledge'], so
 // one invalidateQueries refreshes the list, the details and the index status.
-export const knowledgeKeys = {
+const knowledgeKeys = {
   all: ['knowledge'] as const,
   documents: ['knowledge', 'documents'] as const,
   document: (id: number) => ['knowledge', 'document', id] as const,
@@ -26,7 +26,7 @@ export const knowledgeKeys = {
 }
 
 /** While a document is being ingested (or the index rebuilt), check again this often (ms). */
-export const INGESTION_POLL_MS = 1000
+const INGESTION_POLL_MS = 1000
 
 export function isIngesting(status: DocumentStatus): boolean {
   return status === 'uploaded' || status === 'processing'

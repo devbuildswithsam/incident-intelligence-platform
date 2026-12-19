@@ -25,28 +25,36 @@ def sequence_exists(engine: Engine, name: str) -> bool:
         )
 
 
-def test_downgrade_then_upgrade_again(db_engine: Engine, alembic_cfg: Config) -> None:
+def trigger_names(engine: Engine, table: str) -> set[str]:
+    with engine.connect() as connection:
+        rows = connection.execute(
+            text(
+                "SELECT tgname FROM pg_trigger WHERE NOT tgisinternal "
+                "AND tgrelid = CAST(:table AS regclass)"
+            ),
+            {"table": table},
+        )
+        return {row[0] for row in rows}
+
+
+def test_the_baseline_downgrades_to_empty_and_back(db_engine: Engine, alembic_cfg: Config) -> None:
+    """One baseline migration since IIAPP-11 (ADR 0030): down to nothing, up to everything."""
     assert db_engine.url.database.endswith("_test")  # never drop tables elsewhere
     assert "incidents" in table_names(db_engine)
-
-    command.downgrade(alembic_cfg, "0001")  # undo the incidents migration
-    assert "incidents" not in table_names(db_engine)
-    assert not sequence_exists(db_engine, "incident_ref_seq")
-
-    command.upgrade(alembic_cfg, "head")  # and apply it again
-    assert "incidents" in table_names(db_engine)
-    assert sequence_exists(db_engine, "incident_ref_seq")
-
-
-def test_full_downgrade_to_empty_and_back(db_engine: Engine, alembic_cfg: Config) -> None:
-    assert db_engine.url.database.endswith("_test")
 
     command.downgrade(alembic_cfg, "base")
     # LangGraph's checkpoint tables belong to the library, not to our migrations.
     assert table_names(db_engine) - CHECKPOINT_TABLES <= {"alembic_version"}
+    assert not sequence_exists(db_engine, "incident_ref_seq")
 
     command.upgrade(alembic_cfg, "head")
     assert "incidents" in table_names(db_engine)
+    assert sequence_exists(db_engine, "incident_ref_seq")
+    # What the models can't describe, added by hand in the baseline.
+    assert trigger_names(db_engine, "audit_events") == {
+        "audit_events_no_update_delete",
+        "audit_events_no_truncate",
+    }
 
 
 def test_models_match_migrations(db_engine: Engine, alembic_cfg: Config) -> None:

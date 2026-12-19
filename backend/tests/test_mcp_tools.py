@@ -1,4 +1,4 @@
-"""OpsPilot as an MCP client: the registry and its permission rules (OPS-70).
+"""Incident Intelligence as an MCP client: the registry and its permission rules (OPS-70).
 
 The external server is the mock monitoring server (OPS-69), connected
 in-process: `connect_target` is swapped so `Client` gets the server object

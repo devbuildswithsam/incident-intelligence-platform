@@ -77,7 +77,7 @@ AUDIT_ENTITY = "knowledge_question"
 
 INSUFFICIENT_EVIDENCE = (
     "Insufficient evidence in the knowledge base: no document passage is relevant enough "
-    "to answer this question, so OpsPilot won't guess. Try other words, or upload the SOP, "
+    "to answer this question, so it won't guess. Try other words, or upload the SOP, "
     "runbook or RCA report that covers it."
 )
 EMPTY_KNOWLEDGE_BASE = (

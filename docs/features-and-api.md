@@ -1,6 +1,6 @@
 # Features and API reference
 
-The detailed reference for every OpsPilot AI feature, story by story: the API
+The detailed reference for every Incident Intelligence feature, story by story: the API
 endpoints, the rules behind them and how to try each one. For a first look,
 start with the [README](../README.md) and the [demo script](demo-script.md);
 for how the pieces fit together, see the [architecture](architecture.md).
@@ -31,7 +31,7 @@ the first admin.
 
 | Method and path | What it does |
 |---|---|
-| `POST /api/auth/login` `{"email", "password"}` | Checks the password and sets two HttpOnly, SameSite=Strict cookies: `opspilot_session`, a JWT access token valid `AUTH_ACCESS_MINUTES` (15) for path `/api`, and `opspilot_refresh`, a refresh token valid `AUTH_SESSION_HOURS` for path `/api/auth`. Failures are audited (`user.sign_in_failed`). Wrong email or password: **401**, the same message for both. After `AUTH_MAX_FAILED_LOGINS` failures for one email or client: **429** for `AUTH_LOCKOUT_MINUTES` |
+| `POST /api/auth/login` `{"email", "password"}` | Checks the password and sets two HttpOnly, SameSite=Strict cookies: `ii_access`, a JWT access token valid `AUTH_ACCESS_MINUTES` (15) for path `/api`, and `ii_refresh`, a refresh token valid `AUTH_SESSION_HOURS` for path `/api/auth`. Failures are audited (`user.sign_in_failed`). Wrong email or password: **401**, the same message for both. After `AUTH_MAX_FAILED_LOGINS` failures for one email or client: **429** for `AUTH_LOCKOUT_MINUTES` |
 | `POST /api/auth/refresh` | Needs `X-Requested-With`. Swaps the refresh cookie for a new access and refresh token (each refresh token works once). A refresh token used twice ends that sign-in (401, audited as `user.refresh_token_reused`). The UI calls it by itself when the API answers 401 |
 | `POST /api/auth/logout` | Ends the sign-in (204): the refresh token and every access token from it stop working at once |
 | `GET /api/auth/me` | `{"auth_enabled", "user": {"id", "email", "display_name", "role"} or null, "needs_first_admin"}`. `needs_first_admin` is true while sign-in is on and no user exists yet |
@@ -99,7 +99,7 @@ uv run python -m app.scripts.users set-password you@example.com          # ends 
 echo "$PASSWORD" | uv run python -m app.scripts.users create ci@example.com --password-stdin
 ```
 
-Or set `OPSPILOT_ADMIN_EMAIL` and `OPSPILOT_ADMIN_PASSWORD` in `.env`: the
+Or set `FIRST_ADMIN_EMAIL` and `FIRST_ADMIN_PASSWORD` in `.env`: the
 backend creates that admin at start-up if there are no users yet.
 
 Try it with curl (cookie jar in `jar.txt`):
@@ -139,8 +139,8 @@ personal API token instead: `Authorization: Bearer opk_...`.
 | `DELETE /api/auth/tokens/{id}` | Revoke one of yours; it stops working at once |
 
 ```bash
-export OPSPILOT_TOKEN=opk_...          # PowerShell: $env:OPSPILOT_TOKEN = "opk_..."
-curl -H "Authorization: Bearer $OPSPILOT_TOKEN" http://127.0.0.1:8080/api/incidents
+export INCIDENT_INTEL_TOKEN=opk_...          # PowerShell: $env:INCIDENT_INTEL_TOKEN = "opk_..."
+curl -H "Authorization: Bearer $INCIDENT_INTEL_TOKEN" http://127.0.0.1:8080/api/incidents
 ```
 
 ## Incident API
@@ -234,7 +234,7 @@ It runs each step and records its progress.
 ## Observability (OPS-91, ADR 0018)
 
 **Request IDs.** Every API response has an `X-Request-ID` header. Send your
-own (letters, digits, `.`, `_`, `-`; up to 64 characters) and OpsPilot keeps
+own (letters, digits, `.`, `_`, `-`; up to 64 characters) and Incident Intelligence keeps
 it; otherwise it makes one. The ID is in every log line of that request, is
 stored with the jobs the request queued (`request_id` in `GET /api/jobs/{id}`),
 and the worker logs under the same ID. If the server crashes, the answer is:
@@ -256,13 +256,13 @@ Search the logs for that ID to find the error and its traceback.
 
 | Metric | What |
 |---|---|
-| `opspilot_info{version}` | The running version |
-| `opspilot_http_requests_total{method,route,status}` | Requests, by route template (`/api/incidents/{incident_id}`; unknown paths are `unmatched`) |
-| `opspilot_http_request_duration_seconds` | Latency histogram, by method and route |
-| `opspilot_jobs{type,status}`, `opspilot_job_queue_length` | Jobs in the database; jobs waiting for a worker |
-| `opspilot_llm_calls_total{provider,model,status}` | Model calls (API and worker): LLM calls and embedding calls, as recorded in `llm_calls` (an embedder shows up under its own model name, such as `mock-hash`) |
-| `opspilot_llm_tokens_total{…,kind}`, `opspilot_llm_cost_usd_total` | Tokens in and out, estimated cost (`LLM_PRICES`) |
-| `opspilot_external_calls_total{transport,server,status}` | MCP and integration calls |
+| `incident_intel_info{version}` | The running version |
+| `incident_intel_http_requests_total{method,route,status}` | Requests, by route template (`/api/incidents/{incident_id}`; unknown paths are `unmatched`) |
+| `incident_intel_http_request_duration_seconds` | Latency histogram, by method and route |
+| `incident_intel_jobs{type,status}`, `incident_intel_job_queue_length` | Jobs in the database; jobs waiting for a worker |
+| `incident_intel_llm_calls_total{provider,model,status}` | Model calls (API and worker): LLM calls and embedding calls, as recorded in `llm_calls` (an embedder shows up under its own model name, such as `mock-hash`) |
+| `incident_intel_llm_tokens_total{…,kind}`, `incident_intel_llm_cost_usd_total` | Tokens in and out, estimated cost (`LLM_PRICES`) |
+| `incident_intel_external_calls_total{transport,server,status}` | MCP and integration calls |
 
 Request numbers are kept per API process (they restart at zero). Everything
 else is counted in the database. No incident text or user data is in the
@@ -274,7 +274,7 @@ Who may read it: anyone when `AUTH_ENABLED=false`; otherwise an admin
 ```yaml
 # prometheus.yml
 scrape_configs:
-  - job_name: opspilot
+  - job_name: incident-intelligence
     metrics_path: /api/metrics
     authorization:
       credentials: <your METRICS_TOKEN>
@@ -570,7 +570,7 @@ Engineers move causes through these statuses:
 
 ## Pending actions (nothing is sent without approval)
 
-OpsPilot never writes to another system by itself. A work note for the ITSM
+Incident Intelligence never writes to another system by itself. A work note for the ITSM
 tool, a Jira defect, an incident update or a call to an external MCP **write
 tool** (OPS-72) is first a **pending action**:
 
@@ -657,7 +657,7 @@ Both writes are audited (`report_feedback.created`, `validated_resolution.saved`
 
 ## Integrations: Jira, Grafana, CRM (P7, ADR 0016)
 
-OpsPilot calls real systems through small **adapters** (one interface per
+Incident Intelligence calls real systems through small **adapters** (one interface per
 kind of system, mocks first). OPS-75 adds the framework; the Jira, Grafana and
 CRM adapters arrive with their own stories.
 
@@ -698,7 +698,7 @@ servers.
   each project is visible.
 - **Operations:**
   - `search_issues` takes `system`, `text`, `until`, `since` and
-    `max_results`. OpsPilot builds the JQL itself:
+    `max_results`. Incident Intelligence builds the JQL itself:
     `project in (JIRA_PROJECTS) AND created in the window AND (text ~ "<system word>" OR …)`,
     newest first. The text's words count only when no system is given, and
     the mock also uses them to rank. There is no raw-JQL argument, so a
@@ -767,7 +767,7 @@ servers.
   - the 20 test orders in INC-10017's logs;
   - `ORD-5530001`…`ORD-5530008`, card payments that timed out at the tills on
     2026-11-28 (the payment gateway incident).
-- **References, not searches.** OpsPilot's code (never the model) finds order
+- **References, not searches.** Incident Intelligence's code (never the model) finds order
   and customer references in the incident's title, description and log
   messages: `CRM_ORDER_PATTERN` (default `ORD-[0-9]{5,10}`) and
   `CRM_CUSTOMER_PATTERN` (default `CUST-[0-9]{3,10}`). Both run in Postgres
@@ -809,7 +809,7 @@ servers.
   - **customer** = a company whose `HUBSPOT_CUSTOMER_PROPERTY` (default
     `name`) equals the reference. Segment = industry, region = state or
     country, account status = lifecycle stage;
-  - **contacts** are people, so OpsPilot only reads *how many* a company
+  - **contacts** are people, so Incident Intelligence only reads *how many* a company
     has, never their properties.
 - **Requests:** an exact `EQ` search (`POST /crm/v3/objects/{deals|companies}/search`,
   a read), then `GET` of the record with its associations. The adapter asks
@@ -880,7 +880,7 @@ servers.
   (which must be in `JIRA_PROJECTS`), of type `JIRA_DEFECT_ISSUE_TYPE`
   (default `Bug`), with `POST /rest/api/3/issue`.
   - The summary, description and labels are sent **exactly as approved**,
-    plus the label `opspilot`.
+    plus the label `incident-intelligence`.
   - Spaces in labels become dashes; Jira doesn't allow spaces.
   - The description ends with one line saying which pending action, incident
     and approver it came from.
@@ -1154,9 +1154,9 @@ The incident page's Overview also shows **Similar incidents** (OPS-41): link,
 score, a *Validated resolution* badge, the confirmed root cause and the
 resolution summary.
 
-## OpsPilot's MCP server (AI clients, read-only)
+## Incident Intelligence's MCP server (AI clients, read-only)
 
-OPS-68, [ADR 0015](decisions/0015-mcp-client-and-server.md). AI clients such as Claude Code read OpsPilot through the Model Context Protocol.
+OPS-68, [ADR 0015](decisions/0015-mcp-client-and-server.md). AI clients such as Claude Code read Incident Intelligence through the Model Context Protocol.
 
 | Tool | Arguments | Returns |
 |---|---|---|
@@ -1175,15 +1175,15 @@ OPS-68, [ADR 0015](decisions/0015-mcp-client-and-server.md). AI clients such as 
   - Docker: the `mcp` service, `http://localhost:8001/mcp`;
   - locally over stdio: `uv run python -m app.mcp.server`;
   - over HTTP: `uv run python -m app.mcp.server --http`.
-- **Check it:** `python -m app.scripts.mcp_check [--url URL] [--call TOOL '{json}']` lists the tools and calls one. It sends the token in `OPSPILOT_TOKEN`, if set.
+- **Check it:** `python -m app.scripts.mcp_check [--url URL] [--call TOOL '{json}']` lists the tools and calls one. It sends the token in `INCIDENT_INTEL_TOKEN`, if set.
 - **Security:**
   - Over HTTP with sign-in on, every request needs a personal API token (OPS-88): `Authorization: Bearer opk_...`, else **401**. Any role may use it (the tools only read).
   - Over stdio there is no token: whoever can start the process already has the database settings.
   - The port is published on 127.0.0.1 only, and the server checks the `Host` header against localhost plus `MCP_SERVER_ALLOWED_HOSTS` (DNS-rebinding protection).
 
-## External tools: OpsPilot as an MCP client (OPS-70)
+## External tools: Incident Intelligence as an MCP client (OPS-70)
 
-OpsPilot can call tools on other MCP servers (monitoring, deployments, …),
+Incident Intelligence can call tools on other MCP servers (monitoring, deployments, …),
 under its own permission rules ([ADR 0015](decisions/0015-mcp-client-and-server.md)).
 
 - **Configured, not discovered:** `MCP_SERVERS` (JSON) lists each server's
@@ -1204,7 +1204,7 @@ under its own permission rules ([ADR 0015](decisions/0015-mcp-client-and-server.
 - **Untrusted:** tool answers and descriptions are data, never instructions.
   Descriptions are shown to engineers as plain text only.
 - **System status** shows each server (connected or unreachable), its tools
-  and what OpsPilot allows for each.
+  and what Incident Intelligence allows for each.
 
 | Method | Path | What it does |
 |---|---|---|
@@ -1222,7 +1222,7 @@ Settings: `MCP_SERVERS`, `MCP_CALL_TIMEOUT_SECONDS` (default 15),
   each server's `investigation_calls` (read tools only, checked at startup),
   with the incident's values filled into the arguments: `{affected_system}`,
   `{started_at}` (or the detection or creation time), `{incident_ref}`.
-  OpsPilot's code builds the calls; the model never chooses tools or
+  Incident Intelligence's code builds the calls; the model never chooses tools or
   arguments.
 - **Never fatal.** No servers set up (the default), or
   `INVESTIGATION_EXTERNAL_TOOLS=false`: the step is skipped. A server that
@@ -1237,7 +1237,7 @@ Settings: `MCP_SERVERS`, `MCP_CALL_TIMEOUT_SECONDS` (default 15),
   ("not one of the tool results the model was shown"). The second pass keeps
   the tool results.
 - **Recorded.** Each call is a row in `mcp_tool_calls` linked to the
-  investigation (actor `opspilot-ai`), audited. `GET /api/investigations/…`
+  investigation (actor `incident-intelligence-ai`), audited. `GET /api/investigations/…`
   returns `tool_calls` and `tool_evidence` (`in_pack`, `left_out`, the
   budget). `GET /api/evidence/EV-TOOL-<id>` returns `kind: "tool_result"`
   with the call.

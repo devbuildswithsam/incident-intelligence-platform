@@ -1,14 +1,14 @@
 """Call an MCP server like an AI client would, and print what it offers (OPS-68).
 
-    python -m app.scripts.mcp_check                         # OpsPilot's server on MCP_SERVER_PORT
+    python -m app.scripts.mcp_check                         # our own server on MCP_SERVER_PORT
     python -m app.scripts.mcp_check --url http://mcp:8001/mcp   # from another container
     python -m app.scripts.mcp_check --call search_incidents '{"limit": 3}'
 
-OpsPilot's own server needs a personal API token when sign-in is on (OPS-88).
+Incident Intelligence's own server needs a personal API token when sign-in is on (OPS-88).
 Create one on the Account page, then pass it in the environment (not as an
 argument, which shows up in shell history and the process list):
 
-    $env:OPSPILOT_TOKEN = "opk_..."      # Git Bash: export OPSPILOT_TOKEN=opk_...
+    $env:INCIDENT_INTEL_TOKEN = "opk_..."      # Git Bash: export INCIDENT_INTEL_TOKEN=opk_...
     python -m app.scripts.mcp_check
 
 Lists the tools (read-only ones marked), then optionally calls one and
@@ -60,7 +60,7 @@ async def _list_and_call(client: Client, tool: str | None, arguments: dict) -> i
     if tool not in read_only_tools:
         print(
             f"Not calling {tool}: only read-only tools are called from here. "
-            "Write tools run through an approved action in OpsPilot.",
+            "Write tools run through an approved action in Incident Intelligence.",
             file=sys.stderr,
         )
         return 1
@@ -85,20 +85,20 @@ def main() -> None:
     parser.add_argument(
         "--url",
         default=f"http://127.0.0.1:{settings.mcp_server_port}/mcp",
-        help="the server's streamable HTTP URL (default: OpsPilot's on this machine)",
+        help="the server's streamable HTTP URL (default: Incident Intelligence's on this machine)",
     )
     parser.add_argument("--call", metavar="TOOL", help="call this tool")
     parser.add_argument("arguments", nargs="?", default="{}", help="the tool's arguments (JSON)")
     args = parser.parse_args()
-    token = os.environ.get("OPSPILOT_TOKEN") or None
+    token = os.environ.get("INCIDENT_INTEL_TOKEN") or None
     try:
         code = anyio.run(check, args.url, args.call, json.loads(args.arguments), token)
     except Exception as error:  # noqa: BLE001  (a CLI: report, don't crash)
         print(f"Couldn't use {args.url}: {innermost(error)}", file=sys.stderr)
         if not token:
             print(
-                "If this is OpsPilot's MCP server with sign-in on, it needs a personal API "
-                "token: create one on the Account page and set OPSPILOT_TOKEN.",
+                "If this is our own MCP server with sign-in on, it needs a personal API "
+                "token: create one on the Account page and set INCIDENT_INTEL_TOKEN.",
                 file=sys.stderr,
             )
         code = 1

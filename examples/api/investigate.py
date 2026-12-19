@@ -1,12 +1,12 @@
 """Create an incident, upload a log, run an investigation and print the cited report.
 
-Python 3.10+, standard library only. With OpsPilot running (Docker Compose):
+Python 3.10+, standard library only. With Incident Intelligence running (Docker Compose):
 
-    OPSPILOT_TOKEN=opk_...  python investigate.py
-    OPSPILOT_TOKEN=opk_...  python investigate.py --log my.log --title "Checkout errors"
+    INCIDENT_INTEL_TOKEN=opk_...  python investigate.py
+    INCIDENT_INTEL_TOKEN=opk_...  python investigate.py --log my.log --title "Checkout errors"
 
 The token is a personal API token of an engineer or admin (Account page, My
-API tokens). OPSPILOT_URL defaults to http://localhost:8080 (the app, through
+API tokens). INCIDENT_INTEL_URL defaults to http://localhost:8080 (the app, through
 nginx); http://localhost:8000 (the backend directly) works too.
 
 Everything it sends is sample data: a fictional incident and a small synthetic
@@ -105,7 +105,7 @@ def print_report(investigation: dict) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
-    parser.add_argument("--url", default=os.environ.get("OPSPILOT_URL", "http://localhost:8080"))
+    parser.add_argument("--url", default=os.environ.get("INCIDENT_INTEL_URL", "http://localhost:8080"))
     parser.add_argument("--log", type=Path, default=SAMPLE_LOG, help="the log file to upload")
     parser.add_argument("--title", default="Checkout API returning 503 errors (example)")
     parser.add_argument("--system", default="checkout-api", help="the affected system")
@@ -117,13 +117,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--timeout", type=float, default=180, help="seconds to wait for each stage")
     args = parser.parse_args(argv)
 
-    token = os.environ.get("OPSPILOT_TOKEN", "")
+    token = os.environ.get("INCIDENT_INTEL_TOKEN", "")
     if not token:
-        print("Set OPSPILOT_TOKEN to a personal API token (Account page, My API tokens).")
+        print("Set INCIDENT_INTEL_TOKEN to a personal API token (Account page, My API tokens).")
         return 2
     api = Api(args.url, token)
 
-    print(f"OpsPilot {api.get('/api/health')['version']} at {api.base_url}")
+    print(f"Incident Intelligence {api.get('/api/health')['version']} at {api.base_url}")
 
     # 1. Create the incident. Times need a time zone ("Z" is UTC).
     incident = api.post_json(

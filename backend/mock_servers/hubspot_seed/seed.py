@@ -1,6 +1,6 @@
-"""Fill YOUR free HubSpot account with OpsPilot's fictional CRM records (OPS-82).
+"""Fill YOUR free HubSpot account with Incident Intelligence's fictional CRM records (OPS-82).
 
-Run by the account's owner, never by OpsPilot itself:
+Run by the account's owner, never by Incident Intelligence itself:
 
     cd backend
     $env:HUBSPOT_SEED_TOKEN = "<a private app token with write scopes>"
@@ -8,7 +8,7 @@ Run by the account's owner, never by OpsPilot itself:
     uv run python -m mock_servers.hubspot_seed.seed --apply    # creates the records
 
 Use a **separate** private app for seeding, with crm.objects.companies.write
-and crm.objects.deals.write. OpsPilot's own HUBSPOT_TOKEN keeps read scopes
+and crm.objects.deals.write. Incident Intelligence's own HUBSPOT_TOKEN keeps read scopes
 only. Delete the seeding app afterwards if you like.
 
 What it creates (all fictional, from the mock CRM's data):
@@ -42,9 +42,7 @@ def companies() -> list[dict[str, Any]]:
             "state": customer.region,
             "industry": "RETAIL",
             "lifecyclestage": "customer",
-            "description": (
-                f"Fictional OpsPilot demo customer ({customer.segment}, {customer.tier})"
-            ),
+            "description": (f"Fictional demo customer ({customer.segment}, {customer.tier})"),
         }
         for customer in data.CUSTOMERS
     ]

@@ -133,7 +133,7 @@ def test_configure_logging_is_idempotent():
     try:
         configure_logging("json", "WARNING")
         configure_logging("text", "INFO")
-        ours = [h for h in root.handlers if getattr(h, "_opspilot_handler", False)]
+        ours = [h for h in root.handlers if getattr(h, "_incident_intel_handler", False)]
         assert len(ours) == 1
         assert not isinstance(ours[0].formatter, JsonFormatter)
     finally:
@@ -190,16 +190,16 @@ def test_metrics_page_is_prometheus_text(client):
     assert response.status_code == 200
     assert response.headers["content-type"] == "text/plain; version=0.0.4; charset=utf-8"
     body = response.text
-    assert "# TYPE opspilot_http_requests_total counter" in body
+    assert "# TYPE incident_intel_http_requests_total counter" in body
     assert (
-        'opspilot_http_requests_total{method="GET",route="/api/incidents/{incident_id}",'
+        'incident_intel_http_requests_total{method="GET",route="/api/incidents/{incident_id}",'
         'status="404"} 1' in body
     )
     assert 'route="/api/incidents/999999"' not in body  # templates, not raw paths
-    assert "# TYPE opspilot_http_request_duration_seconds histogram" in body
-    assert "opspilot_job_queue_length " in body
-    assert "# TYPE opspilot_llm_calls_total counter" in body
-    assert 'opspilot_info{version="' in body
+    assert "# TYPE incident_intel_http_request_duration_seconds histogram" in body
+    assert "incident_intel_job_queue_length " in body
+    assert "# TYPE incident_intel_llm_calls_total counter" in body
+    assert 'incident_intel_info{version="' in body
     assert body.endswith("\n")
 
 
@@ -216,8 +216,10 @@ def test_metrics_count_jobs_and_llm_calls(client, db_session):
 
     body = client.get("/api/metrics").text
 
-    assert 'opspilot_jobs{type="demo",status="queued"} 1' in body
-    assert 'opspilot_llm_calls_total{provider="mock",model="mock-rca-1",status="ok"} 1' in body
+    assert 'incident_intel_jobs{type="demo",status="queued"} 1' in body
+    assert (
+        'incident_intel_llm_calls_total{provider="mock",model="mock-rca-1",status="ok"} 1' in body
+    )
     assert 'kind="input"' in body and 'kind="output"' in body
 
 
@@ -232,7 +234,7 @@ def test_with_sign_in_on_only_admins_and_the_scraper_read_metrics(client, db_ses
     bad = client.get("/api/metrics", headers={"Authorization": "Bearer wrong"})
     assert bad.status_code == 401
     good = client.get("/api/metrics", headers={"Authorization": "Bearer scrape-me-0123456789"})
-    assert good.status_code == 200 and "opspilot_info" in good.text
+    assert good.status_code == 200 and "incident_intel_info" in good.text
 
     sign_in(client, "ana@example.com")
     assert client.get("/api/metrics").status_code == 403

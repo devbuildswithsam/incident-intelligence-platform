@@ -1,6 +1,6 @@
 """Creating a Jira issue for an approved `jira_defect` action (OPS-77).
 
-This is OpsPilot's first real external write, so it follows the approval rule
+This is Incident Intelligence's first real external write, so it follows the approval rule
 exactly (OPS-31, ADR 0016):
 
 - `JiraDefectExecutor.execute` takes an `ApprovedAction`, which only
@@ -40,7 +40,9 @@ def adf_document(text: str) -> dict[str, Any]:
 
 
 def labels(values: list[str]) -> list[str]:
-    cleaned = [LABEL.sub("-", value).strip("-")[:255] for value in ["opspilot", *values]]
+    cleaned = [
+        LABEL.sub("-", value).strip("-")[:255] for value in ["incident-intelligence", *values]
+    ]
     return list(dict.fromkeys(label for label in cleaned if label))[:10]
 
 
@@ -67,7 +69,7 @@ class JiraDefectExecutor:
         payload = action.payload
         text = str(payload.get("description") or "")
         if payload.get("priority"):
-            text = f"Priority (OpsPilot): {payload['priority']}\n{text}"
+            text = f"Priority (Incident Intelligence): {payload['priority']}\n{text}"
         text += (
             f"\nCreated by Incident Intelligence from pending action #{action.action_id} "
             f"(incident {action.incident_id}), approved by {action.approved_by}."

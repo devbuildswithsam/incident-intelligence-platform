@@ -18,7 +18,7 @@ export interface JobStep {
   message: string | null
 }
 
-export type Confidence = 'low' | 'medium' | 'high'
+type Confidence = 'low' | 'medium' | 'high'
 
 export interface RcaReport {
   summary: string
@@ -243,25 +243,6 @@ export const ACTION_TYPE_LABELS: Record<ActionType, string> = {
   jira_defect: 'Jira defect',
   incident_update: 'Incident update',
   mcp_tool: 'External tool (write)',
-}
-
-export interface WorkNotePayload {
-  text: string
-}
-
-export interface JiraDefectPayload {
-  summary: string
-  description: string
-  priority?: string | null
-  labels?: string[]
-}
-
-/** OPS-72: a call to an external MCP write tool, run only once approved. */
-export interface McpToolPayload {
-  server: string
-  tool: string
-  arguments: Record<string, unknown>
-  reason?: string | null
 }
 
 export interface PendingAction {

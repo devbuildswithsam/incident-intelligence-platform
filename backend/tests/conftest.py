@@ -1,7 +1,7 @@
 """Shared test setup: every test uses a separate database, never the dev one.
 
 The test database has the same name as the configured one plus "_test"
-(opspilot -> opspilot_test), on the same Postgres server. Pointing
+(incident_intel -> incident_intel_test), on the same Postgres server. Pointing
 DATABASE_URL at it here, before any test runs, means everything (the app,
 get_engine(), Alembic) uses it automatically.
 
@@ -33,7 +33,7 @@ BACKEND_DIR = Path(__file__).resolve().parents[1]
 
 def _test_database_url() -> URL:
     configured = Settings().sqlalchemy_database_url
-    name = configured.database or "opspilot"
+    name = configured.database or "incident_intel"
     if not name.endswith("_test"):
         name = f"{name}_test"
     return configured.set(database=name)

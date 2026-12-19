@@ -2,7 +2,7 @@
 
 One row = one thing that happened: "local-engineer changed incident 7's
 status from New to Resolved at 10:42". Rows are only ever added. A database
-trigger (migration 0003) rejects UPDATE, DELETE and TRUNCATE, so history can't
+trigger (in the baseline migration) rejects UPDATE, DELETE and TRUNCATE, so history can't
 be rewritten, not even with raw SQL.
 
 Never put secrets or raw log content in `before` / `after`: the audit log is

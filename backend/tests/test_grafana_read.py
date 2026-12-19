@@ -28,8 +28,8 @@ FACTS = IncidentFacts(1, "Card payments timing out", "Payment gateway", START)
 
 DASHBOARD = {
     "dashboard": {
-        "uid": "opspilot-demo",
-        "title": "OpsPilot demo: services",
+        "uid": "incident-intelligence-demo",
+        "title": "Incident Intelligence demo: services",
         "panels": [
             {
                 "id": 1,
@@ -113,7 +113,7 @@ class FakeGrafana:
         self.sent.append(request)
         url = urlparse(request.url)
         query = parse_qs(url.query)
-        if url.path == "/api/dashboards/uid/opspilot-demo":
+        if url.path == "/api/dashboards/uid/incident-intelligence-demo":
             body: object = DASHBOARD
         elif url.path == "/api/ds/query":
             body = FRAMES
@@ -131,7 +131,7 @@ def real_settings(**extra) -> Settings:
         "grafana_adapter": "real",
         "grafana_url": "http://grafana.example:3000/",
         "grafana_token": SecretStr(TOKEN),
-        "grafana_dashboard_uid": "opspilot-demo",
+        "grafana_dashboard_uid": "incident-intelligence-demo",
     }
     return Settings(_env_file=None, **{**values, **extra})
 
@@ -257,7 +257,8 @@ def test_aliases_check_and_no_dashboard():
     )
     assert grafana.service({"service": "retail pos application"}) == "pos-app"
     assert (
-        grafana.check() == "Connected to grafana.example:3000; dashboard “OpsPilot demo: services”"
+        grafana.check()
+        == "Connected to grafana.example:3000; dashboard “Incident Intelligence demo: services”"
     )
 
     bare = GrafanaAdapter(real_settings(grafana_dashboard_uid=None), fake)

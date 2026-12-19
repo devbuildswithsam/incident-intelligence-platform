@@ -1,6 +1,6 @@
-# Prometheus scrape config for OpsPilot's metrics (GET /api/metrics, OPS-91).
+# Prometheus scrape config for Incident Intelligence's metrics (GET /api/metrics, OPS-91).
 #
-# 1. Put a long random value in OpsPilot's .env, METRICS_TOKEN=..., and run
+# 1. Put a long random value in Incident Intelligence's .env, METRICS_TOKEN=..., and run
 #    `docker compose up -d`.
 # 2. Write the same value into a file named metrics_token next to this one
 #    (no newline needed; never commit it).
@@ -9,13 +9,13 @@ global:
   scrape_interval: 30s
 
 scrape_configs:
-  - job_name: opspilot
+  - job_name: incident-intelligence
     metrics_path: /api/metrics
     authorization:
       type: Bearer
       credentials_file: /etc/prometheus/metrics_token
     static_configs:
-      # Prometheus in Docker reaches OpsPilot's backend port on your machine
+      # Prometheus in Docker reaches Incident Intelligence's backend port on your machine
       # through host.docker.internal. Prometheus installed directly on the
       # machine: use localhost:8000.
       - targets: ["host.docker.internal:8000"]

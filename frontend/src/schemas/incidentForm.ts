@@ -19,7 +19,7 @@ export function localInputToIso(value: string): string | null {
 }
 
 /** ISO from the API -> "2026-11-28T15:32" in the browser's local time. */
-export function isoToLocalInput(iso: string | null): string {
+function isoToLocalInput(iso: string | null): string {
   if (!iso) return ''
   const date = new Date(iso)
   const pad = (n: number) => String(n).padStart(2, '0')

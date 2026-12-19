@@ -31,7 +31,7 @@ def alert(status: str = "firing", fingerprint: str = "fp-pay-001", **labels: str
             "alertname": "High error rate",
             "service": "payment-gateway",
             "severity": "critical",
-            "grafana_folder": "OpsPilot demo",
+            "grafana_folder": "Incident Intelligence demo",
             **labels,
         },
         "annotations": {
@@ -40,14 +40,18 @@ def alert(status: str = "firing", fingerprint: str = "fp-pay-001", **labels: str
         },
         "startsAt": "2026-12-01T09:58:00Z",
         "endsAt": "0001-01-01T00:00:00Z",
-        "generatorURL": "http://localhost:3000/alerting/grafana/opspilot-high-error-rate/view",
+        "generatorURL": "http://localhost:3000/alerting/grafana/incident-intelligence-high-error-rate/view",
         "fingerprint": fingerprint,
         "values": {"A": 25.0, "C": 1},
     }
 
 
 def notification(*alerts: dict) -> dict:
-    return {"receiver": "opspilot", "status": alerts[0]["status"], "alerts": list(alerts)}
+    return {
+        "receiver": "incident-intelligence",
+        "status": alerts[0]["status"],
+        "alerts": list(alerts),
+    }
 
 
 @pytest.fixture

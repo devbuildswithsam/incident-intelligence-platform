@@ -28,7 +28,7 @@ const CAUSE: RootCause = {
   status_note: 'Verified',
   status_changed_by: 'local-engineer',
   status_changed_at: '2026-11-28T11:00:00Z',
-  created_by: 'opspilot-ai',
+  created_by: 'incident-intelligence-ai',
   created_at: '2026-11-28T10:30:00Z',
 }
 

@@ -3,7 +3,7 @@
 It wraps the investigation's own prompt (rca_v1 or rca_v2, unchanged): the
 same system rules and fenced evidence, now with the extra log lines at the
 end of <evidence>; then the model's first answer; then what the citation
-check found wrong with it. The problems are written by OpsPilot (section,
+check found wrong with it. The problems are written by Incident Intelligence (section,
 position, cited ID, reason), never copied from the logs, so no untrusted
 text reaches the instructions.
 
@@ -17,7 +17,7 @@ from langchain_core.messages import AIMessage, BaseMessage, HumanMessage
 VERSION = "second_pass_v1"
 
 FEEDBACK = """\
-Your previous answer is above. OpsPilot checked every citation against the
+Your previous answer is above. Incident Intelligence checked every citation against the
 evidence you were shown and found these problems:
 {problems}
 

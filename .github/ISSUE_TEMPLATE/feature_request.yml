@@ -6,8 +6,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for the idea! Please check the [roadmap](https://github.com/devbuildswithsam/opspilot-ai#roadmap) and the open issues first.
-        OpsPilot keeps a few safety rules (see [CONTRIBUTING.md](https://github.com/devbuildswithsam/opspilot-ai/blob/main/CONTRIBUTING.md#the-rules-a-pr-must-keep)): the AI only suggests, writes need an approved action, and nothing unredacted reaches a model.
+        Thanks for the idea! Please check the [roadmap](https://github.com/devbuildswithsam/incident-intelligence-platform#roadmap) and the open issues first.
+        Incident Intelligence keeps a few safety rules (see [CONTRIBUTING.md](https://github.com/devbuildswithsam/incident-intelligence-platform/blob/main/CONTRIBUTING.md#the-rules-a-pr-must-keep)): the AI only suggests, writes need an approved action, and nothing unredacted reaches a model.
   - type: textarea
     id: problem
     attributes:

@@ -12,7 +12,7 @@ import {
 import type { EntryQuery } from '../types/logs'
 import { incidentKeys } from './useIncident'
 
-export const ERROR_GROUP_LIMIT = 50
+const ERROR_GROUP_LIMIT = 50
 
 // Cache keys. All start with ['incidents', 'logs', id], so after an upload one
 // invalidateQueries refreshes the files, entries, groups and timeline together.
@@ -27,7 +27,7 @@ export const logKeys = {
 }
 
 /** While a file waits for the worker to parse it, check the list this often (ms). */
-export const PARSING_POLL_MS = 1000
+const PARSING_POLL_MS = 1000
 
 /**
  * The incident's log files. Parsing runs in the background worker (OPS-27),

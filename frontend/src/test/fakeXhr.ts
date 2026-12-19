@@ -4,7 +4,7 @@
 
 import { vi } from 'vitest'
 
-export class FakeXhr {
+class FakeXhr {
   static requests: FakeXhr[] = []
 
   method = ''

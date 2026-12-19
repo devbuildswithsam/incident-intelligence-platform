@@ -20,10 +20,10 @@ What we need from that library:
 
 The story first named **PyMuPDF** (with pypdf as a fallback). PyMuPDF is fast
 and very good at layout, but it is licensed under **AGPL-3.0** (or a paid
-commercial licence). OpsPilot AI is **MIT** (see `LICENSE`). The AGPL requires
+commercial licence). Incident Intelligence is **MIT** (see `LICENSE`). The AGPL requires
 that anyone who runs a modified version as a network service offers its source
 under the AGPL. Shipping it as a dependency would push those terms onto
-everyone who self-hosts or builds on OpsPilot, which an MIT project should not
+everyone who self-hosts or builds on Incident Intelligence, which an MIT project should not
 do. It is also a large binary wheel (tens of MB).
 
 ## Decision

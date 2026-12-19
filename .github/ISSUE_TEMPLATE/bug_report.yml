@@ -1,12 +1,12 @@
 name: Bug report
-description: Something in OpsPilot AI doesn't work as described.
+description: Something in Incident Intelligence doesn't work as described.
 title: "Bug: "
 labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for reporting! **Security problems:** please don't open an issue; see [SECURITY.md](https://github.com/devbuildswithsam/opspilot-ai/blob/main/SECURITY.md).
+        Thanks for reporting! **Security problems:** please don't open an issue; see [SECURITY.md](https://github.com/devbuildswithsam/incident-intelligence-platform/blob/main/SECURITY.md).
         **Use fictional data only:** remove real names, emails, hostnames, logs and keys before you paste anything.
   - type: textarea
     id: what-happened

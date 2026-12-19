@@ -75,5 +75,5 @@ def jira_defect(incident: Incident, investigation: Investigation, report: dict[s
         "summary": summary,
         "description": "\n".join(parts)[:30_000],
         "priority": str(incident.priority.value) if incident.priority else None,
-        "labels": ["opspilot", "ai-draft"],
+        "labels": ["incident-intelligence", "ai-draft"],
     }

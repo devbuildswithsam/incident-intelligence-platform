@@ -139,7 +139,7 @@ function makeCause(overrides: Partial<RootCause> = {}): RootCause {
     status_note: null,
     status_changed_by: null,
     status_changed_at: null,
-    created_by: 'opspilot-ai',
+    created_by: 'incident-intelligence-ai',
     created_at: '2026-11-28T10:30:00Z',
     ...overrides,
   }
@@ -184,7 +184,7 @@ function makeAction(overrides: Partial<PendingAction> = {}): PendingAction {
     target_system: 'itsm',
     payload: { text: 'Incident Intelligence analysis (draft)' },
     status: 'draft',
-    created_by: 'opspilot-ai',
+    created_by: 'incident-intelligence-ai',
     created_at: '2026-11-28T10:31:00Z',
     updated_at: '2026-11-28T10:31:00Z',
     approved_by: null,
@@ -496,7 +496,7 @@ describe('Investigations tab', () => {
       result: '{"deployments": [{"version": "2.4.0", "previous_version": "2.3.7"}]}',
       truncated: false,
       duration_ms: 42,
-      actor: 'opspilot-ai',
+      actor: 'incident-intelligence-ai',
       investigation_id: 1,
       action_id: null,
     }
@@ -815,7 +815,7 @@ describe('Investigations tab', () => {
           root_causes: [],
           report: {
             ...REPORT,
-            provider: 'opspilot',
+            provider: 'incident-intelligence',
             model: 'evidence-check',
             citation_score: null,
             citation_check: null,

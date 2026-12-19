@@ -235,7 +235,7 @@ def _calls(attribute: str) -> list[str]:
 def test_no_other_code_path_reaches_a_write_tool():
     """Statically, under app/:
 
-    - OpsPilot's MCP client (`client.call_tool`) runs in one place;
+    - Incident Intelligence's MCP client (`client.call_tool`) runs in one place;
     - `call_write` has one caller, `McpWriteExecutor`, which only
       `ActionService.execute` builds, after `ApprovedAction.from_action`;
     - the SDK's `Client` is opened only by our client module and the

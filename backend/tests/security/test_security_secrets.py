@@ -24,7 +24,7 @@ pytestmark = pytest.mark.usefixtures("require_database")
 # Fictional values, unique enough that finding one anywhere means a leak.
 SECRETS = {
     "POSTGRES_PASSWORD": "pg-pass-LEAKCHECK-01",
-    "OPSPILOT_ADMIN_PASSWORD": "admin-pass-LEAKCHECK-02",
+    "FIRST_ADMIN_PASSWORD": "admin-pass-LEAKCHECK-02",
     "GROQ_API_KEY": "groq-key-LEAKCHECK-03",
     "GOOGLE_API_KEY": "google-key-LEAKCHECK-10",
     "LANGSMITH_API_KEY": "langsmith-key-LEAKCHECK-11",
@@ -66,7 +66,9 @@ def secret_env(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
 
 
 def test_printed_settings_hide_every_secret(secret_env, monkeypatch):
-    monkeypatch.setenv("DATABASE_URL", f"postgresql://opspilot:{DB_PASSWORD}@db:5432/opspilot")
+    monkeypatch.setenv(
+        "DATABASE_URL", f"postgresql://incident_intel:{DB_PASSWORD}@db:5432/incident_intel"
+    )
     settings = Settings()
     assert leaked(repr(settings)) == []
     assert leaked(str(settings)) == []

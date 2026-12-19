@@ -41,6 +41,7 @@ Section 9).
 | [0027](0027-multi-agent-investigation.md) | Multi-agent investigation: a code supervisor, specialist agents and per-agent tools | Accepted |
 | [0028](0028-in-house-guardrails.md) | Guardrails: our own rules, measured, instead of a guardrail library | Accepted |
 | [0029](0029-evaluation-gate-and-experiments.md) | One-command evaluation, a CI quality gate and LangSmith experiments | Accepted |
+| [0030](0030-squashed-baseline-migration.md) | One baseline migration instead of 36 | Accepted |
 
 ## Naming
 

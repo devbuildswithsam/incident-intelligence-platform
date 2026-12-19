@@ -122,7 +122,7 @@ describe('AuditTimeline with investigation events', () => {
           }),
           makeAuditEvent({
             id: 11,
-            actor: 'opspilot-ai',
+            actor: 'incident-intelligence-ai',
             action: 'root_cause.created',
             entity_type: 'root_cause',
             entity_id: '7',

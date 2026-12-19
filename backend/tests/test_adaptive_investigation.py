@@ -77,7 +77,7 @@ def test_no_evidence_skips_the_ai_and_says_what_to_upload(api, db_session, scrip
 
     # The report says so, with no suspected causes, and the evidence check lists the gap.
     report = body["report"]
-    assert (report["provider"], report["model"]) == ("opspilot", "evidence-check")
+    assert (report["provider"], report["model"]) == ("incident-intelligence", "evidence-check")
     assert report["content"]["summary"].startswith("Not enough evidence to analyse yet")
     assert report["content"]["suspected_causes"] == []
     assert report["citation_check"] is None

@@ -3,8 +3,7 @@
     uv run python -m app.scripts.reindex            # repair: only what is missing
     uv run python -m app.scripts.reindex --fresh    # drop the collections, embed everything
 
-Run it once after upgrading to IIAPP-3 (migration 0032 moved the vectors out of
-Postgres), after restoring a database backup, or if the Qdrant volume was lost.
+Run it after restoring a database backup, or if the Qdrant volume was lost.
 Safe to run again: complete documents and incidents are skipped. Only redacted
 text is embedded (the stored pages and incident profiles).
 """

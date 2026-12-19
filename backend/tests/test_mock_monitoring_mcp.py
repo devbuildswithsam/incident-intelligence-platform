@@ -1,7 +1,7 @@
 """The mock external monitoring MCP server (OPS-69).
 
 No database: the server has its own synthetic data. The tests use it the way
-OpsPilot's MCP client will (OPS-70), through the SDK's `Client`, in-process.
+Incident Intelligence's MCP client will (OPS-70), through the SDK's `Client`, in-process.
 """
 
 import ast
@@ -165,7 +165,7 @@ def test_acknowledge_an_alert():
 
     assert not error, alert
     assert alert["acknowledged"] and alert["acknowledgement"]["note"] == "Looking at it"
-    assert alert["acknowledgement"]["by"] == "opspilot"
+    assert alert["acknowledgement"]["by"] == "incident-intelligence"
     # Twice changes nothing; the first acknowledgement stays.
     again = call(
         "acknowledge_alert", {"alert_id": "ALR-2012", "note": "Second", "acknowledged_by": "x"}
@@ -183,8 +183,8 @@ def test_acknowledge_errors():
     assert error  # a note is required
 
 
-def test_it_is_not_part_of_opspilot():
-    """An external server: it must never import OpsPilot's code."""
+def test_it_is_not_part_of_incident_intelligence():
+    """An external server: it must never import Incident Intelligence's code."""
     folder = Path(monitoring.__file__).parent
     for path in folder.glob("*.py"):
         tree = ast.parse(path.read_text(encoding="utf-8"))

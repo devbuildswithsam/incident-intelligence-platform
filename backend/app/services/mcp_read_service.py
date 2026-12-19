@@ -1,4 +1,4 @@
-"""What OpsPilot's own MCP server tells other AI clients (OPS-68, ADR 0015).
+"""What Incident Intelligence's own MCP server tells other AI clients (OPS-68, ADR 0015).
 
 Read-only by construction:
 
@@ -9,7 +9,7 @@ Read-only by construction:
 - Every result goes through the redactor **as a whole** before it leaves:
   incident text, log templates, the report, document passages. One redactor
   per answer, so <EMAIL_1> means the same person everywhere in it. Nothing
-  unredacted leaves OpsPilot through MCP.
+  unredacted leaves Incident Intelligence through MCP.
 
 The results are plain dicts (JSON), shaped for a model to read: short field
 names, evidence IDs it can pass back to `evidence`, and no internal noise.
@@ -258,7 +258,7 @@ class McpReadService:
 
 
 def _no_model():
-    """Search only embeds the query; MCP never makes OpsPilot ask a model."""
+    """Search only embeds the query; MCP never makes Incident Intelligence ask a model."""
     raise RuntimeError("The MCP server doesn't call language models.")
 
 

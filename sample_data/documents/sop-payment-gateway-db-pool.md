@@ -1,6 +1,6 @@
 # SOP-PAY-07: Payment gateway database connection pool exhaustion
 
-> Fictional document for the OpsPilot AI sample data. "ABC Technologies" and
+> Fictional document for the Incident Intelligence sample data. "ABC Technologies" and
 > everything below are made up.
 
 | Field | Value |
@@ -78,7 +78,7 @@ total, shared with the order and inventory services.
 ## Afterwards
 
 - Add the timeline and the pool numbers to the incident.
-- Record the validated resolution in OpsPilot, so the next engineer finds it.
+- Record the validated resolution in Incident Intelligence, so the next engineer finds it.
 - If the pool was raised, open a change request to make the new size
   permanent, with capacity numbers from the database team
   (db-team@abc-tech.example).
