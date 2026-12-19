@@ -33,7 +33,7 @@ export function TimelineTab({ incidentId }: { incidentId: number }) {
         heading={
           <div className="page-header">
             <h2 id="timeline-heading">Timeline</h2>
-            <Can role="engineer">
+            <Can permission="incident:write">
               {!adding && (
                 <button
                   type="button"

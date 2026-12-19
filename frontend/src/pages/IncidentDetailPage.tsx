@@ -80,7 +80,7 @@ function IncidentDetail({ id }: { id: number }) {
           </p>
           <TriggerNote incident={data} />
         </div>
-        <Can role="engineer">
+        <Can permission="incident:write">
           <Link to={`/incidents/${id}/edit`} className="button-link">
             Edit
           </Link>
@@ -167,7 +167,7 @@ function Overview({ incident }: { incident: Incident }) {
           <p className="muted">No description.</p>
         )}
 
-        <Can role="engineer">
+        <Can permission="incident:write">
           <StatusControl incident={incident} />
         </Can>
 

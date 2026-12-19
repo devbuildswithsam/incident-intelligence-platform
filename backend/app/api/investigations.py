@@ -6,6 +6,8 @@ from fastapi import APIRouter, Depends, Path, status
 from sqlalchemy.orm import Session
 
 from app.api.incidents import IncidentId
+from app.api.security import requires
+from app.core.permissions import Permission
 from app.db.session import get_db
 from app.schemas.investigation import AnswerCreate, InvestigationRead
 from app.services.investigation_service import InvestigationService
@@ -27,6 +29,7 @@ NOT_FOUND: dict[int | str, dict[str, str]] = {404: {"description": "Not found"}}
     status_code=status.HTTP_202_ACCEPTED,
     responses={**NOT_FOUND, 409: {"description": "An investigation is already running"}},
 )
+@requires(Permission.INVESTIGATION_RUN)
 def start_investigation(incident_id: IncidentId, service: Service) -> InvestigationRead:
     """Start the AI analysis of the incident's (redacted) evidence.
 
@@ -37,12 +40,14 @@ def start_investigation(incident_id: IncidentId, service: Service) -> Investigat
 
 
 @router.get("/incidents/{incident_id}/investigations", responses=NOT_FOUND)
+@requires(Permission.INCIDENT_READ)
 def list_investigations(incident_id: IncidentId, service: Service) -> list[InvestigationRead]:
     """The incident's investigations, newest first."""
     return [InvestigationRead.from_model(i) for i in service.list_for_incident(incident_id)]
 
 
 @router.get("/investigations/{investigation_id}", responses=NOT_FOUND)
+@requires(Permission.INCIDENT_READ)
 def get_investigation(investigation_id: InvestigationId, service: Service) -> InvestigationRead:
     """An investigation's progress and, once it has succeeded, its RCA report."""
     return InvestigationRead.from_model(service.get(investigation_id))
@@ -56,6 +61,7 @@ def get_investigation(investigation_id: InvestigationId, service: Service) -> In
         422: {"description": "Not one of the question's options"},
     },
 )
+@requires(Permission.INVESTIGATION_RUN)
 def answer_investigation(
     investigation_id: InvestigationId, body: AnswerCreate, service: Service
 ) -> InvestigationRead:

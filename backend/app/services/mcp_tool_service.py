@@ -24,6 +24,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import McpServerSetting, get_settings
 from app.core.errors import NotFoundError
+from app.core.permissions import Permission
 from app.core.request_context import current_actor
 from app.integrations.actions import ApprovedAction, NotApproved
 from app.integrations.mcp import client
@@ -34,6 +35,7 @@ from app.models.pending_action import ActionType
 from app.preprocessing.redaction import Redactor, drop_partial_placeholder
 from app.repositories.mcp_tool_call_repository import McpToolCallRepository
 from app.services.audit_service import AuditService
+from app.services.authorization import authorize
 
 UNREACHABLE = "Unreachable: "  # how a failed call's error starts when the server didn't answer
 
@@ -131,7 +133,10 @@ class McpToolService:
         investigation_id: int | None = None,
     ) -> McpToolCall:
         """Call a read tool. Returns the recorded call (succeeded, failed or
-        refused); it never raises for a refusal or an unreachable server."""
+        refused); it never raises for a refusal or an unreachable server.
+        The acting user must have tool:call (IIAPP-6): an agent acts on behalf
+        of the user who started it, never with more rights."""
+        authorize(self.session, Permission.TOOL_CALL, f"call {server_name}/{tool}")
         server = self.server(server_name)
         arguments = arguments or {}
         redactor = Redactor.from_settings(self.settings)

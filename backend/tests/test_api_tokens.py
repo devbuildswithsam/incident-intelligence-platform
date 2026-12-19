@@ -42,12 +42,13 @@ def bearer(token: str) -> dict:
 
 
 def test_a_token_acts_as_its_owner_and_is_stored_only_as_a_hash(client, db_session, ana):
-    created = new_token(client, "ana@example.com")
+    created = new_token(client, "ana@example.com", scopes=["incident:read", "incident:write"])
     secret = created["token"]
     assert secret.startswith("opk_") and len(secret) > 40
     assert created["prefix"] == secret[:8]
     assert created["active"] is True
     assert created["expires_at"] is not None  # 90 days unless asked otherwise
+    assert created["scopes"] == ["incident:read", "incident:write"]
 
     # Reads and writes work; a write needs no CSRF header (there's no cookie).
     assert client.get("/api/incidents", headers=bearer(secret)).status_code == 200
@@ -76,6 +77,28 @@ def test_the_token_has_the_owners_role(client, vic):
     refused = client.post("/api/incidents", json=INCIDENT, headers=bearer(secret))
     assert refused.status_code == 403
     assert "viewer" in refused.json()["detail"]
+
+
+def test_scopes_narrow_a_token_and_default_to_read_only(client, ana):
+    """IIAPP-6: an engineer's default token reads; it can't write until a scope says so."""
+    read_only = new_token(client, "ana@example.com")
+    assert read_only["scopes"] == ["incident:read", "knowledge:read"]
+    secret = read_only["token"]
+    assert client.get("/api/incidents", headers=bearer(secret)).status_code == 200
+    refused = client.post("/api/incidents", json=INCIDENT, headers=bearer(secret))
+    assert refused.status_code == 403
+    assert "limited by this API token's scopes" in refused.json()["detail"]
+
+    # A token can't get more than its owner's role: an engineer has no user:manage.
+    assert sign_in(client, "ana@example.com").status_code == 200
+    too_much = client.post(
+        "/api/auth/tokens", json={"name": "x", "scopes": ["user:manage"]}, headers=WRITE
+    )
+    assert too_much.status_code == 422 and "user:manage" in too_much.text
+    unknown = client.post(
+        "/api/auth/tokens", json={"name": "x", "scopes": ["root:everything"]}, headers=WRITE
+    )
+    assert unknown.status_code == 422
 
 
 def test_revoked_expired_and_unknown_tokens_get_401(client, db_session, ana):

@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.errors import NotFoundError, RequestRejected, RuleViolation
+from app.core.permissions import Permission, current_principal
 from app.integrations.actions import ApprovedAction, NotApproved, get_executor
 from app.models.investigation import NO_ANALYSIS_MODEL
 from app.models.pending_action import ActionStatus, ActionType, PendingAction
@@ -22,6 +23,7 @@ from app.repositories.pending_action_repository import PendingActionRepository
 from app.schemas.pending_action import PAYLOADS
 from app.services import action_drafts
 from app.services.audit_service import AuditService
+from app.services.authorization import authorize
 from app.services.mcp_tool_service import McpWriteExecutor
 from app.services.root_cause_service import AI_ACTOR
 
@@ -91,6 +93,7 @@ class ActionService:
 
     def draft_from_investigation(self, investigation_id: int) -> list[PendingAction]:
         """The AI drafts a work note and a Jira defect from the investigation's report."""
+        authorize(self.session, Permission.ACTION_CREATE, "draft actions")
         investigation = self.investigations.get(investigation_id)
         if investigation is None:
             raise NotFoundError("Investigation", investigation_id)
@@ -117,6 +120,7 @@ class ActionService:
 
     def create(self, incident_id: int, action_type: ActionType, payload: dict) -> PendingAction:
         """An engineer drafts an action by hand (it still needs approval)."""
+        authorize(self.session, Permission.ACTION_CREATE, "draft an action")
         self._require_incident(incident_id)
         action = self._add_draft(
             incident_id, action_type, payload, self.audit.actor, self.audit, None
@@ -156,7 +160,16 @@ class ActionService:
     # --- engineer decisions ------------------------------------------------------------
 
     def edit(self, action_id: int, payload: dict[str, Any]) -> PendingAction:
+        """Change a draft. Only whoever drafted it, or a lead, may (IIAPP-6)."""
+        authorize(self.session, Permission.ACTION_CREATE, "edit an action")
         action = self.get(action_id)
+        principal = current_principal()
+        if (
+            principal is not None
+            and action.created_by != principal.name
+            and not principal.can(Permission.ACTION_APPROVE)
+        ):
+            authorize(self.session, Permission.ACTION_APPROVE, "edit someone else's draft")
         self._require(action, {ActionStatus.DRAFT}, "edited")
         before = action.payload
         action.payload = check_payload(action.type, payload)
@@ -171,13 +184,23 @@ class ActionService:
         return action
 
     def approve(self, action_id: int) -> PendingAction:
+        """Approve a draft. Separation of duties (IIAPP-6): whoever drafted it
+        can't approve it; with sign-in on, someone else (a lead) must."""
+        authorize(self.session, Permission.ACTION_APPROVE, "approve an action")
         action = self.get(action_id)
         self._require(action, {ActionStatus.DRAFT}, "approved")
-        if get_settings().require_second_approver and action.created_by == self.audit.actor:
+        principal = current_principal()
+        if principal is not None and action.created_by == principal.name:
+            self.audit.record(
+                action="permission.denied",
+                entity_type=ENTITY,
+                entity_id=action.id,
+                note="separation of duties: the person who drafted an action can't approve it",
+            )
+            self.session.commit()
             raise RequestRejected(
                 403,
-                "You drafted this action, so another engineer must approve it "
-                "(REQUIRE_SECOND_APPROVER).",
+                "You drafted this action, so someone else must approve it (separation of duties).",
             )
         action.status = ActionStatus.APPROVED
         action.approved_by = self.audit.actor
@@ -187,6 +210,7 @@ class ActionService:
         return action
 
     def reject(self, action_id: int, note: str | None) -> PendingAction:
+        authorize(self.session, Permission.ACTION_APPROVE, "reject an action")
         action = self.get(action_id)
         old = action.status
         self._require(action, {ActionStatus.DRAFT, ActionStatus.APPROVED}, "rejected")
@@ -201,6 +225,7 @@ class ActionService:
     # --- executing: the only way to an outside system ------------------------------------
 
     def execute(self, action_id: int) -> PendingAction:
+        authorize(self.session, Permission.ACTION_EXECUTE, "execute an action")
         action = self.actions.get_for_update(action_id)
         if action is None:
             raise NotFoundError("Action", action_id)

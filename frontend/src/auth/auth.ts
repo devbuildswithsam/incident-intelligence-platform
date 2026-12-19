@@ -1,4 +1,4 @@
-// Who is signed in, and what they may do (OPS-87).
+// Who is signed in, and what they may do (OPS-87, IIAPP-6).
 //
 // The answer of GET /api/auth/me is cached by TanStack Query under ME_KEY.
 // <RequireAuth> fetches it; everything else only *reads* the cache (enabled:
@@ -7,7 +7,7 @@
 import { useQuery } from '@tanstack/react-query'
 
 import { fetchMe } from '../services/api'
-import { ROLES, type Me, type Role } from '../types/auth'
+import { ROLE_PERMISSIONS, type Me, type Permission, type Role } from '../types/auth'
 
 export const ME_KEY = ['auth', 'me'] as const
 
@@ -26,19 +26,19 @@ export function useMe(): Me | undefined {
   return useQuery({ queryKey: ME_KEY, queryFn: () => fetchMe(), enabled: false }).data
 }
 
-export function roleAtLeast(role: Role, needed: Role): boolean {
-  return ROLES.indexOf(role) >= ROLES.indexOf(needed)
+export function roleHas(role: Role, permission: Permission): boolean {
+  return ROLE_PERMISSIONS[role].includes(permission)
 }
 
 /**
- * May the current user do something that needs `needed`? The backend checks
- * again; this only hides buttons that would be refused. With sign-in off (or
- * before the answer is known), everything is allowed, as before P8.
+ * Does the current user have `permission`? The backend checks again; this
+ * only hides buttons that would be refused. With sign-in off (or before the
+ * answer is known), everything is allowed, as before P8.
  */
-export function useCan(needed: Role): boolean {
+export function useCan(permission: Permission): boolean {
   const me = useMe()
   if (!me?.auth_enabled) return true
-  return me.user !== null && roleAtLeast(me.user.role, needed)
+  return me.user !== null && roleHas(me.user.role, permission)
 }
 
 /** Where to go after signing in: only paths inside this app (no //evil.example). */

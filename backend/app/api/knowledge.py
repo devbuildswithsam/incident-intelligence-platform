@@ -8,10 +8,10 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from app.ai.llm import build_llm
-from app.api.security import role
+from app.api.security import requires
 from app.core.config import get_settings
+from app.core.permissions import Permission
 from app.db.session import get_db
-from app.models.user import Role
 from app.schemas.job import JobRead
 from app.schemas.knowledge import (
     AskRequest,
@@ -37,7 +37,7 @@ ERRORS: dict[int | str, dict[str, str]] = {
 
 
 @router.post("/search", responses=ERRORS)
-@role(Role.VIEWER)  # a POST only because the query is a body; it reads
+@requires(Permission.KNOWLEDGE_READ)
 def search(body: SearchRequest, service: Service) -> SearchResponse:
     """The `top_k` best chunks for the query, from the **active** embedding configuration
     only: found by meaning and by exact words (hybrid, IIAPP-4), optionally re-ranked,
@@ -49,7 +49,7 @@ def search(body: SearchRequest, service: Service) -> SearchResponse:
 
 
 @router.post("/ask", responses={**ERRORS, 502: {"description": "The model's answer was invalid"}})
-@role(Role.VIEWER)  # asking reads the knowledge base
+@requires(Permission.KNOWLEDGE_READ)
 def ask(body: AskRequest, service: Service) -> AskResponse:
     """Answer a question from the knowledge base only, citing `EV-DOC-<doc>#c<n>` passages.
 
@@ -68,6 +68,7 @@ Reembed = Annotated[ReembedService, Depends(get_reembed_service)]
 
 
 @router.get("/reembed")
+@requires(Permission.KNOWLEDGE_READ)
 def reembed_status(service: Reembed) -> IndexStatusResponse:
     """Does the index use the configured embedding settings? `rebuild_needed` is true when
     the settings point to another configuration than the **active** one (searches keep
@@ -81,7 +82,7 @@ def reembed_status(service: Reembed) -> IndexStatusResponse:
     status_code=202,
     responses={409: {"description": "The active index already uses the settings"}},
 )
-@role(Role.ADMIN)  # rebuilds the whole index: costly, affects everyone
+@requires(Permission.KNOWLEDGE_MANAGE)
 def start_reembed(service: Reembed) -> JobRead:
     """Queue a re-embedding job for the configured settings (or return the one already
     queued or running). Follow it with GET /api/jobs/{id}. The old index answers

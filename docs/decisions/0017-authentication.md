@@ -1,6 +1,6 @@
 # 0017. Authentication: our own users, scrypt passwords, database sessions in a cookie
 
-- **Status:** Accepted. Chosen by Claude under the owner's P8 go-ahead on 2026-12-06; the owner reviews it.
+- **Status:** **Partly superseded by [0026](0026-jwt-sign-in-and-permission-matrix.md)** (IIAPP-6: JWT access tokens and rotating refresh tokens replace the database sessions; a permission matrix with a lead role replaces the role rank). Passwords, sign-in limits, the CSRF header and API tokens still follow this ADR. Was: accepted, chosen by Claude under the owner's P8 go-ahead on 2026-12-06.
 - **Date:** 2026-12-06
 - **Jira:** OPS-85 (epic OPS-50, P8). Roles follow in OPS-86, the UI in OPS-87, API tokens in OPS-88.
 

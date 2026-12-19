@@ -44,6 +44,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_settings
 from app.core.errors import NotFoundError, RequestRejected
+from app.core.permissions import Permission
 from app.models.job import Job, JobStatus
 from app.models.knowledge import EmbeddingConfig, EmbeddingConfigStatus, KnowledgeSourceType
 from app.repositories.document_repository import DocumentRepository
@@ -51,6 +52,7 @@ from app.repositories.incident_repository import IncidentRepository
 from app.repositories.job_repository import JobRepository
 from app.repositories.knowledge_repository import KnowledgeRepository
 from app.services.audit_service import AuditService
+from app.services.authorization import authorize
 from app.services.incident_index_service import IncidentIndexService
 from app.services.knowledge_index_service import CONFIG_ENTITY, KnowledgeIndexService
 
@@ -177,6 +179,7 @@ class ReembedService:
         `claim=True` the job is stored as running for the caller to run itself
         (the CLI), so a worker doesn't take it too. Returns (job, created now?).
         """
+        authorize(self.session, Permission.KNOWLEDGE_MANAGE, "rebuild the knowledge index")
         # Imported here: the job system imports this module (circular otherwise).
         from app.services.job_service import JobService
 

@@ -111,7 +111,7 @@ export function IncidentListPage() {
     <section>
       <div className="page-header">
         <h1>Incidents</h1>
-        <Can role="engineer">
+        <Can permission="incident:write">
           <Link to="/incidents/new" className="button-link">
             New incident
           </Link>

@@ -13,7 +13,7 @@ import type { Me } from '../types/auth'
  * With sign-in on (OPS-87) the bar also shows who is signed in.
  */
 export function Layout() {
-  const isAdmin = useCan('admin')
+  const isAdmin = useCan('user:manage')
   const me = useMe()
   return (
     <>

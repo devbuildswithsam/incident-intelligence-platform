@@ -159,8 +159,17 @@ class Settings(BaseSettings):
     # a signed-in user (the default from OPS-87). false: the API is open to
     # anyone who can reach it (the pre-P8 behaviour; only for a private demo).
     auth_enabled: bool = True
-    # How long a sign-in lasts before the user must sign in again.
+    # How long a sign-in lasts before the user must sign in again (the
+    # lifetime of a refresh token; every refresh starts it again, IIAPP-6).
     auth_session_hours: int = Field(default=12, ge=1, le=24 * 30)
+    # IIAPP-6, ADR 0026: the browser's access token is a JWT (HS256) valid this
+    # many minutes; the UI renews it with the refresh token.
+    auth_access_minutes: int = Field(default=15, ge=1, le=60)
+    # The key that signs access tokens. At least 32 characters; generate one
+    # with: python -c "import secrets; print(secrets.token_urlsafe(48))".
+    # Unset: a random key per process (fine for one dev process; everyone signs
+    # in again after a restart). Required with APP_ENV=production.
+    auth_jwt_secret: SecretStr | None = Field(default=None, min_length=32)
     # Send the session cookie only over HTTPS. Turn on when OpsPilot is served
     # over HTTPS (behind a reverse proxy); plain http://localhost needs false.
     auth_cookie_secure: bool = False
@@ -172,9 +181,6 @@ class Settings(BaseSettings):
     # true, the client address is read from the X-Real-IP header, which the
     # proxy must overwrite (the frontend's nginx does). Docker Compose sets it.
     auth_trust_x_real_ip: bool = False
-    # OPS-86, four-eyes rule: true means the person who drafted a pending
-    # action can't approve it; another engineer must.
-    require_second_approver: bool = False
     # The first admin, created at start-up when auth is on and no user exists
     # yet. Remove the password from .env afterwards (it's only read then).
     opspilot_admin_email: str | None = Field(default=None, max_length=100)
@@ -661,6 +667,8 @@ class Settings(BaseSettings):
                 "DATABASE_URL must be set when APP_ENV=production "
                 "(local development defaults are not allowed in production)."
             )
+        if self.app_env == "production" and self.auth_enabled and not self.auth_jwt_secret:
+            raise ValueError("AUTH_JWT_SECRET must be set when APP_ENV=production.")
         return self
 
     @property

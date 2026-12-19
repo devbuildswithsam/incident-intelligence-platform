@@ -51,7 +51,7 @@ export function GrafanaPanel({ incidentId }: { incidentId: number }) {
         Metrics, deployments and alerts of the affected system around the incident’s start (
         {grafana.mode === 'mock' ? 'mock data' : 'your Grafana'}).
       </p>
-      <Can role="engineer">
+      <Can permission="tool:call">
         <button
           type="button"
           className="button--secondary"

@@ -16,7 +16,7 @@ import { formatTime } from '../utils/format'
  * audited.
  */
 export function UsersPage() {
-  const isAdmin = useCan('admin')
+  const isAdmin = useCan('user:manage')
   const me = useMe()
   if (!me?.auth_enabled) {
     return (

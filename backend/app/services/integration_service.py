@@ -20,6 +20,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import INTEGRATION_NAMES, get_settings
 from app.core.errors import NotFoundError, RequestRejected
+from app.core.permissions import Permission
 from app.core.request_context import current_actor
 from app.integrations.adapters import registry
 from app.integrations.adapters.base import IncidentFacts, IntegrationAdapter, Read
@@ -32,6 +33,7 @@ from app.repositories.incident_repository import IncidentRepository
 from app.repositories.log_entry_repository import LogEntryRepository
 from app.repositories.mcp_tool_call_repository import McpToolCallRepository
 from app.services.audit_service import AuditService
+from app.services.authorization import authorize
 from app.services.mcp_tool_service import UNREACHABLE, shorten
 
 # OPS-81: at most this many matching log messages are scanned for references.
@@ -164,7 +166,9 @@ class IntegrationService:
         investigation_id: int | None = None,
     ) -> McpToolCall:
         """One read. Returns the recorded call (succeeded, failed or refused);
-        a system that is off or not configured is a 409."""
+        a system that is off or not configured is a 409. Needs tool:call
+        (IIAPP-6), also when an investigation calls it for its requester."""
+        authorize(self.session, Permission.TOOL_CALL, f"call {name}/{operation}")
         adapter = self.adapter(name)
         if adapter is None:
             state = self._status(name)

@@ -48,7 +48,7 @@ export function InvestigationsTab({ incidentId }: { incidentId: number }) {
   return (
     <div className="investigations">
       <div className="investigations__bar">
-        <Can role="engineer">
+        <Can permission="investigation:run">
           <button
             type="button"
             disabled={running || waiting || start.isPending}
@@ -137,7 +137,7 @@ function InvestigationView({ investigation }: { investigation: Investigation }) 
       {investigation.status === 'failed' && (
         <div role="alert" className="panel panel--error">
           <p>The investigation failed: {investigation.error}</p>
-          <Can role="engineer">
+          <Can permission="incident:write">
             {investigation.job_id !== null && (
               <button
                 type="button"

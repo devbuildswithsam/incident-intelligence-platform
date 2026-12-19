@@ -9,6 +9,8 @@ from fastapi import APIRouter, Depends, Path
 from sqlalchemy.orm import Session
 
 from app.api.incidents import IncidentId
+from app.api.security import requires
+from app.core.permissions import Permission
 from app.db.session import get_db
 from app.schemas.root_cause import RootCauseRead, StatusChange
 from app.services.root_cause_service import RootCauseService
@@ -26,12 +28,14 @@ NOT_FOUND: dict[int | str, dict[str, str]] = {404: {"description": "Not found"}}
 
 
 @router.get("/incidents/{incident_id}/root-causes", responses=NOT_FOUND)
+@requires(Permission.INCIDENT_READ)
 def list_root_causes(incident_id: IncidentId, service: Service) -> list[RootCauseRead]:
     """The incident's root causes (AI-suggested and confirmed alike), oldest first."""
     return [RootCauseRead.model_validate(c) for c in service.list_for_incident(incident_id)]
 
 
 @router.get("/root-causes/{root_cause_id}", responses=NOT_FOUND)
+@requires(Permission.INCIDENT_READ)
 def get_root_cause(root_cause_id: RootCauseId, service: Service) -> RootCauseRead:
     return RootCauseRead.model_validate(service.get(root_cause_id))
 
@@ -44,6 +48,7 @@ def get_root_cause(root_cause_id: RootCauseId, service: Service) -> RootCauseRea
         422: {"description": "Confirmed and Rejected need a note"},
     },
 )
+@requires(Permission.ROOTCAUSE_CONFIRM)
 def change_root_cause_status(
     root_cause_id: RootCauseId, data: StatusChange, service: Service
 ) -> RootCauseRead:

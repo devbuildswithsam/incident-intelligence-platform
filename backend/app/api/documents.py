@@ -13,12 +13,12 @@ from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session
 from starlette.datastructures import UploadFile
 
-from app.api.security import role
+from app.api.security import requires
 from app.core.config import get_settings
 from app.core.errors import RequestRejected
+from app.core.permissions import Permission
 from app.db.session import get_db
 from app.models.document import Document, DocumentCategory, DocumentStatus
-from app.models.user import Role
 from app.schemas.document import (
     DocumentChunkRead,
     DocumentChunks,
@@ -101,6 +101,7 @@ def _detail(service: DocumentService, document: Document) -> DocumentDetail:
     openapi_extra=UPLOAD_BODY,
     responses=UPLOAD_ERRORS,
 )
+@requires(Permission.KNOWLEDGE_WRITE)
 async def upload_document(request: Request, service: Service) -> DocumentDetail:
     """Upload one document (form field `file`, optional `title` and `category`).
 
@@ -124,6 +125,7 @@ async def upload_document(request: Request, service: Service) -> DocumentDetail:
 
 
 @router.get("")
+@requires(Permission.KNOWLEDGE_READ)
 def list_documents(
     service: Service,
     category: DocumentCategory | None = None,
@@ -158,7 +160,7 @@ def list_documents(
     response_class=Response,
     responses={**NOT_FOUND, 409: {"description": "Its ingestion job is still running."}},
 )
-@role(Role.ADMIN)  # removes knowledge every investigation relies on
+@requires(Permission.KNOWLEDGE_MANAGE)
 def delete_document(document_id: DocumentId, service: Service) -> Response:
     """Delete a document from the knowledge base: its chunks and their vectors in
     Qdrant, its pages and its file. The audit log keeps what it was."""
@@ -167,12 +169,14 @@ def delete_document(document_id: DocumentId, service: Service) -> Response:
 
 
 @router.get("/{document_id}", responses=NOT_FOUND)
+@requires(Permission.KNOWLEDGE_READ)
 def get_document(document_id: DocumentId, service: Service) -> DocumentDetail:
     """A document and its ingestion job's step-by-step progress. Poll it while it runs."""
     return _detail(service, service.get(document_id))
 
 
 @router.get("/{document_id}/pages", responses=NOT_FOUND)
+@requires(Permission.KNOWLEDGE_READ)
 def get_document_pages(document_id: DocumentId, service: Service) -> list[DocumentPageRead]:
     """The document's cleaned, **redacted** text, one item per page (PDF pages
     keep their numbers; a TXT or Markdown file is one page). Empty until ingested."""
@@ -180,6 +184,7 @@ def get_document_pages(document_id: DocumentId, service: Service) -> list[Docume
 
 
 @router.get("/{document_id}/chunks", responses=NOT_FOUND)
+@requires(Permission.KNOWLEDGE_READ)
 def get_document_chunks(document_id: DocumentId, service: Service) -> DocumentChunks:
     """The document's chunks (redacted text) in the current embedding configuration,
     with the configuration's metadata: provider, model, model version, dimension and

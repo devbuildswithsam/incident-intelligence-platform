@@ -537,7 +537,8 @@ Details, the rubric and every comparison: [docs/evaluation.md](docs/evaluation.m
 Honest notes for v1.0.0:
 
 - **Sign-in is local only:** email and password users in Incident Intelligence's own
-  database, with roles (viewer, engineer, admin; ADR 0017). No single
+  database, with roles (viewer, engineer, lead, admin) and a permission
+  matrix (ADR 0017, ADR 0026; see [security](docs/security.md#the-permission-matrix)). No single
   sign-on or two-factor authentication yet. With `AUTH_ENABLED=false`
   anyone who can reach the ports can use the app, so keep the ports on
   `127.0.0.1` (the default).

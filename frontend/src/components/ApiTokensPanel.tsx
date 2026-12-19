@@ -1,7 +1,14 @@
 import { useState, type FormEvent } from 'react'
 
+import { useMe } from '../auth/auth'
 import { useApiTokens, useCreateApiToken, useRevokeApiToken } from '../hooks/useApiTokens'
-import type { ApiToken, NewApiToken } from '../types/auth'
+import {
+  DEFAULT_TOKEN_SCOPES,
+  ROLE_PERMISSIONS,
+  type ApiToken,
+  type NewApiToken,
+  type Permission,
+} from '../types/auth'
 import { formatTime } from '../utils/format'
 import { LoadError } from './LoadError'
 
@@ -14,8 +21,9 @@ const EXPIRY_CHOICES: { label: string; days: number | null }[] = [
 
 /**
  * "My API tokens" (OPS-88): personal tokens for scripts, CI and MCP clients,
- * sent as `Authorization: Bearer opk_...`. A token can do what you can. It is
- * shown once, right after it's created; the server keeps only a hash.
+ * sent as `Authorization: Bearer opk_...`. A token can do at most what you can,
+ * limited to its scopes (IIAPP-6; read-only by default). It is shown once,
+ * right after it's created; the server keeps only a hash.
  */
 export function ApiTokensPanel() {
   const tokens = useApiTokens()
@@ -26,8 +34,8 @@ export function ApiTokensPanel() {
       <h2 id="tokens-heading">My API tokens</h2>
       <p className="muted">
         For scripts, CI and AI clients (Incident Intelligence&apos;s MCP server): send it as{' '}
-        <code>Authorization: Bearer opk_…</code>. A token can do what you can. Revoke it when you no
-        longer need it.
+        <code>Authorization: Bearer opk_…</code>. A token can only do what its scopes allow (and
+        never more than you can). Revoke it when you no longer need it.
       </p>
       {created && <NewTokenNotice token={created} onDone={() => setCreated(null)} />}
       <NewTokenForm onCreated={setCreated} />
@@ -41,6 +49,7 @@ export function ApiTokensPanel() {
               <tr>
                 <th>Name</th>
                 <th>Token</th>
+                <th>Scopes</th>
                 <th>Expires</th>
                 <th>Last used</th>
                 <th>
@@ -80,7 +89,15 @@ function NewTokenForm({ onCreated }: { onCreated: (token: NewApiToken) => void }
   const create = useCreateApiToken()
   const [name, setName] = useState('')
   const [expiry, setExpiry] = useState('90 days')
+  const [scopes, setScopes] = useState<Permission[]>([...DEFAULT_TOKEN_SCOPES])
   const [error, setError] = useState<string | null>(null)
+  const role = useMe()?.user?.role
+  // With sign-in off there's no role to limit the choice; the API decides.
+  const choices = role ? ROLE_PERMISSIONS[role] : ROLE_PERMISSIONS.admin
+  const toggle = (scope: Permission) =>
+    setScopes((current) =>
+      current.includes(scope) ? current.filter((s) => s !== scope) : [...current, scope],
+    )
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
@@ -94,7 +111,7 @@ function NewTokenForm({ onCreated }: { onCreated: (token: NewApiToken) => void }
     const choice = EXPIRY_CHOICES.find((option) => option.label === expiry)
     const days = choice ? choice.days : 90
     create.mutate(
-      { name: label, expiresInDays: days },
+      { name: label, expiresInDays: days, scopes },
       {
         onSuccess: (token) => {
           setName('')
@@ -129,6 +146,19 @@ function NewTokenForm({ onCreated }: { onCreated: (token: NewApiToken) => void }
           ))}
         </select>
       </div>
+      <fieldset className="form-field">
+        <legend>Scopes</legend>
+        {choices.map((scope) => (
+          <label key={scope} className="checkbox">
+            <input
+              type="checkbox"
+              checked={scopes.includes(scope)}
+              onChange={() => toggle(scope)}
+            />{' '}
+            <code>{scope}</code>
+          </label>
+        ))}
+      </fieldset>
       <div className="form-actions">
         <button type="submit" disabled={create.isPending}>
           {create.isPending ? 'Creating…' : 'Create token'}
@@ -158,6 +188,7 @@ function TokenRow({ token }: { token: ApiToken }) {
       <td>
         <code>{token.prefix}…</code>
       </td>
+      <td>{token.scopes.join(', ')}</td>
       <td>{state}</td>
       <td>{token.last_used_at ? formatTime(token.last_used_at) : 'Never'}</td>
       <td className="row-actions">

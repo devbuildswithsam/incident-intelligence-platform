@@ -17,7 +17,7 @@ export function QuestionPanel(props: { investigation: Investigation; question: Q
     <section className="question" aria-label="Waiting for you">
       <h3>Waiting for you</h3>
       <p>{question.question}</p>
-      <Can role="engineer">
+      <Can permission="investigation:run">
         <div className="question__options">
           {question.options.map((option) => (
             <button
