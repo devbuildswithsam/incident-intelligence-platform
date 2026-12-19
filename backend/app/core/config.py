@@ -218,23 +218,26 @@ class Settings(BaseSettings):
     # characters. Roughly 4 characters per token: 12,000 is about 3,000 tokens.
     evidence_summary_max_chars: int = Field(default=12_000, ge=2_000, le=200_000)
 
-    # --- LLM provider (ADR 0008) --------------------------------------------
-    # "mock" needs no key or network: a built-in fake that answers in the right
-    # format. "openai_compatible" talks to any OpenAI-style Chat Completions
-    # API: Gemini, Groq, a local Ollama, ... chosen by the base URL below.
-    llm_provider: Literal["mock", "openai_compatible"] = "mock"
-    # e.g. https://generativelanguage.googleapis.com/v1beta/openai
-    #      https://api.groq.com/openai/v1  ·  http://localhost:11434/v1 (Ollama)
-    llm_base_url: str | None = None
-    llm_model: str | None = None
-    # Not needed for a local Ollama. Kept on the backend only, never logged.
-    llm_api_key: SecretStr | None = None
-    # How to ask for JSON: "json_schema" (the provider enforces our schema),
-    # "json_object" (any JSON; the schema goes into the prompt) or "none".
-    llm_json_mode: Literal["json_schema", "json_object", "none"] = "json_schema"
+    # --- LLM: chat models through LangChain (IIAPP-2, ADR 0019) ----------------
+    # "mock" needs no key or network: a built-in fake chat model that answers in
+    # the right format. groq / gemini use GROQ_API_KEY / GOOGLE_API_KEY (below);
+    # ollama talks to a local Ollama server (OLLAMA_BASE_URL).
+    llm_provider: Literal["mock", "groq", "gemini", "ollama"] = "mock"
+    llm_model: str | None = Field(default=None, max_length=200)
+    # Ollama's address; empty = the Ollama client's default (http://localhost:11434).
+    # In Docker use http://host.docker.internal:11434.
+    ollama_base_url: str | None = None
+    # How the model is asked for structured output. Empty = the provider's
+    # default (Groq: function_calling; Gemini, Ollama: json_schema).
+    llm_structured_output: Literal["function_calling", "json_schema", "json_mode"] | None = None
     llm_timeout_seconds: float = Field(default=60, gt=0, le=600)
-    # Extra attempts after a rate limit (429), server error (5xx) or timeout.
+    # Extra attempts after a rate limit (429), server error (5xx) or timeout,
+    # with exponential backoff (1 s, 2 s, 4 s ...).
     llm_max_retries: int = Field(default=2, ge=0, le=5)
+    # A second model that answers when the first one still fails after its
+    # retries (for example a local Ollama when a free tier says 429). Both or neither.
+    llm_fallback_provider: Literal["groq", "gemini", "ollama"] | None = None
+    llm_fallback_model: str | None = Field(default=None, max_length=200)
     llm_temperature: float = Field(default=0.0, ge=0, le=2)
     llm_max_output_tokens: int = Field(default=4096, ge=256, le=65_536)
     # Prices to estimate cost, in USD per million tokens, by model name:
@@ -488,27 +491,9 @@ class Settings(BaseSettings):
     # GET /api/metrics (Prometheus text) is for admins; a scraper can send
     # "Authorization: Bearer <METRICS_TOKEN>" instead. Unset: admins only.
     metrics_token: SecretStr | None = None
-    # Optional LLM tracing with Langfuse (self-hosted or cloud). Off by default.
-    # Each investigation becomes one trace and each LLM call a generation,
-    # with redacted prompts only. A Langfuse problem never stops an investigation.
-    langfuse_enabled: bool = False
-    langfuse_host: str | None = None  # e.g. http://localhost:3001 or https://cloud.langfuse.com
-    langfuse_public_key: str | None = None
-    langfuse_secret_key: SecretStr | None = None
-    langfuse_timeout_seconds: float = Field(default=5, gt=0, le=60)
-
-    @property
-    def langfuse_configured(self) -> bool:
-        return bool(
-            self.langfuse_enabled
-            and self.langfuse_host
-            and self.langfuse_public_key
-            and self.langfuse_secret_key
-        )
 
     # --- Incident Intelligence: new layers (IIAPP-1, ADRs 0019-0022) -----------
-    # Declared in IIAPP-1 so .env.example lists them; each is wired up by the
-    # story named next to it. Nothing here changes v1 behaviour yet.
+    # Each is wired up by the story named next to it.
     #
     # Hosted model providers for LangChain (IIAPP-2). LangChain's own variable
     # names, so the same .env works for its integrations. Empty: not used.
@@ -618,11 +603,16 @@ class Settings(BaseSettings):
         return hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:16]
 
     @model_validator(mode="after")
-    def _require_llm_endpoint(self) -> Self:
-        if self.llm_provider == "openai_compatible" and not (self.llm_base_url and self.llm_model):
-            raise ValueError(
-                "LLM_BASE_URL and LLM_MODEL must be set when LLM_PROVIDER=openai_compatible."
-            )
+    def _require_llm_settings(self) -> Self:
+        keys = {"groq": self.groq_api_key, "gemini": self.google_api_key}
+        if self.llm_provider != "mock" and not self.llm_model:
+            raise ValueError(f"LLM_MODEL must be set when LLM_PROVIDER={self.llm_provider}.")
+        if bool(self.llm_fallback_provider) != bool(self.llm_fallback_model):
+            raise ValueError("Set both LLM_FALLBACK_PROVIDER and LLM_FALLBACK_MODEL, or neither.")
+        for provider in {self.llm_provider, self.llm_fallback_provider}:
+            if provider in keys and keys[provider] is None:
+                name = "GROQ_API_KEY" if provider == "groq" else "GOOGLE_API_KEY"
+                raise ValueError(f"{name} must be set to use {provider}.")
         return self
 
     @model_validator(mode="after")

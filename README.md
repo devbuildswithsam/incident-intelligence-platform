@@ -295,22 +295,33 @@ Notes:
 
 With the default `LLM_PROVIDER=mock`, everything works offline, but the
 report is a clearly labelled placeholder: the mock cites the first evidence it
-sees and doesn't analyse anything. For a real analysis, point Incident Intelligence at any
-**OpenAI-compatible** API in `.env`:
+sees and doesn't analyse anything. For a real analysis, choose a provider in
+`.env`. Models are called through LangChain (ADR 0019), so switching provider
+only means changing settings:
 
 ```dotenv
-LLM_PROVIDER=openai_compatible
-LLM_BASE_URL=https://api.groq.com/openai/v1
+LLM_PROVIDER=groq                  # groq | gemini | ollama | mock
 LLM_MODEL=<a model from your provider's model list>
-LLM_API_KEY=<your key>
-# LLM_JSON_MODE=json_object   # only if the model rejects json_schema
+GROQ_API_KEY=<your key>            # GOOGLE_API_KEY for gemini; none for ollama
+# LLM_FALLBACK_PROVIDER=ollama     # optional: answers when the first model keeps failing
+# LLM_FALLBACK_MODEL=llama3.2
 ```
 
-| Provider | `LLM_BASE_URL` | Key |
+| Provider | Settings | Key |
 |---|---|---|
-| Groq | `https://api.groq.com/openai/v1` | from the Groq console (free tier) |
-| Gemini | `https://generativelanguage.googleapis.com/v1beta/openai` | from Google AI Studio (free tier) |
-| Ollama (local, no data leaves your machine) | in Docker: `http://host.docker.internal:11434/v1`; outside Docker: `http://localhost:11434/v1` | none; run `ollama pull <model>` first |
+| Groq | `LLM_PROVIDER=groq` | `GROQ_API_KEY`, from the Groq console (free tier) |
+| Gemini | `LLM_PROVIDER=gemini` | `GOOGLE_API_KEY`, from Google AI Studio (free tier) |
+| Ollama (local, no data leaves your machine) | `LLM_PROVIDER=ollama`; in Docker also `OLLAMA_BASE_URL=http://host.docker.internal:11434` | none; run `ollama pull <model>` first |
+
+Rate limits, server errors and timeouts are retried with exponential backoff
+(`LLM_MAX_RETRIES`). Snippets for each provider are in
+[examples/llm-providers](examples/llm-providers/).
+
+**Tracing with LangSmith (optional, off by default).** Set
+`LANGSMITH_TRACING=true` and `LANGSMITH_API_KEY` (free key from
+smith.langchain.com) to see every model call as a trace, tagged with its
+purpose, prompt version and the user's role. Only redacted text is sent, and
+`LANGSMITH_TRACING_SAMPLING_RATE` keeps the free plan's trace limit in check.
 
 Then recreate the containers and try it with a small synthetic incident:
 
@@ -401,7 +412,7 @@ empty value uses the default. Nothing needs to be set for the quick start.
 | App and database | `APP_NAME`, `APP_ENV`, `POSTGRES_USER` / `_PASSWORD` / `_DB`, `DATABASE_URL`, `AUDIT_DEFAULT_ACTOR` | Name, environment, database credentials, the actor recorded in the audit log |
 | Files and limits | `UPLOAD_DIR`, `LOG_UPLOAD_MAX_BYTES`, `DOCUMENT_UPLOAD_MAX_BYTES`, `DOCUMENT_MAX_PAGES`, `SAMPLE_DATA_DIR`, `EVALUATION_DIR` | Where uploads and sample data live, size and page limits |
 | Redaction and evidence | `REDACTION_REDACT_IPS`, `REDACTION_CUSTOM_RULES`, `EVIDENCE_SUMMARY_MAX_CHARS` | Extra redaction rules; the size of the evidence sent to the LLM |
-| LLM | `LLM_PROVIDER`, `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`, `LLM_JSON_MODE`, `LLM_TIMEOUT_SECONDS`, `LLM_MAX_RETRIES`, `LLM_TEMPERATURE`, `LLM_MAX_OUTPUT_TOKENS`, `LLM_PRICES` | Which model answers, and how |
+| LLM | `LLM_PROVIDER`, `LLM_MODEL`, `GROQ_API_KEY`, `GOOGLE_API_KEY`, `OLLAMA_BASE_URL`, `LLM_STRUCTURED_OUTPUT`, `LLM_FALLBACK_PROVIDER`, `LLM_FALLBACK_MODEL`, `LLM_TIMEOUT_SECONDS`, `LLM_MAX_RETRIES`, `LLM_TEMPERATURE`, `LLM_MAX_OUTPUT_TOKENS`, `LLM_PRICES` | Which model answers, and how |
 | Background jobs | `JOB_EXECUTION`, `JOB_POLL_SECONDS`, `JOB_STALE_SECONDS`, `WORKER_HEARTBEAT_FILE`, `WORKER_HEARTBEAT_MAX_AGE_SECONDS` | Worker behaviour and its healthcheck |
 | Embeddings and chunking | `EMBEDDING_PROVIDER`, `EMBEDDING_BASE_URL`, `EMBEDDING_MODEL`, `EMBEDDING_MODEL_VERSION`, `EMBEDDING_API_KEY`, `EMBEDDING_DIMENSION`, `EMBEDDING_BATCH_SIZE`, `EMBEDDING_TIMEOUT_SECONDS`, `EMBEDDING_MAX_RETRIES`, `CHUNK_SIZE_CHARS`, `CHUNK_OVERLAP_CHARS` | How text becomes vectors. Changing these needs a rebuilt index |
 | Knowledge search | `RAG_TOP_K`, `RAG_MIN_SCORE`, `RAG_MIN_KEYWORD_COVERAGE` | Relevance check before a knowledge answer |
@@ -409,7 +420,7 @@ empty value uses the default. Nothing needs to be set for the quick start.
 | Investigations | `RCA_PROMPT_VERSION`, `INVESTIGATION_RETRIEVAL_SHARE`, `INVESTIGATION_RAG_TOP_K`, `INVESTIGATION_SIMILAR_TOP_K`, `INVESTIGATION_RAG_MIN_SCORE`, `INVESTIGATION_SIMILAR_MIN_SCORE` | Prompt version and how much retrieved material goes into the evidence pack |
 | MCP | `MCP_SERVERS`, `MCP_SERVER_*`, `MCP_TIMEOUT_SECONDS`, `MCP_RESULT_MAX_CHARS`, `INVESTIGATION_EXTERNAL_TOOLS`, `INVESTIGATION_TOOLS_SHARE` | External MCP servers and their tools, Incident Intelligence's own MCP server |
 | Integrations (P7) | `JIRA_ADAPTER`, `GRAFANA_ADAPTER`, `CRM_ADAPTER` (`off` / `mock` / `real`), `INTEGRATION_TIMEOUT_SECONDS`, `JIRA_*`, `GRAFANA_*` (incl. `GRAFANA_WEBHOOK_SECRET`, `GRAFANA_POLL_SECONDS`), `CRM_*`, `HUBSPOT_*` | Jira, Grafana and CRM connections. Off by default; Docker Compose sets `mock`. Set-up guides in [docs/development.md](docs/development.md) |
-| Observability (OPS-91) | `LOG_FORMAT` (`text` / `json`), `LOG_LEVEL`, `METRICS_TOKEN`, `LANGFUSE_ENABLED`, `LANGFUSE_HOST`, `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_TIMEOUT_SECONDS` | Log format, who may read `/api/metrics`, optional LLM tracing. See [Observability](docs/features-and-api.md#observability-ops-91-adr-0018) |
+| Observability (OPS-91) | `LOG_FORMAT` (`text` / `json`), `LOG_LEVEL`, `METRICS_TOKEN`, `LANGSMITH_TRACING`, `LANGSMITH_API_KEY`, `LANGSMITH_PROJECT`, `LANGSMITH_ENDPOINT`, `LANGSMITH_TRACING_SAMPLING_RATE` | Log format, who may read `/api/metrics`, optional LangSmith tracing (IIAPP-2). See [Observability](docs/features-and-api.md#observability-ops-91-adr-0018) |
 
 **In Docker Compose** the backend and worker containers get the whole `.env`
 file (`env_file` in [`docker-compose.yml`](docker-compose.yml); without a
@@ -570,7 +581,7 @@ Honest notes for v1.0.0:
   original 16): changes written with an arrow (`120s -> 30s`) aren't
   detected, and syslog lines without a level word are read as INFO.
 - **Observability is basic.** Request metrics are kept per API process;
-  Langfuse tracing (off by default) receives redacted prompts, but it is
+  LangSmith tracing (off by default) receives redacted prompts, but it is
   still a copy of them in another system. No OpenTelemetry yet.
 - **Performance is measured on one laptop** with 5,000 incidents and 200,000
   log lines ([docs/performance.md](docs/performance.md)). Incident text search
@@ -620,9 +631,9 @@ They are ideas, not promises, and good places to contribute
 | [Evaluation](docs/evaluation.md) | Scenarios, answer keys, metrics and results |
 | [Security](docs/security.md) | Threat model, each security rule and the test that proves it; [reporting a vulnerability](SECURITY.md) |
 | [Performance](docs/performance.md) | The benchmark (`python -m app.scripts.benchmark`): 5,000 incidents, 200,000 log lines; p50/p95 per path, before and after the OPS-92 fixes |
-| [Decision notes](docs/decisions/) | Why each technology and design was chosen (ADRs 0001–0018) |
+| [Decision notes](docs/decisions/) | Why each technology and design was chosen (ADRs 0001–0022) |
 | [Specification v2](docs/spec/opspilot-spec-v2.md) | Vision, requirements, architecture and roadmap |
-| [Examples](examples/) | Scripts for the API (Python, PowerShell, bash), LLM provider snippets, MCP client configs, Prometheus and Langfuse, custom redaction rules |
+| [Examples](examples/) | Scripts for the API (Python, PowerShell, bash), LLM provider snippets, MCP client configs, Prometheus and LangSmith, custom redaction rules |
 | [Contributing](CONTRIBUTING.md) | How to set up, the checks and rules a PR must pass, and how to add a setting, parser, scenario or adapter; [Code of Conduct](CODE_OF_CONDUCT.md) |
 | [Learning log](docs/learning-log.md) | What was learned while building each story |
 | [Release notes](docs/releases/) | What each version contains |

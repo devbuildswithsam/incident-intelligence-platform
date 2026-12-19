@@ -13,9 +13,13 @@ from app.preprocessing.redaction import Redactor
 
 EXAMPLES = Path(__file__).resolve().parents[2] / "examples"
 ENV_FILES = sorted(EXAMPLES.rglob("*.env"))
-SECRETS = {"LLM_API_KEY", "EMBEDDING_API_KEY", "LANGFUSE_PUBLIC_KEY", "LANGFUSE_SECRET_KEY"}
+SECRETS = {"GROQ_API_KEY", "GOOGLE_API_KEY", "EMBEDDING_API_KEY", "LANGSMITH_API_KEY"}
 # What a user fills in by hand (left empty in the examples, on purpose).
-FILLED_IN = {"LLM_MODEL": "example-model", "LANGFUSE_HOST": "http://localhost:3001"}
+FILLED_IN = {
+    "LLM_MODEL": "example-model",
+    "GROQ_API_KEY": "example-key",
+    "GOOGLE_API_KEY": "example-key",
+}
 
 
 def read_env(path: Path) -> dict[str, str]:

@@ -199,4 +199,4 @@ def test_nothing_personal_reaches_the_model(api, scripted, monkeypatch):  # noqa
     assert "payment_failed" in prompt
     assert leaks(prompt) == []  # ... and nothing personal
     assert "kabir.singh@example.com" not in prompt  # nor the log's email
-    assert investigation_job.make_provider() is provider
+    assert investigation_job.make_llm() is provider

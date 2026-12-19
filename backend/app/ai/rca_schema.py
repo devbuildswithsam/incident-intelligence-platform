@@ -19,7 +19,7 @@ whether it exists and belongs to the incident is checked separately
 (OPS-29), so a wrong ID is flagged instead of rejecting the whole report.
 """
 
-from typing import Annotated, Literal
+from typing import Annotated, ClassVar, Literal
 
 from pydantic import (
     AfterValidator,
@@ -120,6 +120,8 @@ class RecommendedCheck(_Strict):
 
 
 class RcaReport(_Strict):
+    schema_name: ClassVar[str] = "rca_report"  # run name in traces; the mock answers by it
+
     summary: Text(2000)
     timeline: list[TimelineItem] = Field(default=[], max_length=50)
     findings: list[Finding] = Field(default=[], max_length=30)

@@ -269,15 +269,17 @@ scrape_configs:
       - targets: ["localhost:8000"]
 ```
 
-**LLM tracing with Langfuse (optional, off by default).** Set
-`LANGFUSE_ENABLED=true`, `LANGFUSE_HOST` (for example a self-hosted Langfuse at
-`http://host.docker.internal:3001`), `LANGFUSE_PUBLIC_KEY` and
-`LANGFUSE_SECRET_KEY`. Each investigation then appears as one trace
-(`opspilot-investigation-<id>`) with every LLM call as a generation: purpose,
-model, redacted prompt and answer, tokens, time and the request ID. Only
-redacted text is sent (it is redacted again on the way out). If Langfuse is
-slow or down, OpsPilot logs a warning and the investigation carries on;
-`LANGFUSE_TIMEOUT_SECONDS` (default 5) limits the wait.
+**LLM tracing with LangSmith (optional, off by default; IIAPP-2, ADR 0021).**
+Set `LANGSMITH_TRACING=true` and `LANGSMITH_API_KEY` (and optionally
+`LANGSMITH_PROJECT`, default `incident-intelligence`). Each model call then
+appears as a trace named after its schema (`rca_report`, `kb_answer`,
+`match_verdict`), tagged `purpose:…`, `prompt:…` and `role:…`, with the request
+ID, prompt version, investigation and job in its metadata. The user's role is
+sent, never their name or email. Only redacted text is sent (it is redacted
+again on the way out). `LANGSMITH_TRACING_SAMPLING_RATE` (0-1) traces a share
+of investigations, all of an investigation's calls or none. Our settings are
+the only switch: a stray `LANGSMITH_TRACING` environment variable outside
+`.env` changes nothing. If LangSmith is slow or down, the call carries on.
 
 ## Error groups
 
@@ -397,7 +399,7 @@ pattern stops the app at startup with a clear error.
 - the five pipeline steps: collect → preprocess → analyse → validate → report
 - the RCA report format: `backend/app/ai/rca_schema.py`
 - the citation rules
-- the LLM defaults: a built-in mock by default; Gemini, Groq or a local Ollama through one OpenAI-compatible adapter
+- the LLM defaults: a built-in mock by default; Groq, Gemini or a local Ollama through LangChain
 
 Only redacted evidence is ever sent to an LLM, and the AI can only propose
 **Suspected** root causes.
@@ -405,13 +407,18 @@ Only redacted evidence is ever sent to an LLM, and the AI can only propose
 **LLM provider.** Set in `.env` (see `.env.example`):
 
 - `LLM_PROVIDER=mock` (the default) works offline with no key.
-- To use a real model, set `LLM_PROVIDER=openai_compatible`, plus `LLM_BASE_URL`, `LLM_MODEL` and, for hosted providers, `LLM_API_KEY`:
+- To use a real model, set `LLM_PROVIDER` and `LLM_MODEL`, plus the provider's key:
 
-| Provider       | `LLM_BASE_URL`                                            | Key                                    |
-| -------------- | --------------------------------------------------------- | -------------------------------------- |
-| Gemini         | `https://generativelanguage.googleapis.com/v1beta/openai` | from Google AI Studio (free tier)      |
-| Groq           | `https://api.groq.com/openai/v1`                          | from the Groq console (free tier)      |
-| Ollama (local) | `http://localhost:11434/v1`                               | none; run `ollama pull <model>` first  |
+| Provider       | `LLM_PROVIDER` | Key                                                       |
+| -------------- | -------------- | --------------------------------------------------------- |
+| Groq           | `groq`         | `GROQ_API_KEY`, from the Groq console (free tier)         |
+| Gemini         | `gemini`       | `GOOGLE_API_KEY`, from Google AI Studio (free tier)       |
+| Ollama (local) | `ollama`       | none; run `ollama pull <model>` first (`OLLAMA_BASE_URL`) |
+
+- Rate limits (429), server errors and timeouts are retried with exponential
+  backoff (`LLM_MAX_RETRIES`); `LLM_FALLBACK_PROVIDER` / `LLM_FALLBACK_MODEL`
+  name a second model for when the first keeps failing. `llm_calls.provider`
+  records which one answered.
 
 Try the configured provider with a small synthetic incident:
 

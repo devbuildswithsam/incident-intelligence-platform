@@ -2,7 +2,7 @@
 
 The unit tests need nothing. The API tests use the real database (pgvector),
 upload the fictional sample documents (ingested inline with the mock
-embedder) and answer with a scripted MockProvider, so every result is
+embedder) and answer with a scripted MockLlm, so every result is
 deterministic and no network or model is needed. Every change is rolled back.
 """
 
@@ -18,11 +18,11 @@ from sqlalchemy.orm import Session
 from app.ai.citations import NOT_IN_PACK, split_citations
 from app.ai.embeddings import MockEmbeddingProvider
 from app.ai.embeddings.keywords import content_words, keyword_coverage
-from app.ai.kb_answer import InvalidKbAnswer, parse_kb_answer
+from app.ai.errors import LLMUnavailable
+from app.ai.kb_answer import InvalidKbAnswer, KbAnswer, parse_kb_answer
+from app.ai.llm import MockLlm, StructuredRequest, mock_kb_answer
 from app.ai.prompts import kb_answer_v1
 from app.ai.prompts.kb_answer_v1 import SOURCE_BLOCK, Source
-from app.ai.providers import LLMUnavailable, MockProvider, StructuredRequest
-from app.ai.providers.mock import mock_kb_answer
 from app.api.documents import get_document_service
 from app.api.knowledge import get_knowledge_service
 from app.core.config import get_settings
@@ -145,7 +145,7 @@ def test_the_mock_answers_extractively_with_citations():
         Source("EV-DOC-1#c5", "SOP-PAY-07", "Mitigation", "Raise the pool size. " * 30),
         Source("EV-DOC-1#c6", "SOP-PAY-07", "", "Record the resolution."),
     ]
-    request = StructuredRequest(kb_answer_v1.build_messages("q?", sources), {}, "kb_answer")
+    request = StructuredRequest(kb_answer_v1.build_messages("q?", sources), KbAnswer)
 
     answer = parse_kb_answer(mock_kb_answer(request))
 
@@ -153,36 +153,36 @@ def test_the_mock_answers_extractively_with_citations():
     assert "Mock answer" in answer.answer and "[EV-DOC-1#c5]" in answer.answer
     assert "SOP-PAY-07, Mitigation: " in answer.answer
     assert '"Raise the pool size.' in answer.answer and '..."' in answer.answer
-    # The default MockProvider routes kb_answer requests there too.
-    assert MockProvider().generate_structured(request).text == mock_kb_answer(request)
+    # The default MockLlm routes kb_answer requests there too.
+    assert MockLlm().generate_structured(request).text == mock_kb_answer(request)
 
 
 # --- API: search and ask over the sample documents --------------------------------------------
 
 
-def scripted(answer: dict | str | Callable[[StructuredRequest], str]) -> MockProvider:
+def scripted(answer: dict | str | Callable[[StructuredRequest], str]) -> MockLlm:
     if callable(answer):
-        return MockProvider(answer)
+        return MockLlm(answer)
     body = answer if isinstance(answer, str) else json.dumps(answer)
-    return MockProvider(lambda _request: body)
+    return MockLlm(lambda _request: body)
 
 
 @pytest.fixture
-def llm() -> dict[str, MockProvider]:
+def llm() -> dict[str, MockLlm]:
     """The LLM provider the knowledge service uses; a test may replace it."""
-    return {"provider": MockProvider()}
+    return {"provider": MockLlm()}
 
 
 @pytest.fixture
 def api(
-    client: TestClient, db_session: Session, tmp_path: Path, llm: dict[str, MockProvider]
+    client: TestClient, db_session: Session, tmp_path: Path, llm: dict[str, MockLlm]
 ) -> TestClient:
     overrides = client.app.dependency_overrides  # type: ignore[attr-defined]
     overrides[get_document_service] = lambda: DocumentService(
         db_session, tmp_path / "uploads", 100_000
     )
     overrides[get_knowledge_service] = lambda: KnowledgeSearchService(
-        db_session, llm_provider=lambda: llm["provider"]
+        db_session, make_llm=lambda: llm["provider"]
     )
     return client
 

@@ -60,9 +60,9 @@ from typing import Any
 
 from app.ai import second_pass
 from app.ai.citations import NOT_IN_PACK, as_json, check_citations, describe
+from app.ai.errors import LLMError
+from app.ai.llm import ChatLlm, StructuredRequest, build_llm
 from app.ai.prompts import RCA_PROMPTS, second_pass_v1
-from app.ai.providers import LLMProvider, StructuredRequest, create_provider
-from app.ai.providers.base import LLMError
 from app.ai.rca_parsing import InvalidRcaAnswer, parse_rca_answer
 from app.ai.rca_schema import RCA_SCHEMA_VERSION, RcaReport
 from app.core.config import get_settings
@@ -108,7 +108,6 @@ from app.repositories.timeline_marker_repository import TimelineMarkerRepository
 
 NAME = "investigation"
 PROMPTS = RCA_PROMPTS
-SCHEMA_NAME = "rca_report"
 NOT_SHOWN_KNOWLEDGE = "not one of the passages or incidents the model was shown"
 NOT_SHOWN_TOOL = "not one of the tool results the model was shown"
 NO_TOOLS = (
@@ -130,12 +129,12 @@ ERROR_LEVELS = {"WARN", "ERROR", "FATAL"}
 MAX_SERVICES = 500
 
 
-def default_provider() -> LLMProvider:
-    return create_provider(get_settings())
+def default_llm() -> ChatLlm:
+    return build_llm(get_settings())
 
 
-# Which LLM provider the job uses. Tests replace it with a scripted one.
-make_provider: Callable[[], LLMProvider] = default_provider
+# Which chat model the job uses. Tests replace it with a scripted one.
+make_llm: Callable[[], ChatLlm] = default_llm
 
 # Leaves retrieved items out of the evidence (returns the reason, or None to
 # keep one). Only the evaluation runner sets it, so that a scenario's own
@@ -152,9 +151,7 @@ def _investigation(context: JobContext) -> Investigation:
 
 
 def _request(messages) -> StructuredRequest:
-    return StructuredRequest(
-        messages=messages, schema=RcaReport.model_json_schema(), schema_name=SCHEMA_NAME
-    )
+    return StructuredRequest(messages=messages, schema=RcaReport)
 
 
 def collect(context: JobContext) -> str:
@@ -545,9 +542,9 @@ def analyse(context: JobContext) -> str:
 
     investigation = _investigation(context)
     prompt = PROMPTS[investigation.prompt_version]
-    provider = make_provider()
-    context.progress(f"Waiting for {provider.name} / {provider.model}…")
-    response = LlmService(context.session, provider).generate_structured(
+    llm = make_llm()
+    context.progress(f"Waiting for {llm.name} / {llm.model}…")
+    response = LlmService(context.session, llm).generate_structured(
         _request(_messages(context, prompt)),
         CallContext(
             purpose="rca",
@@ -556,13 +553,13 @@ def analyse(context: JobContext) -> str:
             job_id=context.job.id,
         ),
     )
-    investigation.provider = provider.name
+    investigation.provider = response.provider
     investigation.model = response.model
     context.state["answer"] = response.text
-    context.state["provider"] = provider.name
+    context.state["provider"] = response.provider
     context.state["model"] = response.model
     tokens = f"{response.input_tokens or '?'} tokens in, {response.output_tokens or '?'} out"
-    return f"{provider.name} / {response.model} answered ({tokens})."
+    return f"{response.provider} / {response.model} answered ({tokens})."
 
 
 def validate(context: JobContext) -> str:
@@ -575,10 +572,10 @@ def validate(context: JobContext) -> str:
     except InvalidRcaAnswer as first:
         investigation = _investigation(context)
         prompt = PROMPTS[investigation.prompt_version]
-        provider = make_provider()
+        llm = make_llm()
         context.progress(f"Answer invalid ({len(first.problems)} problem(s)); asking once more…")
         messages = _repair_messages(context, prompt, answer, first.problems)
-        response = LlmService(context.session, provider).generate_structured(
+        response = LlmService(context.session, llm).generate_structured(
             _request(messages),
             CallContext(
                 purpose="rca_repair",
@@ -725,10 +722,10 @@ def refine_analyse(context: JobContext) -> str:
         second_pass.problems(first_check),
         context.state.get("extra_lines", 0),
     )
-    provider = make_provider()
-    context.progress(f"Second analysis: waiting for {provider.name} / {provider.model}…")
+    llm = make_llm()
+    context.progress(f"Second analysis: waiting for {llm.name} / {llm.model}…")
     try:
-        response = LlmService(context.session, provider).generate_structured(
+        response = LlmService(context.session, llm).generate_structured(
             _request(messages),
             CallContext(
                 purpose="rca_second_pass",
@@ -760,7 +757,7 @@ def refine_analyse(context: JobContext) -> str:
     )
     second = second_pass.attempt_summary(
         2,
-        provider=provider.name,
+        provider=response.provider,
         model=response.model,
         check=check,
         kept=keep_second,
@@ -774,7 +771,7 @@ def refine_analyse(context: JobContext) -> str:
         digest = hashlib.sha256(pack.encode("utf-8")).hexdigest()
         investigation.evidence_hash = digest
         investigation.evidence_chars = len(evidence) + len(knowledge)
-        investigation.provider = provider.name
+        investigation.provider = response.provider
         investigation.model = response.model
         context.state.update(
             evidence=evidence,
@@ -783,7 +780,7 @@ def refine_analyse(context: JobContext) -> str:
             report=second_report,
             citation_check=check,
             repaired=False,
-            provider=provider.name,
+            provider=response.provider,
             model=response.model,
         )
     kept = (

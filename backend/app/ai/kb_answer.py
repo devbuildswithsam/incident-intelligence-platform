@@ -14,6 +14,7 @@ shown is checked afterwards (`split_citations`, app/ai/citations.py).
 """
 
 import json
+from typing import ClassVar
 
 from pydantic import Field, ValidationError
 
@@ -21,10 +22,10 @@ from app.ai.rca_parsing import MAX_PROBLEMS, extract_json
 from app.ai.rca_schema import EvidenceIds, Text, _Strict
 from app.evidence.ids import find_evidence_ids
 
-SCHEMA_NAME = "kb_answer"
-
 
 class KbAnswer(_Strict):
+    schema_name: ClassVar[str] = "kb_answer"  # run name in traces; the mock answers by it
+
     answer: Text(4000)
     evidence_ids: EvidenceIds = []
     insufficient_evidence: bool = Field(

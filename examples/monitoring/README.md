@@ -44,13 +44,13 @@ collectors such as Loki, Fluent Bit or Vector can read that directly from
 ID is in the `X-Request-ID` response header and in error answers, so one
 failing request can be followed through the API and the worker.
 
-## Langfuse (LLM tracing)
+## LangSmith (LLM tracing)
 
-Copy [`langfuse.env`](langfuse.env) into `.env` and fill in your project's
-keys. Each investigation then appears in Langfuse as one trace, with a
-generation per LLM call: model, tokens, latency, cost.
-- Only **redacted** prompts and answers are sent, but it is still a copy of
-  them in another system. Use a self-hosted Langfuse if that matters.
-- A slow or failing Langfuse never stops an investigation.
-- OpsPilot sends traces with Python's standard library, so there is nothing
-  to install.
+Copy [`langsmith.env`](langsmith.env) into `.env` and fill in your API key.
+Each model call then appears in LangSmith as a trace, tagged with its purpose,
+prompt version and the user's role, with the request ID in its metadata.
+- Only **redacted** prompts and answers are sent (the redactor runs once more
+  on the way out), but it is still a copy of them in another system.
+- `LANGSMITH_TRACING_SAMPLING_RATE` traces a share of investigations, all of an
+  investigation's calls or none.
+- A slow or failing LangSmith never stops an investigation.
