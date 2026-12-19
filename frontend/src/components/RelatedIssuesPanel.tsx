@@ -42,7 +42,7 @@ export function RelatedIssuesPanel({ incidentId }: { incidentId: number }) {
         Past issues in Jira ({jira.mode === 'mock' ? 'mock data' : 'your projects'}) that mention
         the affected system.
       </p>
-      <Can role="engineer">
+      <Can permission="tool:call">
         <button
           type="button"
           className="button--secondary"

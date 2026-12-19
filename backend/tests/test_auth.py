@@ -1,4 +1,6 @@
-"""Users and sign-in (OPS-85): passwords, sessions, the check in front of every route."""
+"""Users and sign-in (OPS-85, IIAPP-6): passwords, sign-ins, the check in front of every route.
+
+JWT access tokens, refresh rotation and reuse detection: tests/test_jwt_auth.py."""
 
 import io
 from contextlib import nullcontext
@@ -13,7 +15,7 @@ from app.core.config import Settings, get_settings
 from app.core.request_context import acting_as, current_actor
 from app.models.audit_event import AuditEvent
 from app.models.job import Job
-from app.models.user import Role, User, UserSession
+from app.models.user import RefreshToken, Role, User
 from app.scripts import users as users_script
 from app.services.auth_service import AuthService, hash_token, limiter
 from tests.test_log_upload import api, upload, upload_dir  # noqa: F401  (fixtures)
@@ -24,6 +26,7 @@ WRITE = {"X-Requested-With": "OpsPilot"}
 PUBLIC = {
     ("GET", "/api/health"),
     ("POST", "/api/auth/login"),
+    ("POST", "/api/auth/refresh"),  # the refresh cookie is the credential (IIAPP-6)
     ("POST", "/api/auth/logout"),
     ("GET", "/api/auth/me"),
     ("POST", "/api/integrations/grafana/webhook"),  # guarded by its own secret
@@ -138,12 +141,15 @@ def test_sign_in_sets_a_safe_cookie_and_opens_the_api(client, db_session, engine
         "display_name": "Ana",
         "role": "engineer",
     }
-    cookie = response.headers["set-cookie"]
-    assert "opspilot_session=" in cookie and "HttpOnly" in cookie
-    assert "SameSite=strict" in cookie and "Path=/api" in cookie
-    token = client.cookies["opspilot_session"]
-    stored = db_session.scalars(select(UserSession)).all()
-    assert [s.token_hash for s in stored] == [hash_token(token)]  # only the hash is stored
+    cookies = response.headers.get_list("set-cookie")
+    access = next(c for c in cookies if c.startswith("opspilot_session="))
+    refresh = next(c for c in cookies if c.startswith("opspilot_refresh="))
+    assert "HttpOnly" in access and "SameSite=strict" in access and "Path=/api;" in access
+    assert "HttpOnly" in refresh and "SameSite=strict" in refresh and "Path=/api/auth" in refresh
+    assert client.cookies["opspilot_session"].count(".") == 2  # a JWT
+    stored = db_session.scalars(select(RefreshToken)).all()
+    # only the refresh token's hash is stored
+    assert [s.token_hash for s in stored] == [hash_token(client.cookies["opspilot_refresh"])]
 
     assert client.get("/api/incidents").status_code == 200
     assert client.get("/api/auth/me").json()["user"]["email"] == "ana@example.com"
@@ -205,8 +211,8 @@ def test_sign_out_ends_the_session(client, db_session, engineer):
 @pytest.mark.usefixtures("require_database", "auth_on")
 def test_expired_sessions_and_inactive_users_are_refused(client, db_session, engineer):
     sign_in(client)
-    user_session = db_session.scalars(select(UserSession)).one()
-    user_session.expires_at = datetime.now(UTC) - timedelta(seconds=1)
+    refresh = db_session.scalars(select(RefreshToken)).one()
+    refresh.expires_at = datetime.now(UTC) - timedelta(seconds=1)
     db_session.flush()
     assert client.get("/api/incidents").status_code == 401
 

@@ -42,6 +42,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.errors import NotFoundError, RequestRejected
+from app.core.permissions import Permission
 from app.jobs.types.ingest_document import NAME as INGEST_JOB
 from app.models.document import (
     Document,
@@ -56,6 +57,7 @@ from app.repositories.document_repository import DocumentRepository
 from app.repositories.job_repository import JobRepository
 from app.repositories.knowledge_repository import KnowledgeRepository
 from app.services.audit_service import AuditService, snapshot
+from app.services.authorization import authorize
 from app.services.job_service import JobService
 from app.services.knowledge_index_service import KnowledgeIndexService
 from app.services.log_file_service import safe_display_name
@@ -240,6 +242,7 @@ class DocumentService:
     def delete(self, document_id: int) -> int:
         """Delete the document, its chunks and vectors, pages and file. Commits.
         Returns how many chunks were deleted (all configurations)."""
+        authorize(self.session, Permission.KNOWLEDGE_MANAGE, "delete a document")
         document = self.get(document_id)
         job = self.job_of(document)
         if job is not None and job.status in (JobStatus.QUEUED, JobStatus.RUNNING):

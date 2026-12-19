@@ -18,7 +18,7 @@ import {
  */
 export function RootCauseStatusForm({ cause }: { cause: RootCause }) {
   // Only engineers decide a root cause's status (OPS-86); viewers see it, read-only.
-  const canChange = useCan('engineer')
+  const canChange = useCan('rootcause:confirm')
   const change = useChangeRootCauseStatus(cause.incident_id)
   const options = ROOT_CAUSE_TRANSITIONS[cause.status]
   const {

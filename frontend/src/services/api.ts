@@ -5,7 +5,7 @@
 // the backend, so no backend address is hard-coded in browser code.
 
 import type { Integration, McpServer, McpToolCall } from '../types/mcp'
-import type { ApiToken, ManagedUser, Me, NewApiToken, Role, User } from '../types/auth'
+import type { ApiToken, ManagedUser, Me, NewApiToken, Permission, Role, User } from '../types/auth'
 import type {
   AuditEvent,
   Incident,
@@ -116,8 +116,31 @@ async function toApiError(response: Response, path: string): Promise<ApiError> {
   return errorFromBody(response.status, text, path)
 }
 
+// The access token lives 15 minutes (IIAPP-6). When the API answers 401, ask
+// once for a new one with the refresh cookie and repeat the request. Calls
+// made at the same moment share one refresh: a refresh token works only once.
+let refreshing: Promise<boolean> | null = null
+
+export function refreshSession(): Promise<boolean> {
+  refreshing ??= fetch('/api/auth/refresh', { method: 'POST', headers: CSRF_HEADERS })
+    .then((response) => response.ok)
+    .catch(() => false)
+    .finally(() => {
+      refreshing = null
+    })
+  return refreshing
+}
+
+const NO_RETRY = ['/api/auth/login', '/api/auth/refresh', '/api/auth/logout']
+
+async function send(path: string, init: RequestInit): Promise<Response> {
+  const response = await fetch(path, init)
+  if (response.status !== 401 || NO_RETRY.includes(path)) return response
+  return (await refreshSession()) ? fetch(path, init) : response
+}
+
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const response = await fetch(path, {
+  const response = await send(path, {
     ...init,
     headers: { Accept: 'application/json', ...CSRF_HEADERS, ...init.headers },
   })
@@ -301,7 +324,7 @@ export function createMarker(incidentId: number, data: MarkerCreate): Promise<Ti
 /** DELETE answers 204 with no body, so this doesn't read JSON. */
 export async function deleteMarker(incidentId: number, markerId: number): Promise<void> {
   const path = `/api/incidents/${incidentId}/markers/${markerId}`
-  const response = await fetch(path, {
+  const response = await send(path, {
     method: 'DELETE',
     headers: { Accept: 'application/json', ...CSRF_HEADERS },
   })
@@ -483,8 +506,13 @@ export function fetchSimilarIncidents(
 // --- Sign-in and users (OPS-85, OPS-86) -------------------------------------------
 
 /** Who is signed in, and whether sign-in is on at all. Never fails with 401. */
-export function fetchMe(signal?: AbortSignal): Promise<Me> {
-  return getJson<Me>('/api/auth/me', signal)
+export async function fetchMe(signal?: AbortSignal): Promise<Me> {
+  const me = await getJson<Me>('/api/auth/me', signal)
+  // The access token may just have expired: a valid refresh cookie renews it.
+  if (me.auth_enabled && me.user === null && !me.needs_first_admin && (await refreshSession())) {
+    return getJson<Me>('/api/auth/me', signal)
+  }
+  return me
 }
 
 export function signIn(email: string, password: string): Promise<User> {
@@ -493,7 +521,7 @@ export function signIn(email: string, password: string): Promise<User> {
 
 /** POST answering 204 (no body). */
 async function sendNoContent(path: string, body?: unknown): Promise<void> {
-  const response = await fetch(path, {
+  const response = await send(path, {
     method: 'POST',
     headers: { Accept: 'application/json', 'Content-Type': 'application/json', ...CSRF_HEADERS },
     body: body === undefined ? undefined : JSON.stringify(body),
@@ -544,10 +572,15 @@ export function fetchApiTokens(signal?: AbortSignal): Promise<ApiToken[]> {
 }
 
 /** `expiresInDays` null: the token never expires. */
-export function createApiToken(name: string, expiresInDays: number | null): Promise<NewApiToken> {
+export function createApiToken(
+  name: string,
+  expiresInDays: number | null,
+  scopes: Permission[],
+): Promise<NewApiToken> {
   return sendJson<NewApiToken>('POST', '/api/auth/tokens', {
     name,
     expires_in_days: expiresInDays,
+    scopes,
   })
 }
 

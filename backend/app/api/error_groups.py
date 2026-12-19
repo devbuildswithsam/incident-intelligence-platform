@@ -6,6 +6,8 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from app.api.incidents import IncidentId
+from app.api.security import requires
+from app.core.permissions import Permission
 from app.db.session import get_db
 from app.schemas.error_group import ErrorGroupRead
 from app.services.error_grouping_service import ErrorGroupingService
@@ -21,6 +23,7 @@ Service = Annotated[ErrorGroupingService, Depends(get_error_grouping_service)]
 
 
 @router.get("", responses={404: {"description": "Incident not found"}})
+@requires(Permission.INCIDENT_READ)
 def list_error_groups(
     incident_id: IncidentId,
     service: Service,

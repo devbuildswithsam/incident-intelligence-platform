@@ -318,7 +318,7 @@ questions past their deadline.
 | Incidents | `incidents`, `timeline_markers`, `audit_events` (append-only, enforced by a trigger) |
 | Logs | `log_files`, `log_entries`, `error_groups` |
 | Jobs | `jobs`, `job_steps` |
-| Users | `users`, `user_sessions` (only token hashes) |
+| Users | `users`, `refresh_tokens` (only token hashes), `api_tokens` (hashes and scopes) |
 | AI | `investigations`, `rca_reports`, `root_causes`, `pending_actions`, `report_feedback`, `validated_resolutions`, `llm_calls` |
 | Knowledge | `documents`, `document_pages`, `embedding_configs`, `knowledge_chunks` |
 
@@ -331,8 +331,8 @@ questions past their deadline.
 | Claims must be backed by evidence | The citation check accepts only IDs that were in the pack the model was shown; unsupported claims are flagged, and the report stores `citation_score` |
 | The AI only suggests | Root causes from a report are always `suspected`; the service refuses any other status from the AI; status changes need an engineer (and a note for confirm/reject) |
 | No external write without approval | Executors accept only an `ApprovedAction`; a test checks no other code path calls them |
-| Only signed-in users (with `AUTH_ENABLED`) | One app-wide dependency (`app/api/security.py`) checks the session cookie before every route; only `@public` routes are open, and a test lists every route to prove it. Writes need an `X-Requested-With` header (CSRF). The audit actor is the signed-in user ([ADR 0017](decisions/0017-authentication.md)). On by default; in the UI, `<RequireAuth>` sends signed-out visitors to `/login` and `<Can role>` hides controls a role may not use. Scripts, CI and MCP clients send a personal API token (`Authorization: Bearer opk_…`, stored as a hash) |
-| Roles: viewer reads, engineer works incidents, admin manages users | The same check compares the user's role with the route's rule: reads need a viewer, writes an engineer, unless a route is marked `@role(...)`. Optional four-eyes rule for approving actions (`REQUIRE_SECOND_APPROVER`) |
+| Only signed-in users (with `AUTH_ENABLED`) | One app-wide dependency (`app/api/security.py`) checks the JWT access token (cookie or `Bearer`) before every route; only `@public` routes are open, and a test lists every route to prove it. Writes need an `X-Requested-With` header (CSRF). The audit actor is the signed-in user ([ADR 0017](decisions/0017-authentication.md), [ADR 0026](decisions/0026-jwt-sign-in-and-permission-matrix.md)). On by default; in the UI, `<RequireAuth>` sends signed-out visitors to `/login`, the API client renews an expired access token once with the refresh cookie, and `<Can permission>` hides controls the user may not use. Scripts, CI and MCP clients send a personal API token (`Authorization: Bearer opk_…`, stored as a hash, limited by its scopes) |
+| Permissions: viewer reads, engineer works incidents, lead approves and confirms, admin manages users and knowledge | A permission matrix in code (`app/core/permissions.py`), deny by default: every route declares `@requires(Permission.X)`, and sensitive services check again with `authorize()`, so jobs (acting as their requester), the MCP server and scripts can't go around it. Separation of duties: the person who drafted an action can't approve it. Matrix in [security](security.md#the-permission-matrix) |
 | Everything important is audited | `AuditService` writes `audit_events` for incidents, uploads, markers, investigations, root causes, actions, feedback, resolutions, documents and knowledge questions |
 | Observability never leaks data | `/api/metrics` holds counts and durations only, admins or `METRICS_TOKEN` when sign-in is on; LangSmith tracing (off by default, sampled) receives redacted text only, is redacted once more on the way out and can never stop an investigation ([ADR 0021](decisions/0021-langsmith-tracing-and-experiments.md)). Every request and job has a request ID in its log lines |
 | Limits on input | Upload size and type limits (logs and documents), PDF page limit, evidence size limit, all from settings |
@@ -360,7 +360,7 @@ The architecture didn't change in P9. Follow-ups are listed in the README under
 
 P8 (v0.5.0) is done: hardening.
 
-- **Users, roles and tokens.** Users sign in (scrypt passwords, database sessions in a cookie, ADR 0017). Roles: viewer, engineer, admin. Personal API tokens are used by scripts, CI and the MCP server. Sign-in is on by default.
+- **Users, roles and tokens.** Users sign in (scrypt passwords, database sessions in a cookie, ADR 0017; since IIAPP-6 JWT access tokens with rotating refresh tokens, ADR 0026). Roles: viewer, engineer, admin (lead added in IIAPP-6). Personal API tokens are used by scripts, CI and the MCP server. Sign-in is on by default.
 - **Tests and evaluation.** A security test suite with a threat model ([security](security.md)). The evaluation has 24 scenarios, including two prompt-injection scenarios that must be resisted.
 - **Observability** (ADR 0018). The middleware (`app/api/middleware.py`) gives every request an ID, which also goes into its log lines and the jobs it queues. Logs can be text or JSON. `/api/metrics` serves Prometheus text, and optional Langfuse tracing receives redacted prompts.
 - **Performance.** A benchmark with before/after numbers ([performance](performance.md)). Log entries are stored with `COPY`.

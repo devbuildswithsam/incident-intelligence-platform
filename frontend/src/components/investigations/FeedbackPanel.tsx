@@ -24,7 +24,7 @@ export function FeedbackPanel(props: { report: RcaReportRecord; incidentId: numb
   return (
     <section aria-labelledby={`feedback-${props.report.id}`} className="feedback">
       <h3 id={`feedback-${props.report.id}`}>Was this report useful?</h3>
-      <Can role="engineer">
+      <Can permission="incident:write">
         <form
           aria-label="Rate this report"
           onSubmit={(event) => {

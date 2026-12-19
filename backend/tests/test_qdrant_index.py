@@ -167,14 +167,14 @@ def test_a_document_still_being_ingested_cannot_be_deleted(api, db_session):  # 
 
 
 @pytest.mark.usefixtures("require_database", "auth_on", "people")
-@pytest.mark.parametrize("role", [Role.VIEWER, Role.ENGINEER])
+@pytest.mark.parametrize("role", [Role.VIEWER, Role.ENGINEER, Role.LEAD])
 def test_only_an_admin_may_delete_a_document(api, db_session, role):  # noqa: F811
     sop = upload_as_admin(api)
     as_role(api, role)
 
     response = api.delete(f"/api/documents/{sop['id']}", headers=WRITE)
 
-    assert response.status_code == 403 and "Your role" in response.json()["detail"]
+    assert response.status_code == 403 and "knowledge:manage" in response.json()["detail"]
     assert db_session.get(Document, sop["id"]) is not None
     assert points_of(db_session, "document", sop["id"])
 

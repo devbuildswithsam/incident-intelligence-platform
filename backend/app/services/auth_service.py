@@ -1,9 +1,11 @@
-"""Users, sign-in and sessions (OPS-85, ADR 0017).
+"""Users, sign-in, refresh tokens and API tokens (OPS-85, ADR 0017; IIAPP-6, ADR 0026).
 
     AuthService(session).login(email, password, client="127.0.0.1")
-        -> (user, token)      # token goes in the browser's cookie, once
-    AuthService(session).user_for_token(token)
-        -> the signed-in User, or None (unknown, expired or deactivated)
+        -> SignIn(user, access_token, refresh_token, family_id)
+    AuthService(session).refresh(refresh_token)
+        -> a new SignIn: the old refresh token is used up (rotation)
+    AuthService(session).user_for_access_token(jwt)
+        -> (User, family_id), or None (invalid, expired, revoked, deactivated)
 
 Rules:
 - Wrong email and wrong password get the *same* answer and take about the
@@ -12,9 +14,12 @@ Rules:
   further attempts get 429 for AUTH_LOCKOUT_MINUTES (kept in memory: one
   backend process, and a restart forgets it, which is fine for slowing down
   guessing).
-- Only a SHA-256 hash of a session token is stored.
-- Signing in and out is audited; failures are logged as warnings (not audited:
-  the audit table is append-only, and failures would let anyone fill it).
+- Only a SHA-256 hash of a refresh token is stored. Each refresh uses the
+  token up and gives a new one in the same family. A used-up token presented
+  again means it was copied: the whole family is revoked (both the thief's
+  and the user's sign-in end) and that is audited.
+- Signing in, failed sign-ins (until the lockout stops them, so the audit log
+  can't be flooded), refreshing, signing out and token changes are audited.
 """
 
 import hashlib
@@ -24,16 +29,27 @@ import secrets
 import threading
 import time
 from collections import defaultdict, deque
+from collections.abc import Iterable
+from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core import passwords
 from app.core.config import Settings, get_settings
 from app.core.errors import NotFoundError, RequestRejected, RuleViolation
-from app.models.user import ApiToken, Role, User, UserSession
+from app.core.jwt_tokens import InvalidAccessToken, issue_access_token, read_access_token
+from app.core.permissions import (
+    DEFAULT_TOKEN_SCOPES,
+    Permission,
+    current_principal,
+    permissions_for,
+)
+from app.models.user import ApiToken, RefreshToken, Role, User
 from app.repositories.user_repository import UserRepository
 from app.services.audit_service import AuditService, snapshot
+from app.services.authorization import authorize
 
 logger = logging.getLogger(__name__)
 
@@ -42,6 +58,7 @@ EMAIL = re.compile(r"^[^@\s]{1,64}@[^@\s]+\.[^@\s]+$")
 # Never copied into the audit log.
 SECRET_FIELDS = frozenset({"password_hash", "created_at", "updated_at", "last_login_at"})
 SIGN_IN_FAILED = "Wrong email or password."
+SIGNED_OUT = "Your sign-in has ended. Sign in again."
 # API tokens (OPS-88): "opk_" + 43 random URL-safe characters (256 bits).
 TOKEN_PREFIX = "opk_"
 MAX_ACTIVE_TOKENS = 20
@@ -121,6 +138,7 @@ class AuthService:
         display_name: str | None = None,
     ) -> User:
         """Create a user (commits). The password must pass the strength check."""
+        authorize(self.session, Permission.USER_MANAGE, "create a user")
         address = normalise_email(email)
         if self.users.by_email(address) is not None:
             raise RequestRejected(409, f"A user with the email {address} already exists.")
@@ -142,12 +160,15 @@ class AuthService:
         return user
 
     def set_password(self, user: User, password: str) -> None:
-        """Change a password (commits) and end the user's sessions."""
+        """Change a password (commits) and end the user's sign-ins."""
+        principal = current_principal()
+        if principal is not None and principal.name != user.email:
+            authorize(self.session, Permission.USER_MANAGE, "set someone else's password")
         weakness = passwords.check_strength(password)
         if weakness:
             raise RuleViolation("password", weakness)
         user.password_hash = passwords.hash_password(password)
-        self.users.delete_sessions_of(user.id)
+        self.users.revoke_refresh_tokens_of(user.id, datetime.now(UTC))
         AuditService(self.session).record(
             action="user.password_changed", entity_type=ENTITY, entity_id=user.id
         )
@@ -172,6 +193,7 @@ class AuthService:
         The last active admin can't be demoted or deactivated (nobody could
         manage users any more). Deactivating ends the user's sessions.
         """
+        authorize(self.session, Permission.USER_MANAGE, "change a user")
         user = self.get_user(user_id)
         before = user_snapshot(user)
         new_role = Role(role) if role is not None else Role(user.role)
@@ -191,7 +213,7 @@ class AuthService:
         user.role = new_role
         user.is_active = new_active
         if not user.is_active:
-            self.users.delete_sessions_of(user.id)
+            self.users.revoke_refresh_tokens_of(user.id, datetime.now(UTC))
         AuditService(self.session).record_changes(ENTITY, user.id, before, user_snapshot(user))
         self.session.commit()
         return user
@@ -221,8 +243,8 @@ class AuthService:
 
     # --- signing in and out ---------------------------------------------------
 
-    def login(self, email: str, password: str, client: str = "unknown") -> tuple[User, str]:
-        """Check the password and start a session (commits). Returns (user, token)."""
+    def login(self, email: str, password: str, client: str = "unknown") -> "SignIn":
+        """Check the password and start a sign-in (commits)."""
         address = email.strip().lower()[:100]
         keys = [f"email:{address}", f"client:{client}"]
         if limiter.blocked(keys, self.settings):
@@ -240,55 +262,128 @@ class AuthService:
         if not ok or user is None:
             limiter.failed(keys)
             logger.warning("Failed sign-in for %r from %s.", address, client)
+            AuditService(self.session, actor=address or "unknown").record(
+                action="user.sign_in_failed",
+                entity_type=ENTITY,
+                entity_id=user.id if user else address or "unknown",
+                note=f"from {client}",
+            )
+            self.session.commit()
             raise RequestRejected(401, SIGN_IN_FAILED)
 
         limiter.succeeded(keys)
-        token = secrets.token_urlsafe(32)
         now = datetime.now(UTC)
-        self.users.delete_expired_sessions(now)
-        self.users.add_session(
-            UserSession(
-                user_id=user.id,
-                token_hash=hash_token(token),
-                expires_at=now + timedelta(hours=self.settings.auth_session_hours),
-            )
-        )
+        self.users.delete_expired_refresh_tokens(now)
+        signed_in = self._start(user, secrets.token_hex(16), now)
         user.last_login_at = now
         AuditService(self.session, actor=user.email).record(
             action="user.signed_in", entity_type=ENTITY, entity_id=user.id, note=f"from {client}"
         )
         self.session.commit()
-        return user, token
+        return signed_in
 
-    def logout(self, token: str) -> None:
-        """End the session for this token (commits). Unknown tokens are ignored."""
-        user_session = self.users.session_by_hash(hash_token(token))
-        if user_session is None:
+    def _start(self, user: User, family_id: str, now: datetime) -> "SignIn":
+        """A new refresh token in this family, and an access token for it."""
+        secret = secrets.token_urlsafe(32)
+        self.users.add_refresh_token(
+            RefreshToken(
+                user_id=user.id,
+                family_id=family_id,
+                token_hash=hash_token(secret),
+                expires_at=now + timedelta(hours=self.settings.auth_session_hours),
+            )
+        )
+        access = issue_access_token(user.id, family_id, self.settings, now)
+        return SignIn(user, access, secret, family_id)
+
+    def refresh(self, secret: str) -> "SignIn":
+        """Use up a refresh token for a new pair (commits). A token used twice
+        revokes its whole family: someone else has a copy."""
+        token = self.users.refresh_token_by_hash(hash_token(secret)) if secret else None
+        now = datetime.now(UTC)
+        if token is None or token.revoked_at is not None or token.expires_at <= now:
+            raise RequestRejected(401, SIGNED_OUT)
+        user = token.user
+        if token.used_at is not None:
+            self.users.revoke_family(token.family_id, now)
+            AuditService(self.session, actor=user.email).record(
+                action="user.refresh_token_reused",
+                entity_type=ENTITY,
+                entity_id=user.id,
+                note="A used refresh token was presented again: the sign-in was revoked.",
+            )
+            self.session.commit()
+            logger.warning("Refresh token reuse for %s: family revoked.", user.email)
+            raise RequestRejected(401, SIGNED_OUT)
+        if not user.is_active:
+            raise RequestRejected(401, SIGNED_OUT)
+        token.used_at = now
+        signed_in = self._start(user, token.family_id, now)
+        AuditService(self.session, actor=user.email).record(
+            action="user.token_refreshed", entity_type=ENTITY, entity_id=user.id
+        )
+        self.session.commit()
+        return signed_in
+
+    def logout(self, *, refresh_secret: str | None = None, family_id: str | None = None) -> None:
+        """End a sign-in (commits): revokes its refresh tokens, so its access
+        tokens stop working too. Unknown tokens are ignored."""
+        user: User | None = None
+        if refresh_secret:
+            token = self.users.refresh_token_by_hash(hash_token(refresh_secret))
+            if token is not None:
+                family_id, user = token.family_id, token.user
+        if not family_id:
             return
-        user = user_session.user
-        self.users.delete_session(user_session.token_hash)
+        if user is None:
+            token = self.session.scalar(
+                select(RefreshToken).where(RefreshToken.family_id == family_id).limit(1)
+            )
+            user = token.user if token else None
+        if user is None:
+            return
+        self.users.revoke_family(family_id, datetime.now(UTC))
         AuditService(self.session, actor=user.email).record(
             action="user.signed_out", entity_type=ENTITY, entity_id=user.id
         )
         self.session.commit()
 
-    def user_for_token(self, token: str) -> User | None:
-        """The active user a session token belongs to, or None. Doesn't commit."""
-        if not token or len(token) > 200:
+    def user_for_access_token(self, token: str) -> tuple[User, str] | None:
+        """The active user of a valid access token whose sign-in wasn't ended,
+        with the sign-in's family. Doesn't commit."""
+        try:
+            claims = read_access_token(token, self.settings)
+        except InvalidAccessToken:
             return None
-        user_session = self.users.session_by_hash(hash_token(token))
-        if user_session is None or user_session.expires_at <= datetime.now(UTC):
+        user = self.users.get(claims.user_id)
+        if user is None or not user.is_active:
             return None
-        user = user_session.user
-        return user if user.is_active else None
+        if not self.users.family_is_active(user.id, claims.family_id, datetime.now(UTC)):
+            return None
+        return user, claims.family_id
 
     # --- API tokens (OPS-88) --------------------------------------------------
 
     def create_api_token(
-        self, user: User, name: str, expires_in_days: int | None = None
+        self,
+        user: User,
+        name: str,
+        expires_in_days: int | None = None,
+        scopes: Iterable[str] | None = None,
     ) -> tuple[ApiToken, str]:
         """Create a personal API token (commits). Returns (row, token): the
-        token is shown to its owner this once; only its hash is kept."""
+        token is shown to its owner this once; only its hash is kept.
+
+        `scopes` (IIAPP-6): the permissions the token may use, within the
+        owner's role; read only when not given."""
+        chosen = sorted(set(scopes) if scopes is not None else DEFAULT_TOKEN_SCOPES)
+        beyond = set(chosen) - permissions_for(user.role)
+        if not chosen or beyond:
+            raise RuleViolation(
+                "scopes",
+                "Choose at least one scope, and only permissions your role has"
+                + (f" (not: {', '.join(sorted(beyond))})." if beyond else "."),
+            )
         label = name.strip()
         if not label or len(label) > 100:
             raise RuleViolation("name", "Give the token a name (at most 100 characters).")
@@ -310,13 +405,19 @@ class AuthService:
                 prefix=secret[:8],
                 token_hash=hash_token(secret),
                 expires_at=now + timedelta(days=expires_in_days) if expires_in_days else None,
+                scopes=[Permission(scope).value for scope in chosen],
             )
         )
         AuditService(self.session, actor=user.email).record(
             action="api_token.created",
             entity_type=ENTITY,
             entity_id=user.id,
-            after={"token_id": token.id, "name": label, "prefix": token.prefix},
+            after={
+                "token_id": token.id,
+                "name": label,
+                "prefix": token.prefix,
+                "scopes": token.scopes,
+            },
         )
         self.session.commit()
         return token, secret
@@ -340,9 +441,10 @@ class AuthService:
             self.session.commit()
         return token
 
-    def user_for_api_token(self, secret: str) -> User | None:
-        """The active owner of a valid token, or None (unknown, revoked,
-        expired, or the owner was deactivated). Records when it was last used."""
+    def api_token_for(self, secret: str) -> ApiToken | None:
+        """A valid token with an active owner (`token.user`), or None (unknown,
+        revoked, expired, or the owner was deactivated). Records when it was
+        last used."""
         if not secret.startswith(TOKEN_PREFIX) or len(secret) > 200:
             return None
         token = self.users.token_by_hash(hash_token(secret))
@@ -352,7 +454,15 @@ class AuthService:
         if token.last_used_at is None or now - token.last_used_at >= LAST_USED_EVERY:
             token.last_used_at = now
             self.session.commit()
-        return token.user
+        return token
+
+
+@dataclass(frozen=True)
+class SignIn:
+    user: User
+    access_token: str  # JWT, for the access cookie or a Bearer header
+    refresh_token: str  # for the refresh cookie; only its hash is stored
+    family_id: str
 
 
 def _usable(token: ApiToken, now: datetime) -> bool:

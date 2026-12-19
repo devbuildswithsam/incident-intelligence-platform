@@ -16,11 +16,13 @@ from sqlalchemy.orm import Session
 
 from app.ai.prompts import current_rca_prompt
 from app.core.errors import NotFoundError, RequestRejected
+from app.core.permissions import Permission, current_principal
 from app.jobs.types import investigation as investigation_job
 from app.models.investigation import Investigation
 from app.repositories.incident_repository import IncidentRepository
 from app.repositories.investigation_repository import InvestigationRepository
 from app.services.audit_service import AuditService
+from app.services.authorization import authorize
 from app.services.job_service import JobService
 
 ENTITY = "investigation"
@@ -36,6 +38,7 @@ class InvestigationService:
     def start(self, incident_id: int, prompt_version: str | None = None) -> Investigation:
         """Queue an investigation. `prompt_version` (default: RCA_PROMPT_VERSION) is
         only chosen by the evaluation runner; the API always uses the setting."""
+        authorize(self.session, Permission.INVESTIGATION_RUN, "start an investigation")
         version = prompt_version or current_rca_prompt().VERSION
         if version not in investigation_job.PROMPTS:
             raise RequestRejected(422, f"Unknown prompt version {version!r}.")
@@ -76,7 +79,14 @@ class InvestigationService:
     def answer(self, investigation_id: int, option: str) -> Investigation:
         """The engineer's answer to the waiting investigation's question (OPS-64).
         The job continues (now, inline; or by the worker). Audited."""
+        authorize(self.session, Permission.INVESTIGATION_RUN, "answer an investigation")
         investigation = self.get(investigation_id)
+        principal = current_principal()
+        if principal is not None and investigation.created_by != principal.name:
+            # Object level (IIAPP-6): someone else's investigation needs a lead.
+            authorize(
+                self.session, Permission.INVESTIGATION_MANAGE, "answer someone else's investigation"
+            )
         if investigation.job_id is None:
             raise RequestRejected(409, "This investigation has no job to answer.")
         self.audit.record(

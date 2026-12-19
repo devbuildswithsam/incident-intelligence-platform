@@ -63,7 +63,7 @@ export function IndexStatusPanel() {
           <JobSteps steps={job.steps} labels={REEMBED_STEP_LABELS} label="Re-embedding steps" />
         </details>
       )}
-      <Can role="admin">
+      <Can permission="knowledge:manage">
         <button
           type="button"
           className="button--secondary"

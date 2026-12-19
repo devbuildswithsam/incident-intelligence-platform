@@ -1,11 +1,11 @@
-"""Database queries for users and their sessions. No commits."""
+"""Database queries for users, their refresh tokens and API tokens. No commits."""
 
 from datetime import datetime
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, exists, func, select, update
 from sqlalchemy.orm import Session
 
-from app.models.user import ApiToken, Role, User, UserSession
+from app.models.user import ApiToken, RefreshToken, Role, User
 
 
 class UserRepository:
@@ -33,29 +33,47 @@ class UserRepository:
         self.session.flush()
         return user
 
-    # --- sessions ------------------------------------------------------------
+    # --- refresh tokens (IIAPP-6) ----------------------------------------------
 
-    def add_session(self, user_session: UserSession) -> UserSession:
-        self.session.add(user_session)
+    def add_refresh_token(self, token: RefreshToken) -> RefreshToken:
+        self.session.add(token)
         self.session.flush()
-        return user_session
+        return token
 
-    def session_by_hash(self, token_hash: str) -> UserSession | None:
-        query = select(UserSession).where(UserSession.token_hash == token_hash)
+    def refresh_token_by_hash(self, token_hash: str) -> RefreshToken | None:
+        query = select(RefreshToken).where(RefreshToken.token_hash == token_hash)
         return self.session.scalar(query)
 
-    def delete_session(self, token_hash: str) -> int:
+    def family_is_active(self, user_id: int, family_id: str, now: datetime) -> bool:
+        """True while the sign-in has an unrevoked, unexpired token."""
+        query = select(
+            exists().where(
+                RefreshToken.user_id == user_id,
+                RefreshToken.family_id == family_id,
+                RefreshToken.revoked_at.is_(None),
+                RefreshToken.expires_at > now,
+            )
+        )
+        return bool(self.session.scalar(query))
+
+    def revoke_family(self, family_id: str, now: datetime) -> int:
         result = self.session.execute(
-            delete(UserSession).where(UserSession.token_hash == token_hash)
+            update(RefreshToken)
+            .where(RefreshToken.family_id == family_id, RefreshToken.revoked_at.is_(None))
+            .values(revoked_at=now)
         )
         return result.rowcount or 0
 
-    def delete_sessions_of(self, user_id: int) -> int:
-        result = self.session.execute(delete(UserSession).where(UserSession.user_id == user_id))
+    def revoke_refresh_tokens_of(self, user_id: int, now: datetime) -> int:
+        result = self.session.execute(
+            update(RefreshToken)
+            .where(RefreshToken.user_id == user_id, RefreshToken.revoked_at.is_(None))
+            .values(revoked_at=now)
+        )
         return result.rowcount or 0
 
-    def delete_expired_sessions(self, now: datetime) -> int:
-        result = self.session.execute(delete(UserSession).where(UserSession.expires_at <= now))
+    def delete_expired_refresh_tokens(self, now: datetime) -> int:
+        result = self.session.execute(delete(RefreshToken).where(RefreshToken.expires_at <= now))
         return result.rowcount or 0
 
     # --- API tokens (OPS-88) -------------------------------------------------

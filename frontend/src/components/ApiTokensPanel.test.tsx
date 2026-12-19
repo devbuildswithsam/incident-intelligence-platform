@@ -24,6 +24,7 @@ function token(overrides: Partial<ApiToken> = {}): ApiToken {
     last_used_at: null,
     revoked_at: null,
     active: true,
+    scopes: ['incident:read', 'knowledge:read'],
     ...overrides,
   }
 }
@@ -66,11 +67,20 @@ describe('My API tokens', () => {
 
     await userEvent.type(screen.getByLabelText('Token name'), ' Claude Desktop ')
     await userEvent.selectOptions(screen.getByLabelText('Expires after'), 'Never')
+    // Read-only by default (IIAPP-6); an engineer may add their own permissions,
+    // but can't even pick ones their role lacks.
+    expect(screen.getByRole('checkbox', { name: 'incident:read' })).toBeChecked()
+    expect(screen.queryByRole('checkbox', { name: 'user:manage' })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('checkbox', { name: 'incident:write' }))
     await userEvent.click(screen.getByRole('button', { name: 'Create token' }))
 
     expect(await screen.findByLabelText('New token')).toHaveTextContent(SECRET)
     expect(sentBodies(fetchMock, 'POST')).toEqual([
-      { name: 'Claude Desktop', expires_in_days: null },
+      {
+        name: 'Claude Desktop',
+        expires_in_days: null,
+        scopes: ['incident:read', 'knowledge:read', 'incident:write'],
+      },
     ])
     const row = (await screen.findByRole('cell', { name: 'Claude Desktop' })).closest('tr')!
     expect(within(row).getByText('opk_Fict…')).toBeVisible()

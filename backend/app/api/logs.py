@@ -16,8 +16,10 @@ from sqlalchemy.orm import Session
 from starlette.datastructures import UploadFile
 
 from app.api.incidents import IncidentId
+from app.api.security import requires
 from app.core.config import get_settings
 from app.core.errors import RequestRejected
+from app.core.permissions import Permission
 from app.db.session import get_db
 from app.models.log_entry import LogLevel
 from app.repositories.log_entry_repository import EntryFilters
@@ -77,6 +79,7 @@ NOT_FOUND: dict[int | str, dict[str, str]] = {404: {"description": "Not found"}}
     openapi_extra=UPLOAD_BODY,
     responses=UPLOAD_ERRORS,
 )
+@requires(Permission.INCIDENT_WRITE)
 async def upload_log_file(
     incident_id: IncidentId, request: Request, service: Service
 ) -> LogFileRead:
@@ -99,6 +102,7 @@ async def upload_log_file(
 
 
 @router.get("", response_model=list[LogFileRead], responses=NOT_FOUND)
+@requires(Permission.INCIDENT_READ)
 def list_log_files(incident_id: IncidentId, service: Service) -> list[LogFileRead]:
     """The incident's log files, oldest upload first."""
     return [LogFileRead.model_validate(f) for f in service.list_for_incident(incident_id)]
@@ -109,6 +113,7 @@ def list_log_files(incident_id: IncidentId, service: Service) -> list[LogFileRea
     response_class=FileResponse,
     responses={200: {"content": {"text/plain": {}}}, **NOT_FOUND},
 )
+@requires(Permission.INCIDENT_READ)
 def download_log_file(
     incident_id: IncidentId, log_file_id: LogFileId, service: Service
 ) -> FileResponse:
@@ -125,6 +130,7 @@ def download_log_file(
 
 
 @router.get("/facets", responses=NOT_FOUND)
+@requires(Permission.INCIDENT_READ)
 def get_log_facets(incident_id: IncidentId, service: EntryService) -> LogFacets:
     """Services, hosts and the time span of the incident's logs (for the filters)."""
     found = service.facets(incident_id)
@@ -147,6 +153,7 @@ def _as_utc(value: datetime | None) -> datetime | None:
     "/{log_file_id}/entries",
     responses={**NOT_FOUND, 422: {"description": "Invalid filter (e.g. from after to)"}},
 )
+@requires(Permission.INCIDENT_READ)
 def list_log_entries(
     incident_id: IncidentId,
     log_file_id: LogFileId,

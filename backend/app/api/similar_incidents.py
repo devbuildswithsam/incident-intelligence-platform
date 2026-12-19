@@ -6,6 +6,8 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from app.api.incidents import IncidentId
+from app.api.security import requires
+from app.core.permissions import Permission
 from app.db.session import get_db
 from app.schemas.similar_incident import SimilarIncidentsResponse
 from app.services.similar_incident_service import SimilarIncidentService
@@ -27,6 +29,7 @@ Service = Annotated[SimilarIncidentService, Depends(get_similar_incident_service
         503: {"description": "The embedding provider can't be reached"},
     },
 )
+@requires(Permission.INCIDENT_READ)
 def get_similar_incidents(
     incident_id: IncidentId,
     service: Service,

@@ -34,7 +34,7 @@ const STATUS_LABELS: Record<ActionStatus, string> = {
 
 /**
  * Drafted writes to other systems (a work note, a Jira defect, an external
- * MCP write tool). Nothing is sent until an engineer approves it; then "Send"
+ * MCP write tool). Nothing is sent until a lead approves it; then "Send"
  * runs it through its executor.
  */
 export function ActionsPanel(props: { incidentId: number; investigationId: number | null }) {
@@ -45,10 +45,8 @@ export function ActionsPanel(props: { incidentId: number; investigationId: numbe
   return (
     <section aria-labelledby="actions-heading" className="actions-panel">
       <h3 id="actions-heading">Actions (need approval)</h3>
-      <p className="muted">
-        Drafts for other systems. Nothing is sent until an engineer approves it.
-      </p>
-      <Can role="engineer">
+      <p className="muted">Drafts for other systems. Nothing is sent until a lead approves it.</p>
+      <Can permission="action:create">
         <p className="form-actions">
           {props.investigationId !== null && (
             <button
@@ -149,11 +147,11 @@ function ActionItem({ action }: { action: PendingAction }) {
         </p>
       )}
 
-      <Can role="engineer">
-        {!editing && (
-          <div className="form-actions">
-            {action.status === 'draft' && (
-              <>
+      {!editing && (
+        <div className="form-actions">
+          {action.status === 'draft' && (
+            <>
+              <Can permission="action:create">
                 <button
                   type="button"
                   className="button--secondary"
@@ -161,6 +159,9 @@ function ActionItem({ action }: { action: PendingAction }) {
                 >
                   Edit
                 </button>
+              </Can>
+              {/* Separation of duties: the API refuses to let the drafter approve. */}
+              <Can permission="action:approve">
                 <button
                   type="button"
                   disabled={busy}
@@ -168,9 +169,11 @@ function ActionItem({ action }: { action: PendingAction }) {
                 >
                   Approve
                 </button>
-              </>
-            )}
-            {action.status === 'approved' && (
+              </Can>
+            </>
+          )}
+          {action.status === 'approved' && (
+            <Can permission="action:execute">
               <button
                 type="button"
                 disabled={busy}
@@ -178,8 +181,10 @@ function ActionItem({ action }: { action: PendingAction }) {
               >
                 Send
               </button>
-            )}
-            {(action.status === 'draft' || action.status === 'approved') && !rejecting && (
+            </Can>
+          )}
+          {(action.status === 'draft' || action.status === 'approved') && !rejecting && (
+            <Can permission="action:approve">
               <button
                 type="button"
                 className="button--secondary"
@@ -187,10 +192,10 @@ function ActionItem({ action }: { action: PendingAction }) {
               >
                 Reject
               </button>
-            )}
-          </div>
-        )}
-      </Can>
+            </Can>
+          )}
+        </div>
+      )}
 
       {rejecting && (
         <form

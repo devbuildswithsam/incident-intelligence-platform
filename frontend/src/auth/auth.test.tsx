@@ -12,7 +12,7 @@ import {
   signedInAs,
 } from '../test/render'
 import type { ManagedUser } from '../types/auth'
-import { roleAtLeast, safeNext } from './auth'
+import { roleHas, safeNext } from './auth'
 
 const location = () => screen.getByTestId('location').textContent
 
@@ -33,7 +33,7 @@ function headerOf(init: RequestInit | undefined, name: string): string | undefin
   return (init?.headers as Record<string, string> | undefined)?.[name]
 }
 
-describe('safeNext and roleAtLeast', () => {
+describe('safeNext and roleHas', () => {
   it('only follows paths inside the app', () => {
     expect(safeNext('/incidents/7?tab=logs')).toBe('/incidents/7?tab=logs')
     expect(safeNext(null)).toBe('/incidents')
@@ -43,9 +43,12 @@ describe('safeNext and roleAtLeast', () => {
   })
 
   it('orders the roles viewer < engineer < admin', () => {
-    expect(roleAtLeast('admin', 'engineer')).toBe(true)
-    expect(roleAtLeast('engineer', 'engineer')).toBe(true)
-    expect(roleAtLeast('viewer', 'engineer')).toBe(false)
+    expect(roleHas('admin', 'user:manage')).toBe(true)
+    expect(roleHas('engineer', 'incident:write')).toBe(true)
+    expect(roleHas('viewer', 'incident:write')).toBe(false)
+    expect(roleHas('engineer', 'action:approve')).toBe(false)
+    expect(roleHas('lead', 'action:approve')).toBe(true)
+    expect(roleHas('lead', 'user:manage')).toBe(false)
   })
 })
 
@@ -64,6 +67,8 @@ describe('signing in', () => {
       await screen.findByRole('heading', { name: 'Sign in to Incident Intelligence' }),
     ).toBeVisible()
     expect(location()).toBe('/login?next=%2Fincidents%2F1')
+    // It first tried to renew an expired sign-in with the refresh cookie (IIAPP-6).
+    expect(fetchMock.mock.calls.some(([input]) => String(input) === '/api/auth/refresh')).toBe(true)
 
     await userEvent.type(screen.getByLabelText('Email'), ' engineer@example.test ')
     await userEvent.type(screen.getByLabelText('Password'), 'a long fictional pass')

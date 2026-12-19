@@ -14,8 +14,9 @@ Run it:
     uv run python -m app.mcp.server --http     # streamable HTTP on MCP_SERVER_HOST:PORT /mcp
 
 Over HTTP, with sign-in on (AUTH_ENABLED, the default), every request needs
-a personal API token (OPS-88): `Authorization: Bearer opk_...`. Any role may
-use these tools (they only read); calls are audited as the token's owner.
+a personal API token (OPS-88): `Authorization: Bearer opk_...`. Each tool
+needs a permission (TOOL_PERMISSIONS, IIAPP-6) that the token's owner has and
+its scopes allow; calls are audited as the token's owner.
 Over stdio there is no token: whoever can start the process already has the
 database settings. Keep the HTTP port on 127.0.0.1 (the default).
 """
@@ -37,9 +38,12 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 from app import __version__
 from app.core.config import get_settings
 from app.core.errors import NotFoundError, RequestRejected
+from app.core.permissions import Permission, Principal, acting_principal, permissions_for
 from app.db.session import get_sessionmaker
+from app.models.user import Role
 from app.services.audit_service import AuditService
 from app.services.auth_service import AuthService
+from app.services.authorization import authorize
 from app.services.mcp_read_service import McpReadService
 
 logger = logging.getLogger(__name__)
@@ -68,18 +72,27 @@ def open_session():
     return get_sessionmaker()()
 
 
-# Where the token check leaves the caller's email, in the HTTP request's state.
-ACTOR_STATE = "opspilot_actor"
+# Where the token check leaves the caller's principal, in the HTTP request's state.
+PRINCIPAL_STATE = "ii_principal"
+
+# What each tool needs (IIAPP-6). A token's scopes decide which tools it can call.
+TOOL_PERMISSIONS: dict[str, Permission] = {
+    "search_incidents": Permission.INCIDENT_READ,
+    "get_incident": Permission.INCIDENT_READ,
+    "evidence": Permission.INCIDENT_READ,
+    "search_knowledge": Permission.KNOWLEDGE_READ,
+}
 
 
-def _actor(ctx: Context | None) -> str:
-    """Who is calling: the token's owner over HTTP, else MCP_SERVER_ACTOR."""
+def _principal(ctx: Context | None) -> Principal | None:
+    """Who is calling over HTTP (the token's owner and scopes), or None over
+    stdio, where whoever started the process is trusted."""
     try:
         request = ctx.request_context.request if ctx is not None else None
     except ValueError:  # no request context (a direct call in a test)
         request = None
     scope = getattr(request, "scope", None) or {}
-    return scope.get("state", {}).get(ACTOR_STATE) or get_settings().mcp_server_actor
+    return scope.get("state", {}).get(PRINCIPAL_STATE)
 
 
 def _call(
@@ -88,10 +101,13 @@ def _call(
     work: Callable[[McpReadService], dict],
     ctx: Context | None = None,
 ) -> dict:
-    """One tool call: its own session, the read, the audit event, commit."""
-    actor = _actor(ctx)
-    with open_session() as session:
+    """One tool call: the permission check, its own session, the read, the
+    audit event, commit."""
+    principal = _principal(ctx)
+    actor = principal.name if principal else get_settings().mcp_server_actor
+    with open_session() as session, acting_principal(principal):
         try:
+            authorize(session, TOOL_PERMISSIONS[tool], f"use the MCP tool {tool}")
             result = work(McpReadService(session))
         except (NotFoundError, RequestRejected) as error:
             # Expected problems (unknown incident, bad filter): the client sees
@@ -177,16 +193,21 @@ def _extra_hosts(value: str) -> list[str]:
     return [host.strip() for host in value.split(",") if host.strip()]
 
 
-def _token_owner(secret: str) -> str | None:
+def _token_principal(secret: str) -> Principal | None:
+    """The token's owner, with the permissions of their role and the token's
+    scopes (IIAPP-6); None for an invalid token."""
     with open_session() as session:
-        user = AuthService(session).user_for_api_token(secret)
-        return user.email if user else None
+        token = AuthService(session).api_token_for(secret)
+        if token is None:
+            return None
+        role = Role(token.user.role)
+        return Principal(token.user.email, role, permissions_for(role, token.scopes))
 
 
 class RequireApiToken:
     """ASGI middleware: with sign-in on, every HTTP request needs a valid
-    personal API token (OPS-88). The owner's email goes into the request's
-    state, for the audit log."""
+    personal API token (OPS-88). Its owner and scopes go into the request's
+    state: the audit log names the owner, and each tool checks its permission."""
 
     def __init__(self, app: ASGIApp) -> None:
         self.app = app
@@ -197,8 +218,8 @@ class RequireApiToken:
             return
         header = dict(scope["headers"]).get(b"authorization", b"").decode("latin-1")
         secret = header[7:].strip() if header[:7].lower() == "bearer " else ""
-        email = await anyio.to_thread.run_sync(_token_owner, secret) if secret else None
-        if email is None:
+        principal = await anyio.to_thread.run_sync(_token_principal, secret) if secret else None
+        if principal is None:
             response = JSONResponse(
                 {"error": "Send a valid OpsPilot API token: Authorization: Bearer opk_..."},
                 status_code=401,
@@ -206,7 +227,7 @@ class RequireApiToken:
             )
             await response(scope, receive, send)
             return
-        scope.setdefault("state", {})[ACTOR_STATE] = email
+        scope.setdefault("state", {})[PRINCIPAL_STATE] = principal
         await self.app(scope, receive, send)
 
 

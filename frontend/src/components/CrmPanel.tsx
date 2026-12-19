@@ -60,7 +60,7 @@ export function CrmPanel({ incidentId }: { incidentId: number }) {
         {crm.mode === 'mock' ? 'fictional mock CRM' : 'your CRM'}). Personal details are never
         fetched.
       </p>
-      <Can role="engineer">
+      <Can permission="tool:call">
         <button
           type="button"
           className="button--secondary"

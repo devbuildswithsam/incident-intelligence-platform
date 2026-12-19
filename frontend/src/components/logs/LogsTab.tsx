@@ -57,7 +57,7 @@ export function LogsTab({ incidentId }: { incidentId: number }) {
   return (
     <div className="logs">
       <div className="logs__files">
-        <Can role="engineer">
+        <Can permission="incident:write">
           <LogUpload incidentId={incidentId} onUploaded={selectFile} />
         </Can>
         {files.isPending && <p role="status">Loading log files…</p>}

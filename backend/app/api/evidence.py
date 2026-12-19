@@ -6,6 +6,8 @@ from fastapi import APIRouter, Depends, Path
 from sqlalchemy.orm import Session
 
 from app.api.incidents import IncidentId
+from app.api.security import requires
+from app.core.permissions import Permission
 from app.db.session import get_db
 from app.schemas.error_group import ErrorGroupRead
 from app.schemas.evidence import (
@@ -45,6 +47,7 @@ INCIDENT_NOT_FOUND: dict[int | str, dict[str, str]] = {404: {"description": "Inc
         422: {"description": "Not a valid evidence ID"},
     },
 )
+@requires(Permission.INCIDENT_READ)
 def get_evidence(evidence_id: EvidenceId, service: Service) -> EvidenceRead:
     """The record behind an evidence ID: a log entry, an error group, a marker, or
     (EV-INC-<number>) a whole incident cited as a similar past incident."""
@@ -81,6 +84,7 @@ def get_evidence(evidence_id: EvidenceId, service: Service) -> EvidenceRead:
 
 
 @router.get("/incidents/{incident_id}/timeline", responses=INCIDENT_NOT_FOUND)
+@requires(Permission.INCIDENT_READ)
 def get_timeline(incident_id: IncidentId, service: Service) -> list[TimelineEventRead]:
     """What happened when: incident times, first errors, spikes, changes, recovery."""
     return [
@@ -92,6 +96,7 @@ def get_timeline(incident_id: IncidentId, service: Service) -> list[TimelineEven
 
 
 @router.get("/incidents/{incident_id}/evidence-summary", responses=INCIDENT_NOT_FOUND)
+@requires(Permission.INCIDENT_READ)
 def get_evidence_summary(incident_id: IncidentId, service: Service) -> EvidenceSummaryRead:
     """The compact, redacted pack that will be sent to the LLM (from P3)."""
     summary = service.summary(incident_id)

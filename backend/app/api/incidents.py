@@ -9,6 +9,8 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Path, Query, status
 from sqlalchemy.orm import Session
 
+from app.api.security import requires
+from app.core.permissions import Permission
 from app.db.session import get_db
 from app.schemas.audit import AuditEventRead
 from app.schemas.incident import (
@@ -36,12 +38,14 @@ NOT_FOUND = {404: {"description": "Incident not found"}}
 
 
 @router.post("", status_code=status.HTTP_201_CREATED, response_model=IncidentRead)
+@requires(Permission.INCIDENT_WRITE)
 def create_incident(data: IncidentCreate, service: Service) -> IncidentRead:
     """Create an incident. It starts as **New** and gets the next INC- code."""
     return IncidentRead.model_validate(service.create(data))
 
 
 @router.get("", response_model=IncidentListResponse)
+@requires(Permission.INCIDENT_READ)
 def list_incidents(
     params: Annotated[IncidentListParams, Query()], service: Service
 ) -> IncidentListResponse:
@@ -56,11 +60,13 @@ def list_incidents(
 
 
 @router.get("/{incident_id}", response_model=IncidentRead, responses=NOT_FOUND)
+@requires(Permission.INCIDENT_READ)
 def get_incident(incident_id: IncidentId, service: Service) -> IncidentRead:
     return IncidentRead.model_validate(service.get(incident_id))
 
 
 @router.patch("/{incident_id}", response_model=IncidentRead, responses=NOT_FOUND)
+@requires(Permission.INCIDENT_WRITE)
 def update_incident(
     incident_id: IncidentId, data: IncidentUpdate, service: Service
 ) -> IncidentRead:
@@ -70,6 +76,7 @@ def update_incident(
 
 
 @router.get("/{incident_id}/audit", response_model=list[AuditEventRead], responses=NOT_FOUND)
+@requires(Permission.INCIDENT_READ)
 def get_incident_audit(incident_id: IncidentId, service: Service) -> list[AuditEventRead]:
     """Everything that happened to this incident, oldest first: its own changes,
     log uploads and parse results, and timeline markers added or deleted."""

@@ -79,9 +79,9 @@ export function requestedUrls(fetchMock: ReturnType<typeof mockBackend>): string
   return fetchMock.mock.calls.map(([input]) => String(input))
 }
 
-/** The JSON bodies sent with `method` (e.g. "POST"), in order. */
+/** The JSON bodies sent with `method` (e.g. "POST"), in order; calls without a body are left out. */
 export function sentBodies(fetchMock: ReturnType<typeof mockBackend>, method: string): unknown[] {
   return fetchMock.mock.calls
-    .filter(([, init]) => init?.method === method)
+    .filter(([, init]) => init?.method === method && init.body !== undefined)
     .map(([, init]) => JSON.parse(String(init?.body)) as unknown)
 }

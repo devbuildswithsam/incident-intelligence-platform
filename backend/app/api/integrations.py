@@ -12,8 +12,9 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Body, Depends, Header, HTTPException, Path, status
 from sqlalchemy.orm import Session
 
-from app.api.security import public
+from app.api.security import public, requires
 from app.core.config import get_settings
+from app.core.permissions import Permission
 from app.db.session import get_db
 from app.integrations.adapters.grafana.alerts import AlertParser
 from app.models.mcp_tool_call import McpCallStatus
@@ -40,6 +41,7 @@ Service = Annotated[IntegrationService, Depends(get_integration_service)]
 
 
 @router.get("/integrations")
+@requires(Permission.INCIDENT_READ)
 def list_integrations(service: Service) -> list[IntegrationStatus]:
     """Each integration: its mode (off / mock / real), whether it works, and the
     settings real mode still needs (names only, never values)."""
@@ -54,6 +56,7 @@ def list_integrations(service: Service) -> list[IntegrationStatus]:
         409: {"description": "The integration is off or not configured"},
     },
 )
+@requires(Permission.TOOL_CALL)
 def call_integration(
     name: Annotated[str, Path(max_length=20)], data: IntegrationCallCreate, service: Service
 ) -> McpToolCallRead:
@@ -72,6 +75,7 @@ def call_integration(
         409: {"description": "The integration is off or not configured"},
     },
 )
+@requires(Permission.TOOL_CALL)
 def incident_reads(
     incident_id: Annotated[int, Path(ge=1, le=2_147_483_647)],
     name: Annotated[str, Path(max_length=20)],

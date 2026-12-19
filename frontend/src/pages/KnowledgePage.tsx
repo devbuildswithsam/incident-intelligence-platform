@@ -40,7 +40,7 @@ export function KnowledgePage() {
 
       <h2>Documents</h2>
       <div className="knowledge-grid">
-        <Can role="engineer">
+        <Can permission="knowledge:write">
           <DocumentUpload onUploaded={(document) => setSelectedId(document.id)} />
         </Can>
         <IndexStatusPanel />

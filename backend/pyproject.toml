@@ -24,6 +24,7 @@ dependencies = [
     "fastembed>=0.10",
     "langgraph>=1.3.5",
     "langgraph-checkpoint-postgres>=3.3.0",
+    "pyjwt>=2.10",
 ]
 
 # Tools only needed while developing (not inside the production image).

@@ -13,7 +13,7 @@ Docker Compose the same API is also reachable through the frontend at
 
 All examples use fictional, synthetic data.
 
-## Users and sign-in (OPS-85, ADR 0017)
+## Users and sign-in (OPS-85, ADR 0017; IIAPP-6, ADR 0026)
 
 Sign-in is on by default (`AUTH_ENABLED=true`, from OPS-87): every `/api`
 route needs a signed-in user, except `GET /api/health`, the three sign-in
@@ -31,8 +31,9 @@ the first admin.
 
 | Method and path | What it does |
 |---|---|
-| `POST /api/auth/login` `{"email", "password"}` | Checks the password and sets the session cookie `opspilot_session` (HttpOnly, SameSite=Strict, path `/api`). Wrong email or password: **401**, the same message for both. After `AUTH_MAX_FAILED_LOGINS` failures for one email or client: **429** for `AUTH_LOCKOUT_MINUTES` |
-| `POST /api/auth/logout` | Ends the session (204) |
+| `POST /api/auth/login` `{"email", "password"}` | Checks the password and sets two HttpOnly, SameSite=Strict cookies: `opspilot_session`, a JWT access token valid `AUTH_ACCESS_MINUTES` (15) for path `/api`, and `opspilot_refresh`, a refresh token valid `AUTH_SESSION_HOURS` for path `/api/auth`. Failures are audited (`user.sign_in_failed`). Wrong email or password: **401**, the same message for both. After `AUTH_MAX_FAILED_LOGINS` failures for one email or client: **429** for `AUTH_LOCKOUT_MINUTES` |
+| `POST /api/auth/refresh` | Needs `X-Requested-With`. Swaps the refresh cookie for a new access and refresh token (each refresh token works once). A refresh token used twice ends that sign-in (401, audited as `user.refresh_token_reused`). The UI calls it by itself when the API answers 401 |
+| `POST /api/auth/logout` | Ends the sign-in (204): the refresh token and every access token from it stop working at once |
 | `GET /api/auth/me` | `{"auth_enabled", "user": {"id", "email", "display_name", "role"} or null, "needs_first_admin"}`. `needs_first_admin` is true while sign-in is on and no user exists yet |
 
 Rules:
@@ -43,29 +44,38 @@ Rules:
 - **The audit log names the signed-in user** (their email). A background job
   remembers who queued it (`jobs.requested_by`), and its events name that
   person too.
-- Sessions last `AUTH_SESSION_HOURS` (12). Only a SHA-256 hash of the
-  session token is stored. Signing out, or deactivating a user, ends their
-  sessions at once.
+- A sign-in lasts `AUTH_SESSION_HOURS` (12); its access token is renewed
+  every `AUTH_ACCESS_MINUTES` (15) with the refresh token. Only a SHA-256 hash
+  of the refresh token is stored. Signing out, changing a password,
+  deactivating a user or changing their role takes effect on the next
+  request. Set `AUTH_JWT_SECRET` (at least 32 characters) in production.
 - Passwords: at least 12 characters, stored as scrypt hashes.
 
-### Roles (OPS-86)
+### Roles and permissions (OPS-86, IIAPP-6)
 
-Every user has one role. The rule lives in one place (`app/api/security.py`):
+Every user has one role: **viewer**, **engineer**, **lead** or **admin**.
+Each role grants a set of permissions (the full matrix is in
+[security](security.md#the-permission-matrix)):
 
 | Role | May |
 |---|---|
-| **viewer** | read everything (every `GET`), search the knowledge base and ask it questions, change their own password |
-| **engineer** | everything a viewer may, plus every other write: incidents, logs, markers, investigations and their answers, root cause statuses, drafting, approving, rejecting and sending actions, feedback, resolutions, documents, integration and MCP reads |
-| **admin** | everything, plus user management and rebuilding the knowledge index |
+| **viewer** | read everything, search the knowledge base and ask it questions, manage their own password and tokens |
+| **engineer** | plus: work incidents (incidents, logs, markers, feedback, resolutions), start and answer their own investigations, draft actions and send approved ones, upload documents, read from integrations and MCP servers |
+| **lead** | plus: approve and reject actions, confirm or reject root causes, answer anyone's investigation, run evaluations |
+| **admin** | plus: manage users, delete documents, rebuild the knowledge index |
 
-Reads are open to viewers and writes need an engineer **by default**, so a
-new route gets a sensible rule without anyone remembering to add one; a
-route can raise or lower it with `@role(Role.X)`. A refused call answers
-**403** "Your role (viewer) can't do this; it needs engineer or higher." A
-test calls every route as each role.
+Every route declares the permission it needs (`@requires(Permission.X)`, or
+`@public`); a route without one is refused for everyone (**deny by
+default**), and a test checks every route. Sensitive services check again,
+so a background job (acting as the user who queued it), the MCP server or a
+script can't go around the rule. A refusal answers **403** "You don't have
+the permission incident:write (your role: viewer)." and is audited as
+`permission.denied`.
 
-**Four-eyes rule:** with `REQUIRE_SECOND_APPROVER=true`, whoever drafted a
-pending action can't approve it (403); another engineer must.
+**Separation of duties:** whoever drafted a pending action can't approve it
+(403), whatever their role; another lead must. Only the person who drafted
+an action, or a lead, may edit it; only the person who started an
+investigation, or a lead, may answer its question.
 
 ### Managing users (admin)
 
@@ -109,8 +119,11 @@ personal API token instead: `Authorization: Bearer opk_...`.
   an expiry (30 days, 90 days, 1 year or never). **The token is shown once.**
   The database keeps only a SHA-256 hash and the first 8 characters
   (`opk_AbCd`), so you can tell your tokens apart.
-- A token acts as its owner, with the owner's **current** role, and the audit
-  log names the owner. It needs no `X-Requested-With` header (there's no
+- A token acts as its owner, with the owner's **current** role, limited to
+  the token's **scopes** (IIAPP-6): permissions picked when it's created,
+  read-only (`incident:read`, `knowledge:read`) unless you add more, and
+  never more than your role has (422). The MCP server checks each tool
+  against the scopes. The audit log names the owner. It needs no `X-Requested-With` header (there's no
   cookie to misuse).
 - A revoked or expired token, or one whose owner was deactivated, gets
   **401** with `WWW-Authenticate: Bearer`. A token that is sent is the only
@@ -121,8 +134,8 @@ personal API token instead: `Authorization: Bearer opk_...`.
 
 | Method and path | What it does |
 |---|---|
-| `GET /api/auth/tokens` | Your tokens, newest first: `id`, `name`, `prefix`, `created_at`, `expires_at`, `last_used_at` (updated at most once a minute), `revoked_at`, `active` |
-| `POST /api/auth/tokens` `{"name", "expires_in_days"}` | Create one (`expires_in_days` 1–365, default 90; `null` for never) → 201 with `token`, shown this once |
+| `GET /api/auth/tokens` | Your tokens, newest first: `id`, `name`, `prefix`, `created_at`, `expires_at`, `last_used_at` (updated at most once a minute), `revoked_at`, `active`, `scopes` |
+| `POST /api/auth/tokens` `{"name", "expires_in_days", "scopes"}` | Create one (`expires_in_days` 1–365, default 90; `null` for never; `scopes` a list of permissions, default read-only) → 201 with `token`, shown this once |
 | `DELETE /api/auth/tokens/{id}` | Revoke one of yours; it stops working at once |
 
 ```bash

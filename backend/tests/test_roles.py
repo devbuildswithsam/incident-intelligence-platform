@@ -1,51 +1,79 @@
-"""Roles and permissions (OPS-86): viewer < engineer < admin, and user management."""
+"""Roles and permissions (OPS-86; IIAPP-6, ADR 0026): the permission matrix on
+every route, allowed and denied cases for each role, user management, and
+separation of duties."""
 
 import pytest
+from fastapi.routing import APIRoute
 from fastapi.testclient import TestClient
 from sqlalchemy import select
+from starlette.routing import Mount
 
-from app.core.config import get_settings
+from app.api.security import NO_RULE, required_permission
+from app.core.permissions import ROLE_PERMISSIONS, Permission
 from app.models.audit_event import AuditEvent
 from app.models.user import Role, User
 from app.services.auth_service import AuthService
 from tests.test_auth import PASSWORD, PUBLIC, WRITE, auth_on, sign_in  # noqa: F401  (fixture)
 
-# Writes a viewer may make (they only read, or concern only the viewer).
-VIEWER_WRITES = {
-    ("POST", "/api/knowledge/search"),
-    ("POST", "/api/knowledge/ask"),
-    ("POST", "/api/auth/password"),
-    ("POST", "/api/auth/tokens"),  # your own API tokens (OPS-88)
-    ("DELETE", "/api/auth/tokens/{token_id}"),
-}
-ADMIN_ONLY = {
-    ("GET", "/api/users"),
-    ("POST", "/api/users"),
-    ("PATCH", "/api/users/{user_id}"),
-    ("POST", "/api/users/{user_id}/password"),
-    ("POST", "/api/knowledge/reembed"),
-    ("DELETE", "/api/documents/{document_id}"),  # IIAPP-3: removes shared knowledge
+# The sensitive routes, spelled out: who may call them is part of the security
+# design (docs/security.md), so a change here must be deliberate.
+EXPECTED = {
+    ("GET", "/api/users"): Permission.USER_MANAGE,
+    ("POST", "/api/users"): Permission.USER_MANAGE,
+    ("PATCH", "/api/users/{user_id}"): Permission.USER_MANAGE,
+    ("POST", "/api/users/{user_id}/password"): Permission.USER_MANAGE,
+    ("POST", "/api/knowledge/reembed"): Permission.KNOWLEDGE_MANAGE,
+    ("DELETE", "/api/documents/{document_id}"): Permission.KNOWLEDGE_MANAGE,
+    ("POST", "/api/actions/{action_id}/approve"): Permission.ACTION_APPROVE,
+    ("POST", "/api/actions/{action_id}/reject"): Permission.ACTION_APPROVE,
+    ("POST", "/api/actions/{action_id}/execute"): Permission.ACTION_EXECUTE,
+    ("PATCH", "/api/root-causes/{root_cause_id}/status"): Permission.ROOTCAUSE_CONFIRM,
+    ("POST", "/api/incidents/{incident_id}/investigations"): Permission.INVESTIGATION_RUN,
+    ("POST", "/api/mcp/calls"): Permission.TOOL_CALL,
+    ("POST", "/api/knowledge/search"): Permission.KNOWLEDGE_READ,
+    ("POST", "/api/knowledge/ask"): Permission.KNOWLEDGE_READ,
+    ("POST", "/api/auth/tokens"): Permission.ACCOUNT_SELF,
+    ("POST", "/api/incidents"): Permission.INCIDENT_WRITE,
+    ("GET", "/api/incidents"): Permission.INCIDENT_READ,
 }
 
 
-def all_routes(client: TestClient) -> list[tuple[str, str]]:
-    return [
+def _walk(routes, prefix: str = ""):
+    for route in routes:
+        if isinstance(route, APIRoute):
+            yield prefix + route.path, route
+        elif isinstance(route, Mount):
+            yield from _walk(route.routes, prefix + route.path)
+        elif hasattr(route, "original_router"):  # app.include_router(..., prefix="/api")
+            yield from _walk(route.original_router.routes, prefix + "/api")
+
+
+def api_routes(client: TestClient) -> list[tuple[str, str, APIRoute]]:
+    routes = [
+        (method, path, route)
+        for path, route in _walk(client.app.routes)
+        for method in sorted(route.methods)
+        if (method, path) not in PUBLIC
+    ]
+    # Every documented route was found (and nothing else).
+    documented = {
         (method.upper(), path)
         for path, operations in client.app.openapi()["paths"].items()
         for method in operations
-        if (method.upper(), path) not in PUBLIC
-    ]
+    } - PUBLIC
+    assert {(m, p) for m, p, _ in routes} == documented
+    return routes
 
 
 def call(client: TestClient, method: str, path: str):
     url = "/".join(
         "999999" if part.startswith("{") else part for part in path.split("/")
-    )  # unknown IDs: the role check comes first anyway
+    )  # unknown IDs: the permission check comes first anyway
     return client.request(method, url, headers=WRITE)
 
 
-def refused_for_role(response) -> bool:
-    return response.status_code == 403 and "Your role" in response.json().get("detail", "")
+def refused(response) -> bool:
+    return response.status_code == 403 and "permission" in response.json().get("detail", "")
 
 
 @pytest.fixture
@@ -60,42 +88,76 @@ def as_role(client: TestClient, role: Role) -> TestClient:
     return client
 
 
-@pytest.mark.usefixtures("require_database", "auth_on", "people")
-def test_admin_only_routes_are_marked(client):
-    assert set(all_routes(client)) >= ADMIN_ONLY | VIEWER_WRITES
+def test_every_route_declares_a_permission(client):
+    """The route-coverage test (brief 7.3): a new route without @requires fails here."""
+    missing = [
+        f"{method} {path}"
+        for method, path, route in api_routes(client)
+        if required_permission(route.endpoint) is None
+    ]
+    assert missing == [], f"Routes without a permission: {missing}"
+    declared = {(m, p): required_permission(r.endpoint) for m, p, r in api_routes(client)}
+    for key, permission in EXPECTED.items():
+        assert declared.get(key) == permission, key
+
+
+def test_the_matrix_grows_with_the_role():
+    viewer, engineer, lead, admin = (ROLE_PERMISSIONS[r] for r in Role)
+    assert viewer < engineer < lead < admin
+    assert Permission.USER_MANAGE in admin and Permission.USER_MANAGE not in lead
+    assert Permission.ACTION_APPROVE in lead and Permission.ACTION_APPROVE not in engineer
+    assert Permission.ROOTCAUSE_CONFIRM in lead and Permission.ROOTCAUSE_CONFIRM not in engineer
+    assert Permission.INCIDENT_WRITE not in viewer
+    assert all(p in admin for p in Permission)  # nothing exists that nobody may do
 
 
 @pytest.mark.usefixtures("require_database", "auth_on", "people")
 @pytest.mark.parametrize("role", list(Role))
-def test_every_route_follows_the_rule(client, role):
+def test_every_route_allows_exactly_its_roles(client, role):
+    """Allowed and denied cases for every route and every role."""
     as_role(client, role)
-    for method, path in all_routes(client):
-        if (method, path) in ADMIN_ONLY:
-            needed = Role.ADMIN
-        elif method == "GET" or (method, path) in VIEWER_WRITES:
-            needed = Role.VIEWER
-        else:
-            needed = Role.ENGINEER
-        allowed = list(Role).index(role) >= list(Role).index(needed)
+    for method, path, route in api_routes(client):
+        allowed = required_permission(route.endpoint) in ROLE_PERMISSIONS[role]
         response = call(client, method, path)
-        assert refused_for_role(response) is not allowed, (
+        assert refused(response) is not allowed, (
             f"{role} {method} {path}: {response.status_code} {response.text[:120]}"
         )
 
 
 @pytest.mark.usefixtures("require_database", "auth_on", "people")
-def test_a_viewer_reads_but_cant_change(client):
+def test_a_viewer_reads_but_cant_change_and_the_refusal_is_audited(client, db_session):
     as_role(client, Role.VIEWER)
     assert client.get("/api/incidents").status_code == 200
-    refused = client.post(
+    denied = client.post(
         "/api/incidents",
         json={"title": "Card payments failing", "priority": "P2", "affected_system": "POS"},
         headers=WRITE,
     )
-    assert refused.status_code == 403
-    assert (
-        refused.json()["detail"] == "Your role (viewer) can't do this; it needs engineer or higher."
+    assert denied.status_code == 403
+    assert denied.json()["detail"] == (
+        "You don't have the permission incident:write (your role: viewer)."
     )
+    event = db_session.scalars(
+        select(AuditEvent).where(AuditEvent.action == "permission.denied")
+    ).one()
+    assert (event.actor, event.entity_id, event.note) == (
+        "viewer@example.com",
+        "incident:write",
+        "POST /api/incidents",
+    )
+
+
+@pytest.mark.usefixtures("require_database", "auth_on", "people")
+def test_a_route_without_a_rule_is_refused_for_everyone(client):
+    from app.api.security import public  # noqa: F401  (the other marker)
+
+    @client.app.get("/api/test-no-rule")
+    def no_rule() -> dict:  # pragma: no cover  (never reached)
+        return {}
+
+    as_role(client, Role.ADMIN)
+    response = client.get("/api/test-no-rule")
+    assert response.status_code == 403 and response.json()["detail"] == NO_RULE
 
 
 # --- user management ------------------------------------------------------------------
@@ -193,12 +255,11 @@ def test_passwords_set_by_an_admin_and_changed_by_yourself(client, people):
     assert sign_in(client, "engineer@example.com").status_code == 200
 
 
-# --- the four-eyes rule ----------------------------------------------------------------
+# --- separation of duties ----------------------------------------------------------------
 
 
 @pytest.mark.usefixtures("require_database", "auth_on")
-def test_four_eyes_on_actions(client, db_session, people, monkeypatch):
-    AuthService(db_session).create_user("second@example.com", PASSWORD, Role.ENGINEER)
+def test_separation_of_duties_on_actions(client, db_session, people):
     as_role(client, Role.ENGINEER)
     incident = client.post(
         "/api/incidents",
@@ -214,12 +275,19 @@ def test_four_eyes_on_actions(client, db_session, people, monkeypatch):
     action_id = action.json()["id"]
     assert action.json()["created_by"] == "engineer@example.com"
 
-    monkeypatch.setattr(get_settings(), "require_second_approver", True)
-    own = client.post(f"/api/actions/{action_id}/approve", headers=WRITE)
-    assert own.status_code == 403 and "another engineer" in own.json()["detail"]
+    # An engineer may not approve at all; a lead may, but not their own draft.
+    engineer_try = client.post(f"/api/actions/{action_id}/approve", headers=WRITE)
+    assert engineer_try.status_code == 403 and "action:approve" in engineer_try.json()["detail"]
 
-    client.cookies.clear()
-    sign_in(client, "second@example.com")
+    as_role(client, Role.LEAD)
+    own_draft = client.post(
+        f"/api/incidents/{incident['id']}/actions",
+        json={"type": "work_note", "payload": {"text": "Restarted the pool."}},
+        headers=WRITE,
+    ).json()
+    own = client.post(f"/api/actions/{own_draft['id']}/approve", headers=WRITE)
+    assert own.status_code == 403 and "separation of duties" in own.json()["detail"]
+
     approved = client.post(f"/api/actions/{action_id}/approve", headers=WRITE)
     assert approved.status_code == 200
-    assert approved.json()["approved_by"] == "second@example.com"
+    assert approved.json()["approved_by"] == "lead@example.com"

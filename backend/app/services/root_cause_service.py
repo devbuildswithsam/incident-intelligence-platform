@@ -18,10 +18,12 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from app.core.errors import NotFoundError, RequestRejected, RuleViolation
+from app.core.permissions import Permission
 from app.models.root_cause import RootCause, RootCauseSource, RootCauseStatus
 from app.repositories.incident_repository import IncidentRepository
 from app.repositories.root_cause_repository import RootCauseRepository
 from app.services.audit_service import AuditService, snapshot
+from app.services.authorization import authorize
 from app.services.incident_index_service import IncidentIndexService
 
 ENTITY = "root_cause"
@@ -111,6 +113,7 @@ class RootCauseService:
     def change_status(
         self, root_cause_id: int, new_status: RootCauseStatus, note: str | None
     ) -> RootCause:
+        authorize(self.session, Permission.ROOTCAUSE_CONFIRM, "change a root cause's status")
         cause = self.get(root_cause_id)
         old_status = cause.status
         note = (note or "").strip() or None

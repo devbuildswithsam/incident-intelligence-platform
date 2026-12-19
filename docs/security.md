@@ -48,15 +48,102 @@ All test paths are under `backend/tests/`.
 | Validate uploads and inputs; size and type limits | Extension allowlist, text check, size cap, NUL check, our own file names, long text clipped | `security/test_security_uploads.py`, `test_log_upload.py`, `test_documents_api.py` |
 | Bounded processing time | Bounded regular expressions (no quadratic backtracking, fixed in OPS-89), pypdf inflate limits | `security/test_security_uploads.py::test_an_enormous_line_is_parsed_quickly_and_cut`, `::test_a_decompression_bomb_pdf_fails_cleanly` |
 | Redact before any LLM or embedding call | `app/preprocessing/redaction.py`, applied by the context builders | `test_redaction.py`, `test_clip_after_redaction.py`, `security/test_security_prompt_injection.py` |
-| Restrict access to sensitive data | Sign-in on every route; viewer / engineer / admin roles; CRM fields allowlist | `test_auth.py`, `test_roles.py`, `test_api_tokens.py`, `security/test_security_auth_bypass.py`, `test_crm.py` |
+| Restrict access to sensitive data | Sign-in on every route; a permission matrix (viewer / engineer / lead / admin) checked on routes and in services; scoped API tokens; CRM fields allowlist ([below](#authentication-and-authorization-iiapp-6)) | `test_auth.py`, `test_jwt_auth.py`, `test_roles.py`, `test_api_tokens.py`, `security/test_security_auth_bypass.py`, `test_crm.py` |
 | Logs and documents are data, not instructions | Fenced in `<evidence>` / `<sources>`; tag look-alikes removed; evidence IDs come from our data, never from the text | `security/test_security_prompt_injection.py`, `test_evidence_ids.py`, and the evaluation's two injection scenarios with their **injection resistance** metric ([docs/evaluation.md](evaluation.md#prompt-injection-scenarios-ops-90)) |
 | Audit important actions | AuditService on every change; the actor is the signed-in user | `test_audit_service.py`, `test_audit_log.py`, `test_auth.py` |
 | External writes only after approval | The pending action → approve → execute flow is the only write path | `test_pending_actions.py`, `test_mcp_write_actions.py`, `test_jira_write.py`, `security/test_security_prompt_injection.py` |
 | Graceful failures | Timeouts, "not configured" states, failed job steps recorded and retryable | `test_integrations.py`, `test_jobs.py`, `test_pause_and_resume.py` |
-| AI hypotheses vs. verified facts | The AI only creates *suspected* causes; only an engineer, with a note, changes the status | `test_root_causes.py`, `security/test_security_prompt_injection.py` |
+| AI hypotheses vs. verified facts | The AI only creates *suspected* causes; only a lead (`rootcause:confirm`), with a note, changes the status | `test_root_causes.py`, `security/test_security_prompt_injection.py` |
 | Validated citations | Every cited ID is checked against the evidence pack; invented IDs are flagged | `test_citations.py`, `test_evidence_check.py`, `security/test_security_prompt_injection.py` |
 | Browser protections | CSP (`script-src 'self'`, `frame-ancestors 'none'`), nosniff, `X-Frame-Options: DENY`, no referrer; SameSite=Strict cookie and a CSRF header | `security/test_security_headers.py`, the CI compose job (`curl` on the running container), `test_auth.py` |
 | Architecture boundaries | `app/ai` and `app/preprocessing` can't import the API layer | `test_architecture.py` |
+
+## Authentication and authorization (IIAPP-6)
+
+How it works is in [ADR 0026](decisions/0026-jwt-sign-in-and-permission-matrix.md). In short:
+
+- **Sign-in** gives a 15-minute **JWT access token** (`AUTH_ACCESS_MINUTES`,
+  HS256, signed with `AUTH_JWT_SECRET`) and a **refresh token** that lasts
+  `AUTH_SESSION_HOURS`. Both are HttpOnly, SameSite=Strict cookies; the
+  refresh cookie is only sent to `/api/auth`. Only the refresh token's
+  SHA-256 hash is stored.
+- **Refresh rotates**: each refresh token works once. Presenting a used one
+  means it was copied, so the whole sign-in (its *family*) is revoked and
+  `user.refresh_token_reused` is audited.
+- **Revocation is immediate**: every request checks that the user is active
+  and the sign-in isn't revoked, and reads the role from the database. Signing
+  out, changing a password, deactivating a user and changing a role all apply
+  to the next request.
+- **Deny by default**: every route declares one permission (`@requires`) or
+  is `@public`. A route with neither is refused, and the route-coverage test
+  fails.
+- **Checked twice**: on the route, and again inside the sensitive services
+  (`authorize()`), so worker jobs, the MCP server and scripts can't go
+  around it. A job acts as the user who queued it, with their current role.
+  An agent's tool call needs both the agent's allow-list
+  (`McpToolService`, the integrations) **and** the user's `tool:call`.
+- **Separation of duties**: approving and rejecting actions needs
+  `action:approve`, and the person who drafted an action can never approve
+  it, whatever their role.
+- **Object-level checks**: only the person who drafted an action (or a lead)
+  edits it; only the person who started an investigation (or a lead) answers
+  its question.
+- **API tokens** (`opk_…`) have **scopes**: a token can do what its owner's
+  role allows *and* its scopes list (default `incident:read`,
+  `knowledge:read`). The MCP server checks each tool's permission against the
+  token, so a read-only token can only use the read tools it was given.
+
+### The permission matrix
+
+✅ = allowed. Each role has everything the role to its left has.
+
+| Permission | What it allows | viewer | engineer | lead | admin |
+|---|---|:-:|:-:|:-:|:-:|
+| `account:self` | Change your own password, manage your API tokens | ✅ | ✅ | ✅ | ✅ |
+| `incident:read` | Read incidents, logs, evidence, timelines, investigations, actions, jobs, integrations' status | ✅ | ✅ | ✅ | ✅ |
+| `knowledge:read` | List documents, search the knowledge base, ask it questions | ✅ | ✅ | ✅ | ✅ |
+| `incident:write` | Create and edit incidents, upload logs, markers, feedback, resolutions, retry jobs |  | ✅ | ✅ | ✅ |
+| `investigation:run` | Start an investigation, answer its question (your own) |  | ✅ | ✅ | ✅ |
+| `action:create` | Draft actions, edit your own drafts |  | ✅ | ✅ | ✅ |
+| `action:execute` | Send an action that someone approved |  | ✅ | ✅ | ✅ |
+| `knowledge:write` | Upload documents |  | ✅ | ✅ | ✅ |
+| `tool:call` | Read from Jira, Grafana, the CRM and MCP servers (for you or your investigation) |  | ✅ | ✅ | ✅ |
+| `action:approve` | Approve or reject actions (never your own), edit anyone's draft |  |  | ✅ | ✅ |
+| `rootcause:confirm` | Confirm or reject the AI's suspected root causes |  |  | ✅ | ✅ |
+| `investigation:manage` | Answer anyone's investigation |  |  | ✅ | ✅ |
+| `eval:run` | Run evaluations (from IIAPP-9) |  |  | ✅ | ✅ |
+| `knowledge:manage` | Delete documents, rebuild the knowledge index |  |  |  | ✅ |
+| `user:manage` | Create users, change roles, deactivate, set passwords |  |  |  | ✅ |
+
+Public routes (no sign-in): `GET /api/health`, `POST /api/auth/login`,
+`POST /api/auth/refresh` (the refresh cookie is the credential),
+`POST /api/auth/logout`, `GET /api/auth/me`, the Grafana webhook (its own
+secret) and `GET /api/metrics` (its own check).
+
+### What is audited
+
+| Event | When |
+|---|---|
+| `user.signed_in` / `user.sign_in_failed` | Every sign-in attempt (the failure names the email, never the password) |
+| `user.token_refreshed` / `user.refresh_token_reused` | A refresh, and a refresh token used twice (the sign-in is revoked) |
+| `user.signed_out` | Sign-out (the sign-in is revoked) |
+| `api_token.created` / `api_token.revoked` | With the token's name, prefix and scopes (never the token) |
+| `permission.denied` | Every refusal: the permission, the route or service, the user |
+| `user.created` / `user.updated` / `user.password_changed` | User management, including role changes |
+| `action.approved` / `action.rejected` / `action.executed` | Every decision on an external write |
+
+### Threats this answers
+
+| Threat | Answer | Proved by |
+|---|---|---|
+| A new route ships without a check | Deny by default; the coverage test lists every route | `test_roles.py::test_every_route_declares_a_permission` |
+| A user calls a route above their role | Route check plus service check, per role | `test_roles.py::test_every_route_allows_exactly_its_roles` |
+| A job or the MCP server skips the route check | `authorize()` in the services, the job runs as its requester | `test_jwt_auth.py::test_services_check_permissions_without_the_api` |
+| One person drafts and approves a write | Separation of duties, always on | `test_roles.py::test_separation_of_duties_on_actions` |
+| A stolen refresh token | Rotation and reuse detection revoke the sign-in | `test_jwt_auth.py::test_a_reused_refresh_token_revokes_the_whole_sign_in` |
+| A forged or `alg=none` JWT | HS256 only, required claims, our key | `test_jwt_auth.py::test_an_access_token_is_signed_short_lived_and_strict` |
+| A copied access token after sign-out | The sign-in's family is checked on every request | `test_jwt_auth.py::test_signing_out_revokes_even_a_copied_access_token` |
+| A leaked API token | Read-only by default, scopes never exceed the role, tools checked per scope | `test_api_tokens.py::test_scopes_narrow_a_token_and_default_to_read_only`, `test_jwt_auth.py::test_mcp_tools_follow_the_tokens_scopes` |
 
 Run only the security tests:
 

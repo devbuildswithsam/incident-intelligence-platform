@@ -5,6 +5,8 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Path, Query, status
 from sqlalchemy.orm import Session
 
+from app.api.security import requires
+from app.core.permissions import Permission
 from app.db.session import get_db
 from app.schemas.job import JobRead
 from app.services.job_service import JobService
@@ -22,6 +24,7 @@ NOT_FOUND: dict[int | str, dict[str, str]] = {404: {"description": "Job not foun
 
 
 @router.get("")
+@requires(Permission.INCIDENT_READ)
 def list_jobs(
     service: Service,
     incident_id: Annotated[int | None, Query(ge=1, le=2_147_483_647)] = None,
@@ -32,6 +35,7 @@ def list_jobs(
 
 
 @router.get("/{job_id}", responses=NOT_FOUND)
+@requires(Permission.INCIDENT_READ)
 def get_job(job_id: JobId, service: Service) -> JobRead:
     """A job's status and step progress. Poll it (every second or two) while it runs."""
     return JobRead.model_validate(service.get(job_id))
@@ -42,6 +46,7 @@ def get_job(job_id: JobId, service: Service) -> JobRead:
     status_code=status.HTTP_202_ACCEPTED,
     responses={**NOT_FOUND, 409: {"description": "The job hasn't failed"}},
 )
+@requires(Permission.INCIDENT_WRITE)
 def retry_job(job_id: JobId, service: Service) -> JobRead:
     """Queue a failed job again. It continues at the step that failed."""
     return JobRead.model_validate(service.retry(job_id))

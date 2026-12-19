@@ -10,6 +10,8 @@ from sqlalchemy.orm import Session
 
 from app.api.incidents import IncidentId
 from app.api.investigations import InvestigationId
+from app.api.security import requires
+from app.core.permissions import Permission
 from app.db.session import get_db
 from app.schemas.pending_action import ActionCreate, ActionEdit, ActionReject, PendingActionRead
 from app.services.action_service import ActionService
@@ -35,6 +37,7 @@ def _read(action) -> PendingActionRead:
 
 
 @router.get("/incidents/{incident_id}/actions", responses=NOT_FOUND)
+@requires(Permission.INCIDENT_READ)
 def list_actions(incident_id: IncidentId, service: Service) -> list[PendingActionRead]:
     """The incident's pending actions (all statuses), newest first."""
     return [_read(a) for a in service.list_for_incident(incident_id)]
@@ -45,6 +48,7 @@ def list_actions(incident_id: IncidentId, service: Service) -> list[PendingActio
     status_code=status.HTTP_201_CREATED,
     responses=NOT_FOUND,
 )
+@requires(Permission.ACTION_CREATE)
 def create_action(
     incident_id: IncidentId, data: ActionCreate, service: Service
 ) -> PendingActionRead:
@@ -57,33 +61,39 @@ def create_action(
     status_code=status.HTTP_201_CREATED,
     responses={**NOT_FOUND, 409: {"description": "The investigation has no report yet"}},
 )
+@requires(Permission.ACTION_CREATE)
 def draft_actions(investigation_id: InvestigationId, service: Service) -> list[PendingActionRead]:
     """Let the AI draft a work note and a Jira defect from the investigation's report."""
     return [_read(a) for a in service.draft_from_investigation(investigation_id)]
 
 
 @router.get("/actions/{action_id}", responses=NOT_FOUND)
+@requires(Permission.INCIDENT_READ)
 def get_action(action_id: ActionId, service: Service) -> PendingActionRead:
     return _read(service.get(action_id))
 
 
 @router.patch("/actions/{action_id}", responses=WRONG_STATUS)
+@requires(Permission.ACTION_CREATE)
 def edit_action(action_id: ActionId, data: ActionEdit, service: Service) -> PendingActionRead:
     """Change a draft's payload (only while it's a draft)."""
     return _read(service.edit(action_id, data.payload))
 
 
 @router.post("/actions/{action_id}/approve", responses=WRONG_STATUS)
+@requires(Permission.ACTION_APPROVE)
 def approve_action(action_id: ActionId, service: Service) -> PendingActionRead:
     return _read(service.approve(action_id))
 
 
 @router.post("/actions/{action_id}/reject", responses=WRONG_STATUS)
+@requires(Permission.ACTION_APPROVE)
 def reject_action(action_id: ActionId, data: ActionReject, service: Service) -> PendingActionRead:
     return _read(service.reject(action_id, data.note))
 
 
 @router.post("/actions/{action_id}/execute", responses=WRONG_STATUS)
+@requires(Permission.ACTION_EXECUTE)
 def execute_action(action_id: ActionId, service: Service) -> PendingActionRead:
     """Send an **approved** action to its system (M1: the mock executor). 409 otherwise."""
     return _read(service.execute(action_id))

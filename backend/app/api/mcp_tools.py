@@ -9,6 +9,8 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
 from sqlalchemy.orm import Session
 
+from app.api.security import requires
+from app.core.permissions import Permission
 from app.db.session import get_db
 from app.models.mcp_tool_call import McpCallStatus
 from app.schemas.mcp import McpServerStatus, McpToolCallCreate, McpToolCallRead
@@ -25,6 +27,7 @@ Service = Annotated[McpToolService, Depends(get_mcp_tool_service)]
 
 
 @router.get("/mcp/servers")
+@requires(Permission.INCIDENT_READ)
 def list_servers(service: Service) -> list[McpServerStatus]:
     """Every server in MCP_SERVERS: reachable or not, its tools and what OpsPilot
     allows for each (read, write through an approved action, or not allowed)."""
@@ -38,6 +41,7 @@ def list_servers(service: Service) -> list[McpServerStatus]:
         404: {"description": "No such server in MCP_SERVERS"},
     },
 )
+@requires(Permission.TOOL_CALL)
 def call_tool(data: McpToolCallCreate, service: Service) -> McpToolCallRead:
     """Call a read tool of an external server, as an engineer's check. A failed
     call (server down, tool error) is returned with status "failed"."""
@@ -48,6 +52,7 @@ def call_tool(data: McpToolCallCreate, service: Service) -> McpToolCallRead:
 
 
 @router.get("/mcp/calls")
+@requires(Permission.INCIDENT_READ)
 def recent_calls(
     service: Service, limit: Annotated[int, Query(ge=1, le=100)] = 20
 ) -> list[McpToolCallRead]:
@@ -56,6 +61,7 @@ def recent_calls(
 
 
 @router.get("/mcp/calls/{call_id}", responses={404: {"description": "Not found"}})
+@requires(Permission.INCIDENT_READ)
 def get_call(
     call_id: Annotated[int, Path(ge=1, le=2_147_483_647)], service: Service
 ) -> McpToolCallRead:

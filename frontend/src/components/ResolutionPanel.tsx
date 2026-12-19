@@ -42,7 +42,7 @@ export function ResolutionPanel({ incidentId }: { incidentId: number }) {
             ) : (
               <p className="muted">No validated resolution yet.</p>
             )}
-            <Can role="engineer">
+            <Can permission="incident:write">
               <button type="button" className="button--secondary" onClick={() => setEditing(true)}>
                 {resolution.data ? 'Edit resolution' : 'Add resolution'}
               </button>
